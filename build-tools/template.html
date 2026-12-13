@@ -145,7 +145,7 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 <label>Rank / grade title<input type="text" data-k="rankTitle" placeholder="Chief Electronics Technician"></label>
 <div class="row2"><label>Personnel category<select id="corps" data-k="corps"><option value="enlisted">Enlisted</option><option value="warrant">Warrant officer</option><option value="officer">Commissioned officer</option></select></label>
 <label>Specialty cutout<select data-k="specCutout"><option value="auto">Auto</option><option value="show">Always show</option><option value="hide">Hide</option></select></label></div>
-<div class="hint">Category and branch set the insignia labels and Page 2 wording (chevrons vs. rate badges vs. officer collar devices). Auto hides the specialty cutout for the Marine Corps unless a graphic is loaded.</div>
+<div class="hint">Category and branch set the insignia labels and Page 2 wording the rank window is for collar devices only: enlisted collar rank, chief petty officer anchors and officer collar insignia. Auto hides the specialty cutout for the Marine Corps unless a graphic is loaded.</div>
 <div class="row2"><label>Name<input type="text" data-k="name"></label><label>Post-nominal (USN, USA (Ret.)…)<input type="text" data-k="suffix"></label></div>
 <label>Nickname / callsign (optional)<input type="text" data-k="callsign"></label>
 <div class="row2"><label>Born (optional)<input type="text" data-k="born" placeholder="18 MAY 1968"></label><label>Died (optional)<input type="text" data-k="died" placeholder="04 NOV 2026"></label></div>
@@ -243,8 +243,8 @@ const SLOTDEF={
  leftSeal:{label:"Left seal (Department of War)",w:350,h:350},
  rightSeal:{label:"Right seal (Branch)",w:350,h:350},
  photo:{label:"Veteran photo",w:600,h:600},
- collar:{label:"Collar / rank device (Block 4a/4b)",w:825,h:600},
- rating:{label:"Rating / specialty mark (Block 4a / 11)",w:825,h:600},
+ collar:{label:"Collar / rank device (Block 4a/4b)",w:825,h:450},
+ rating:{label:"Rating / specialty mark (Block 4a / 11)",w:825,h:450},
  warfare1:{label:"Warfare device 1 (above rack)",w:750,h:270},
  warfare2:{label:"Warfare device 2 (below rack)",w:750,h:270},
  custom:{label:"Custom stage graphic (medals / composite)",w:1500,h:900}};
@@ -252,10 +252,8 @@ const SLOTDEF={
 function voc(){const br=S.branch,c=S.corps||"enlisted",off=c!=="enlisted",war=c==="warrant";const sea=br==="NAVY"||br==="USCG";let rankTitle,rankNote,specTitle,specNote;
  if(off){rankTitle=war?"Warrant officer rank insignia (collar device)":"Officer rank insignia (collar device)";
   rankNote=(war?"Warrant officer":"Officer")+" rank insignia for the grade shown in DD-214 Block 4a/4b: the collar device (bars, leaves, eagles or stars), which some uniforms also repeat on the shoulder or sleeve.";}
- else if(sea){rankTitle="Rate insignia (collar device / rating badge)";
-  rankNote="Rate insignia for the pay grade shown in DD-214 Block 4a/4b: the rating badge (eagle, specialty mark and chevrons) worn by petty officers, group stripes for the lowest grades, or the anchor collar device worn by chiefs.";}
- else{rankTitle="Rank insignia (chevrons)";
-  rankNote="Chevron insignia for the enlisted pay grade shown in DD-214 Block 4a/4b. "+({ARMY:"The Army wears its chevrons on the sleeve of the uniform.",USMC:"Marines wear their chevrons on the sleeve of the uniform.",USAF:"Airmen wear their chevrons on the sleeve of the uniform.",USSF:"Guardians wear their chevrons on the sleeve of the uniform."}[br]||"");}
+ else{rankTitle="Rank insignia (collar device)";
+  rankNote=(sea?"Rate":"Rank")+" insignia for the "+(sea?"pay grade":"enlisted pay grade")+" shown in DD-214 Block 4a/4b: the enlisted collar rank device"+(sea?", or the anchor collar device worn by chief petty officers":"")+". This window holds the collar device only.";}
  if(sea&&off){specTitle="Specialty / designator mark (optional)";specNote="Optional specialty or designator mark for the officer community listed in DD-214 Block 11.";}
  else if(sea){specTitle="Rating mark";specNote="Rating (specialty) mark for the job shown in DD-214 Block 4a and Block 11.";}
  else if(br==="ARMY"){specTitle="Branch insignia / MOS badge";specNote="Army branch insignia or specialty badge for the military occupational specialty (MOS) listed in DD-214 Block 11, Primary Specialty.";}
@@ -442,7 +440,8 @@ function matStripesSVG(safe){const g=stripeGeom();if(!g.n)return "";const W=2550
 let REGIONS=[],MATDARK=false;
 function imgEl(src,x,y,w,h,par,clip){return '<image href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" preserveAspectRatio="'+par+'"'+(clip?' clip-path="url(#'+clip+')"':'')+'/>';}
 function displayName(){return [S.rankTitle,S.name].filter(x=>x.trim()).join(" ")+(S.suffix.trim()?", "+S.suffix.trim():"");}
-let COMPACT=false,NEEDCOMPACT=false,CUTW=825,CUTH=600;
+let COMPACT=false,NEEDCOMPACT=false,CUTW=825,CUTH=450;
+const GFX_MARGIN=30,GFX_MAXH=333;
 function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.frame?112:0,inset=safe+fw+matPadPx(safe),tm=W-2*(inset+48);MATDARK=lum(S.matColor||"#faf8f5")<120;REGIONS=[];const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});
  let s=defs();clips="";
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/><rect x="'+safe+'" y="'+safe+'" width="'+(W-2*safe)+'" height="'+(H-2*safe)+'" fill="'+(S.matColor||"#faf8f5")+'"/>';
@@ -476,11 +475,11 @@ function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.f
  if(S.memoriam){clips+='<clipPath id="cRib"><rect x="'+px+'" y="'+py+'" width="260" height="260"/></clipPath>';s+='<g clip-path="url(#cRib)"><g transform="translate('+(px+95)+' '+(py+95)+') rotate(-45)"><rect x="-220" y="-28" width="440" height="56" fill="#111827" stroke="#b8933e" stroke-width="3"/>'+T(0,9,"In Memoriam",{size:24,fam:F_SANS,w:700,fill:"#f8fafc",ls:1.5})+'</g></g>';reg("memoriam","“In Memoriam” ribbon",px,py,200,200);}
  // flanking cutouts: as wide as the space beside the photo allows (max 2.75 in), as tall as the photo
  const fxS=Math.max(150,inset+(S.frame?50:80)),gapX=COMPACT?36:50,spec=specShown();
- CUTW=Math.max(300,Math.min(825,px-gapX-fxS,spec?(W-fxS)-(px+p.w+gapX):9999));CUTH=p.h;
- (spec?[["collar",px-gapX-CUTW,voc().rankTitle],["rating",px+p.w+gapX,voc().specTitle]]:[["collar",px-gapX-CUTW,voc().rankTitle]]).forEach(([k,x0,lab])=>{const g=sl[k],CW=CUTW,CH=CUTH,cy0=py;clips+='<clipPath id="c'+k+'"><rect x="'+x0+'" y="'+cy0+'" width="'+CW+'" height="'+CH+'"/></clipPath>';const im=bevelInset();
+ CUTW=Math.max(300,Math.min(825,px-gapX-fxS,spec?(W-fxS)-(px+p.w+gapX):9999));CUTH=Math.min(p.h,450);
+ (spec?[["collar",px-gapX-CUTW,voc().rankTitle],["rating",px+p.w+gapX,voc().specTitle]]:[["collar",px-gapX-CUTW,voc().rankTitle]]).forEach(([k,x0,lab])=>{const g=sl[k],CW=CUTW,CH=CUTH,cy0=py+(p.h-CUTH)/2;clips+='<clipPath id="c'+k+'"><rect x="'+x0+'" y="'+cy0+'" width="'+CW+'" height="'+CH+'"/></clipPath>';const im=bevelInset();
   clips+='<clipPath id="ci'+k+'"><rect x="'+(x0+im)+'" y="'+(cy0+im)+'" width="'+(CW-2*im)+'" height="'+(CH-2*im)+'"/></clipPath>';s+=suedeWindow(k,x0,cy0,CW,CH,S.matchSuede?"suede":"ivory");
   const lightBg=!S.matchSuede||isLight(S.felt);const lc=lightBg?"#5f6b7a":"#dbe3ec",lc2=lightBg?"#6b7785":"#c3cedb",mx=CW-2*im-24;
-  if(g.src)s+=imgEl(g.src,x0+CW/2-g.w/2+g.dx,cy0+CH/2-g.h/2+g.dy,Math.min(g.w,CW-2*im),Math.min(g.h,CH-2*im),"xMidYMid meet","ci"+k);else if(S.guides)s+=T(x0+CW/2,cy0+CH/2,lab,{size:28,fam:F_SANS,w:600,fill:lc,max:mx})+T(x0+CW/2,cy0+CH/2+38,(CW/300).toFixed(2)+'" × '+(CH/300).toFixed(2)+'" cutout · '+(S.matchSuede?"Suede Backing":"Archival Ivory"),{size:21,fam:F_SANS,w:500,fill:lc2,max:mx})+T(x0+CW/2,cy0+CH/2+72,"No artwork supplied · upload under Imported Graphics",{size:19,fam:F_SANS,w:500,fill:lc2,max:mx});
+  if(g.src){const fw=CW-2*im-2*GFX_MARGIN,fh=Math.min(CH-2*im-2*GFX_MARGIN,GFX_MAXH),fs=Math.min(1,fw/g.w,fh/g.h),gw=g.w*fs,gh=g.h*fs;s+=imgEl(g.src,x0+CW/2-gw/2+g.dx,cy0+CH/2-gh/2+g.dy,gw,gh,"xMidYMid meet","ci"+k);}else if(S.guides)s+=T(x0+CW/2,cy0+CH/2,lab,{size:28,fam:F_SANS,w:600,fill:lc,max:mx})+T(x0+CW/2,cy0+CH/2+38,(CW/300).toFixed(2)+'" × '+(CH/300).toFixed(2)+'" cutout · '+(S.matchSuede?"Suede Backing":"Archival Ivory"),{size:21,fam:F_SANS,w:500,fill:lc2,max:mx})+T(x0+CW/2,cy0+CH/2+72,"No artwork supplied · upload under Imported Graphics",{size:19,fam:F_SANS,w:500,fill:lc2,max:mx});
   reg(k,k==="collar"?voc().rankTitle:voc().specTitle,x0,cy0,CW,CH);});
  const cy0=rowY,CH=p.h;
  // footer
