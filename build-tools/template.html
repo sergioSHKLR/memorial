@@ -127,7 +127,7 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 <label class="chk"><input type="checkbox" data-k="matchSuede"> Match Branch Suede on Insignia Cutouts</label>
 <label class="chk"><input type="checkbox" data-k="doubleMat"> Double-Mat Accent Bevel</label>
 <div class="lbl">Secondary Mat Color<div class="cp" data-cp="secondary"></div></div>
-<div class="hint">On: Collar and Rating cutouts use the same suede-wrapped backing as the awards stage. Off: those two cutouts switch to soft archival ivory, for dark cloth patches that need contrast.</div>
+<div class="hint">On: the rank and specialty windows beside the photo use the same suede-wrapped backing as the awards stage. Off: those two windows switch to soft archival ivory, for dark cloth patches that need contrast.</div>
 <div class="hint">Perspective decides which service's equal-level awards are worn first (e.g. Navy wearers put NAM before AAM).</div>
 </div></details>
 
@@ -243,8 +243,8 @@ const SLOTDEF={
  leftSeal:{label:"Left seal (Department of War)",w:350,h:350},
  rightSeal:{label:"Right seal (Branch)",w:350,h:350},
  photo:{label:"Veteran photo",w:600,h:600},
- collar:{label:"Collar / rank device (Block 4a/4b)",w:825,h:375},
- rating:{label:"Rating / specialty mark (Block 4a / 11)",w:825,h:375},
+ collar:{label:"Collar / rank device (Block 4a/4b)",w:825,h:600},
+ rating:{label:"Rating / specialty mark (Block 4a / 11)",w:825,h:600},
  warfare1:{label:"Warfare device 1 (above rack)",w:750,h:270},
  warfare2:{label:"Warfare device 2 (below rack)",w:750,h:270},
  custom:{label:"Custom stage graphic (medals / composite)",w:1500,h:900}};
@@ -442,7 +442,7 @@ function matStripesSVG(safe){const g=stripeGeom();if(!g.n)return "";const W=2550
 let REGIONS=[],MATDARK=false;
 function imgEl(src,x,y,w,h,par,clip){return '<image href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" preserveAspectRatio="'+par+'"'+(clip?' clip-path="url(#'+clip+')"':'')+'/>';}
 function displayName(){return [S.rankTitle,S.name].filter(x=>x.trim()).join(" ")+(S.suffix.trim()?", "+S.suffix.trim():"");}
-let COMPACT=false,NEEDCOMPACT=false;
+let COMPACT=false,NEEDCOMPACT=false,CUTW=825,CUTH=600;
 function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.frame?112:0,inset=safe+fw+matPadPx(safe),tm=W-2*(inset+48);MATDARK=lum(S.matColor||"#faf8f5")<120;REGIONS=[];const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});
  let s=defs();clips="";
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/><rect x="'+safe+'" y="'+safe+'" width="'+(W-2*safe)+'" height="'+(H-2*safe)+'" fill="'+(S.matColor||"#faf8f5")+'"/>';
@@ -453,36 +453,42 @@ function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.f
   const R=Math.max(g.w,g.h)/2+8;s+=sealWindow(k,ccx,scy,R);
   const ssrc=g.src||((builtinSeal(k)||{}).src||"");if(ssrc)s+=imgEl(ssrc,x,y,g.w,g.h,"xMidYMid meet");else if(S.guides)s+=T(ccx,scy-6,lab,{size:22,fam:F_SANS,w:700,fill:"#64748b"})+T(ccx,scy+26,"SEAL",{size:22,fam:F_SANS,w:700,fill:"#64748b"});
   const ro=R+bevelInset();reg(k,k==="leftSeal"?"Department of War seal":"Branch seal",ccx-ro,scy-ro,2*ro,2*ro);});
- const titleMax=W-2*(inset+(S.frame?60:95)+350+40);
+ const titleMax=W-2*(inset+(S.frame?60:95)+350+95);
  s+=T(cx,top+70,S.branchTitle,{size:64,fam:F_TITLE,w:700,ls:3,max:titleMax});
  let y=top+70;if(S.motto.trim()){s+=T(cx,top+132,S.motto,{size:44,fam:F_SERIF,st:"italic",fill:"#334155",max:titleMax});y=top+132;}
  reg("heading","Branch heading & motto",cx-titleMax/2,top+10,titleMax,y-top+10);
- // photo
- const p=sl.photo;const px=cx-p.w/2+p.dx,py=y+58+p.dy;clips+='<clipPath id="cPhoto"><rect x="'+px+'" y="'+py+'" width="'+p.w+'" height="'+p.h+'"/></clipPath>';const pm=bevelInset();
+ // name block: directly under the heading / motto (width-limited while it sits at corner-seal level)
+ const sealBot=Math.max(...[sl.leftSeal,sl.rightSeal].map(g=>top+150+g.dy+Math.max(g.w,g.h)/2+bevelInset()+10));
+ const lim=(yy,full)=>Math.min(full,(yy-48<sealBot)?titleMax:tm);
+ y+=COMPACT?68:96;const dn=displayName();const nameTop=y-60;
+ if(dn)s+=T(cx,y,dn,{size:62,fam:F_SERIF,w:700,max:lim(y,2200)});else if(S.guides)s+=T(cx,y,"Rank and Full Name",{size:50,fam:F_SERIF,w:600,fill:"#94a3b8"});
+ if(S.callsign.trim()){y+=56;s+=T(cx,y,S.callsign,{size:40,fam:F_SERIF,st:"italic",fill:"#475569",max:lim(y,2000)});}
+ const dates=[S.born.trim(),S.died.trim()];if(dates[0]||dates[1]){y+=54;s+=T(cx,y,dates[0]&&dates[1]?dates[0]+"  –  "+dates[1]:dates[0]?"Born "+dates[0]:"Died "+dates[1],{size:31,fam:F_SANS,w:600,fill:"#334155",ls:2,max:lim(y,2000)});}
+ const nmW=Math.min(1250,titleMax);
+ reg("name","Name & rank"+(S.callsign.trim()?" & callsign":"")+(dates[0]||dates[1]?" & dates":""),cx-nmW/2,nameTop,nmW,y-nameTop+12,"leftIn");
+ const cl=counterLines();if(cl.length){const ct=y+20;y+=12;cl.forEach((c,i)=>{y+=i===0?52:46;s+=T(cx,y,c.txt,{size:29,fam:F_SANS,w:500,max:lim(y,2100)});});const ctW=Math.min(1100,titleMax);reg("counters","Service counters",cx-ctW/2,ct,ctW,y-ct+12);}
+ // photo row: rank cutout | photo | specialty cutout
+ const p=sl.photo;const rowY=y+(COMPACT?36:60);const px=cx-p.w/2+p.dx,py=rowY+p.dy;clips+='<clipPath id="cPhoto"><rect x="'+px+'" y="'+py+'" width="'+p.w+'" height="'+p.h+'"/></clipPath>';const pm=bevelInset();
  s+=suedeWindow("photo",px,py,p.w,p.h,"ivory");
  if(p.src){clips+='<clipPath id="cPhotoIn"><rect x="'+(px+pm)+'" y="'+(py+pm)+'" width="'+(p.w-2*pm)+'" height="'+(p.h-2*pm)+'"/></clipPath>';s+=imgEl(p.src,px+pm,py+pm,p.w-2*pm,p.h-2*pm,"xMidYMid slice","cPhotoIn");}
  else if(S.guides)s+=T(px+p.w/2,py+p.h/2-6,"Veteran Photo",{size:26,fam:F_SANS,w:600,fill:"#64748b"})+T(px+p.w/2,py+p.h/2+32,(p.w/300).toFixed(2).replace(/\.00$/,"")+" × "+(p.h/300).toFixed(2).replace(/\.00$/,"")+" in",{size:22,fam:F_SANS,w:500,fill:"#64748b"});
  reg("photo","Portrait",px,py,p.w,p.h);
  if(S.memoriam){clips+='<clipPath id="cRib"><rect x="'+px+'" y="'+py+'" width="260" height="260"/></clipPath>';s+='<g clip-path="url(#cRib)"><g transform="translate('+(px+95)+' '+(py+95)+') rotate(-45)"><rect x="-220" y="-28" width="440" height="56" fill="#111827" stroke="#b8933e" stroke-width="3"/>'+T(0,9,"In Memoriam",{size:24,fam:F_SANS,w:700,fill:"#f8fafc",ls:1.5})+'</g></g>';reg("memoriam","“In Memoriam” ribbon",px,py,200,200);}
- // nameplate
- y=py+p.h-p.dy+(COMPACT?50:88);const dn=displayName();const nameTop=y-60;
- if(dn)s+=T(cx,y,dn,{size:62,fam:F_SERIF,w:700,max:Math.min(2200,tm)});else if(S.guides)s+=T(cx,y,"Rank and Full Name",{size:50,fam:F_SERIF,w:600,fill:"#94a3b8"});
- if(S.callsign.trim()){y+=56;s+=T(cx,y,S.callsign,{size:40,fam:F_SERIF,st:"italic",fill:"#475569",max:Math.min(2000,tm)});}
- const dates=[S.born.trim(),S.died.trim()];if(dates[0]||dates[1]){y+=54;s+=T(cx,y,dates[0]&&dates[1]?dates[0]+"  –  "+dates[1]:dates[0]?"Born "+dates[0]:"Died "+dates[1],{size:31,fam:F_SANS,w:600,fill:"#334155",ls:2,max:Math.min(2000,tm)});}
- reg("name","Name & rank"+(S.callsign.trim()?" & callsign":"")+(dates[0]||dates[1]?" & dates":""),cx-700,nameTop,1400,y-nameTop+12,"left");
- const cl=counterLines();if(cl.length){const ct=y+20;y+=12;cl.forEach((c,i)=>{y+=i===0?52:46;s+=T(cx,y,c.txt,{size:29,fam:F_SANS,w:500,max:Math.min(2100,tm)});});reg("counters","Service counters",cx-650,ct,1300,y-ct+12);}
- // cutouts
- const cy0=y+(COMPACT?28:52),CW=825,CH=375;(specShown()?[["collar",430,voc().rankTitle],["rating",1295,voc().specTitle]]:[["collar",(W-CW)/2,voc().rankTitle]]).forEach(([k,x0,lab])=>{const g=sl[k];clips+='<clipPath id="c'+k+'"><rect x="'+x0+'" y="'+cy0+'" width="'+CW+'" height="'+CH+'"/></clipPath>';const im=bevelInset();
+ // flanking cutouts: as wide as the space beside the photo allows (max 2.75 in), as tall as the photo
+ const fxS=Math.max(150,inset+(S.frame?50:80)),gapX=COMPACT?36:50,spec=specShown();
+ CUTW=Math.max(300,Math.min(825,px-gapX-fxS,spec?(W-fxS)-(px+p.w+gapX):9999));CUTH=p.h;
+ (spec?[["collar",px-gapX-CUTW,voc().rankTitle],["rating",px+p.w+gapX,voc().specTitle]]:[["collar",px-gapX-CUTW,voc().rankTitle]]).forEach(([k,x0,lab])=>{const g=sl[k],CW=CUTW,CH=CUTH,cy0=py;clips+='<clipPath id="c'+k+'"><rect x="'+x0+'" y="'+cy0+'" width="'+CW+'" height="'+CH+'"/></clipPath>';const im=bevelInset();
   clips+='<clipPath id="ci'+k+'"><rect x="'+(x0+im)+'" y="'+(cy0+im)+'" width="'+(CW-2*im)+'" height="'+(CH-2*im)+'"/></clipPath>';s+=suedeWindow(k,x0,cy0,CW,CH,S.matchSuede?"suede":"ivory");
-  const lightBg=!S.matchSuede||isLight(S.felt);const lc=lightBg?"#5f6b7a":"#dbe3ec",lc2=lightBg?"#6b7785":"#c3cedb";
-  if(g.src)s+=imgEl(g.src,x0+CW/2-g.w/2+g.dx,cy0+CH/2-g.h/2+g.dy,Math.min(g.w,CW-2*im),Math.min(g.h,CH-2*im),"xMidYMid meet","ci"+k);else if(S.guides)s+=T(x0+CW/2,cy0+CH/2,lab,{size:28,fam:F_SANS,w:600,fill:lc})+T(x0+CW/2,cy0+CH/2+38,'2.75" × 1.25" cutout · '+(S.matchSuede?"Suede Backing":"Archival Ivory"),{size:21,fam:F_SANS,w:500,fill:lc2})+T(x0+CW/2,cy0+CH/2+72,"No artwork supplied · upload under Imported Graphics",{size:19,fam:F_SANS,w:500,fill:lc2});
+  const lightBg=!S.matchSuede||isLight(S.felt);const lc=lightBg?"#5f6b7a":"#dbe3ec",lc2=lightBg?"#6b7785":"#c3cedb",mx=CW-2*im-24;
+  if(g.src)s+=imgEl(g.src,x0+CW/2-g.w/2+g.dx,cy0+CH/2-g.h/2+g.dy,Math.min(g.w,CW-2*im),Math.min(g.h,CH-2*im),"xMidYMid meet","ci"+k);else if(S.guides)s+=T(x0+CW/2,cy0+CH/2,lab,{size:28,fam:F_SANS,w:600,fill:lc,max:mx})+T(x0+CW/2,cy0+CH/2+38,(CW/300).toFixed(2)+'" × '+(CH/300).toFixed(2)+'" cutout · '+(S.matchSuede?"Suede Backing":"Archival Ivory"),{size:21,fam:F_SANS,w:500,fill:lc2,max:mx})+T(x0+CW/2,cy0+CH/2+72,"No artwork supplied · upload under Imported Graphics",{size:19,fam:F_SANS,w:500,fill:lc2,max:mx});
   reg(k,k==="collar"?voc().rankTitle:voc().specTitle,x0,cy0,CW,CH);});
+ const cy0=rowY,CH=p.h;
  // footer
  const spY=H-inset-(S.frame?(COMPACT?44:62):(COMPACT?70:95));const sponsor=[S.sponsorPrefix.trim(),S.sponsorName.trim()].filter(Boolean).join(" ");let footTop=spY-30;
  if(sponsor){s+=T(cx,spY,sponsor,{size:26,fam:F_SANS,w:600,fill:"#475569",max:Math.min(2100,tm)});reg("sponsor","Sponsor line",cx-700,spY-28,1400,36);}
  if(S.tribute.trim()){const ty=sponsor?spY-50:spY;s+=T(cx,ty,S.tribute,{size:35,fam:F_SERIF,st:"italic",max:Math.min(2150,tm)});footTop=ty-32;reg("tribute","Tribute line",cx-900,ty-30,1800,40);}
  // suede-wrapped awards stage
- const fx=Math.max(150,inset+(S.frame?50:80)),fy=cy0+CH+(COMPACT?24:50),fwid=W-2*fx,fh=footTop-38-fy;
+ const fx=fxS,fy=cy0+CH+(COMPACT?24:50),fwid=W-2*fx,fh=footTop-38-fy;
  s+=suedeWindow("stage",fx,fy,fwid,fh,"suede");
  const pad=COMPACT?14:40,aw=fwid-2*pad,ah=fh-2*pad;const w1=sl.warfare1,w2=sl.warfare2,cu=sl.custom;
  const useRack=S.stageMode!=="custom"&&S.rack.length,useCustom=S.stageMode!=="rack";
@@ -520,7 +526,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.f
  if(!useRack&&!useCustom&&!w1.src&&!w2.src&&S.guides)s+=T(cx,fy+fh/2,"Suede stage — click ribbons in the builder to add them",{size:30,fam:F_SANS,w:600,fill:"#cbd5e1"});
  s=s.replace("</defs>",clips+"</defs>");$("plate").innerHTML=s;
  // numbering
- const order=["leftSeal","heading","rightSeal","photo","memoriam","name","counters","collar","rating","warfare1"];REGIONS.sort((a,b)=>{const ia=a.key.startsWith("aw-")?50:order.indexOf(a.key),ib=b.key.startsWith("aw-")?50:order.indexOf(b.key);const fa=ia<0?(a.key==="warfare2"?60:a.key==="custom"?55:a.key==="tribute"?70:80):ia,fb=ib<0?(b.key==="warfare2"?60:b.key==="custom"?55:b.key==="tribute"?70:80):ib;return fa-fb;});
+ const order=["leftSeal","heading","rightSeal","name","counters","collar","photo","memoriam","rating","warfare1"];REGIONS.sort((a,b)=>{const ia=a.key.startsWith("aw-")?50:order.indexOf(a.key),ib=b.key.startsWith("aw-")?50:order.indexOf(b.key);const fa=ia<0?(a.key==="warfare2"?60:a.key==="custom"?55:a.key==="tribute"?70:80):ia,fb=ib<0?(b.key==="warfare2"?60:b.key==="custom"?55:b.key==="tribute"?70:80):ib;return fa-fb;});
  REGIONS.forEach((r,i)=>r.num=i+1);
  $("plateLinks").innerHTML=REGIONS.map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
  {const ri=$("ribbonSizeInfo");if(ri){const rr=REGIONS.find(r=>r.key.startsWith("aw-"));ri.textContent=rr?("Printed: "+(rr.w/300).toFixed(3)+" × "+(rr.h/300).toFixed(3)+" in"+(Math.abs(rr.w/412.5-1)<0.005?" (actual size)":" ("+(rr.w/412.5).toFixed(2)+"× actual)")):"Printed: — (no ribbons)";ri.style.color=RACKNOTE?"#fbbf24":"";ri.title=RACKNOTE;if(RACKNOTE)ri.textContent+=" ⚠ "+RACKNOTE;}}
@@ -550,7 +556,7 @@ function cloneForMap(){const src=$("plate");const cl=src.cloneNode(true);cl.remo
  cl.querySelectorAll("*").forEach(e=>{for(const at of ["fill","stroke","clip-path","filter","mask"]){const v=e.getAttribute(at);if(v&&v.includes("url(#"))e.setAttribute(at,v.replace(re,"url(#$1-m)"));}});
  const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("opacity","0.3");while(cl.firstChild){if(cl.firstChild.nodeName==="defs"){cl.firstChild.remove&&g.parentNode;break;}break;}
  const kids=[...cl.childNodes];kids.forEach(n=>{if(n.nodeName!=="defs")g.appendChild(n);});cl.appendChild(g);
- let b="";REGIONS.forEach(r=>{const x=r.badge==="center"?r.x+r.w/2:r.badge==="left"?r.x+8:r.x+r.w-8,y=r.badge==="center"?r.y+r.h/2:r.y+8;const rad=r.badge==="center"?50:62;b+='<a href="#exp-'+r.num+'"><circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#1b2432" stroke="#f3dc8d" stroke-width="7"/><text x="'+x+'" y="'+(y+rad*0.36)+'" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="'+(rad*(r.num>9?0.95:1.1))+'" fill="#f3dc8d" text-anchor="middle">'+r.num+'</text></a>';});
+ let b="";REGIONS.forEach(r=>{const x=r.badge==="center"?r.x+r.w/2:r.badge==="left"?r.x+8:r.badge==="leftIn"?r.x+70:r.x+r.w-8,y=(r.badge==="center"||r.badge==="leftIn")?r.y+r.h/2:r.y+8;const rad=r.badge==="center"?50:62;b+='<a href="#exp-'+r.num+'"><circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#1b2432" stroke="#f3dc8d" stroke-width="7"/><text x="'+x+'" y="'+(y+rad*0.36)+'" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="'+(rad*(r.num>9?0.95:1.1))+'" fill="#f3dc8d" text-anchor="middle">'+r.num+'</text></a>';});
  const bg=document.createElementNS("http://www.w3.org/2000/svg","g");bg.innerHTML=b;cl.appendChild(bg);cl.setAttribute("viewBox","0 0 2550 3300");return cl;}
 /* Self-contained QR encoder — Level H (30% error correction), byte mode, versions 1–40. Offline, no network. */
 const QR=(function(){
