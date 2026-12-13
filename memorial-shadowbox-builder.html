@@ -167,7 +167,7 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 <div class="chart" id="chart"></div>
 <div class="hint"><span class="tag repo">repo</span> = exact stripe artwork from the shadowbox repo. <span class="tag">chart</span> = stylized reference pattern — verify against TIOH/DoD artwork before using it for a family.</div>
 <div class="row3"><label>Per row<select data-k="perRow"><option value="3">3 across</option><option value="4">4 across</option></select></label>
-<label>Ribbon size<select data-k="rackScale"><option value="fit">Fit stage (≤1.6×)</option><option value="true">True size 1⅜″</option></select></label>
+<label>Ribbon size<select data-k="rackScale"><option value="actual">Actual size (1⅜ × ⅜ in)</option><option value="fit">Fit to plate</option></select><span class="hint" id="ribbonSizeInfo"></span></label>
 <label>Stage shows<select data-k="stageMode"><option value="rack">Vector rack</option><option value="custom">Custom image</option><option value="both">Both</option></select></label></div>
 <div class="btnrow"><button id="btnResort">Re-sort by precedence</button><button id="btnClearRack">Clear rack</button></div>
 <div class="rack" id="rackUI"></div>
@@ -275,7 +275,7 @@ function applyBuiltinSeal(k){const g=S.slots[k];if(!g||g.custom)return;const b=b
 function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("rightSeal");}
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",felt:"#121824",matchSuede:true,doubleMat:true,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",memoriam:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
- slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"fit",stageMode:"rack",
+ slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",
  tribute:"",sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},qrUrl:"",qrCaption:"Digital Archive & Interactive Copy",qrMark:"star",qrStyle:"rounded",qrFrame:"flagcap",frame:true,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.05,stripe1:"",stripe2:""};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
@@ -442,6 +442,7 @@ function matStripesSVG(safe){const g=stripeGeom();if(!g.n)return "";const W=2550
 let REGIONS=[],MATDARK=false;
 function imgEl(src,x,y,w,h,par,clip){return '<image href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" preserveAspectRatio="'+par+'"'+(clip?' clip-path="url(#'+clip+')"':'')+'/>';}
 function displayName(){return [S.rankTitle,S.name].filter(x=>x.trim()).join(" ")+(S.suffix.trim()?", "+S.suffix.trim():"");}
+let COMPACT=false,NEEDCOMPACT=false;
 function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.frame?112:0,inset=safe+fw+matPadPx(safe),tm=W-2*(inset+48);MATDARK=lum(S.matColor||"#faf8f5")<120;REGIONS=[];const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});
  let s=defs();clips="";
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/><rect x="'+safe+'" y="'+safe+'" width="'+(W-2*safe)+'" height="'+(H-2*safe)+'" fill="'+(S.matColor||"#faf8f5")+'"/>';
@@ -464,37 +465,53 @@ function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.f
  reg("photo","Portrait",px,py,p.w,p.h);
  if(S.memoriam){clips+='<clipPath id="cRib"><rect x="'+px+'" y="'+py+'" width="260" height="260"/></clipPath>';s+='<g clip-path="url(#cRib)"><g transform="translate('+(px+95)+' '+(py+95)+') rotate(-45)"><rect x="-220" y="-28" width="440" height="56" fill="#111827" stroke="#b8933e" stroke-width="3"/>'+T(0,9,"In Memoriam",{size:24,fam:F_SANS,w:700,fill:"#f8fafc",ls:1.5})+'</g></g>';reg("memoriam","“In Memoriam” ribbon",px,py,200,200);}
  // nameplate
- y=py+p.h-p.dy+88;const dn=displayName();const nameTop=y-60;
+ y=py+p.h-p.dy+(COMPACT?50:88);const dn=displayName();const nameTop=y-60;
  if(dn)s+=T(cx,y,dn,{size:62,fam:F_SERIF,w:700,max:Math.min(2200,tm)});else if(S.guides)s+=T(cx,y,"Rank and Full Name",{size:50,fam:F_SERIF,w:600,fill:"#94a3b8"});
  if(S.callsign.trim()){y+=56;s+=T(cx,y,S.callsign,{size:40,fam:F_SERIF,st:"italic",fill:"#475569",max:Math.min(2000,tm)});}
  const dates=[S.born.trim(),S.died.trim()];if(dates[0]||dates[1]){y+=54;s+=T(cx,y,dates[0]&&dates[1]?dates[0]+"  –  "+dates[1]:dates[0]?"Born "+dates[0]:"Died "+dates[1],{size:31,fam:F_SANS,w:600,fill:"#334155",ls:2,max:Math.min(2000,tm)});}
  reg("name","Name & rank"+(S.callsign.trim()?" & callsign":"")+(dates[0]||dates[1]?" & dates":""),cx-700,nameTop,1400,y-nameTop+12,"left");
  const cl=counterLines();if(cl.length){const ct=y+20;y+=12;cl.forEach((c,i)=>{y+=i===0?52:46;s+=T(cx,y,c.txt,{size:29,fam:F_SANS,w:500,max:Math.min(2100,tm)});});reg("counters","Service counters",cx-650,ct,1300,y-ct+12);}
  // cutouts
- const cy0=y+52,CW=825,CH=375;(specShown()?[["collar",430,voc().rankTitle],["rating",1295,voc().specTitle]]:[["collar",(W-CW)/2,voc().rankTitle]]).forEach(([k,x0,lab])=>{const g=sl[k];clips+='<clipPath id="c'+k+'"><rect x="'+x0+'" y="'+cy0+'" width="'+CW+'" height="'+CH+'"/></clipPath>';const im=bevelInset();
+ const cy0=y+(COMPACT?28:52),CW=825,CH=375;(specShown()?[["collar",430,voc().rankTitle],["rating",1295,voc().specTitle]]:[["collar",(W-CW)/2,voc().rankTitle]]).forEach(([k,x0,lab])=>{const g=sl[k];clips+='<clipPath id="c'+k+'"><rect x="'+x0+'" y="'+cy0+'" width="'+CW+'" height="'+CH+'"/></clipPath>';const im=bevelInset();
   clips+='<clipPath id="ci'+k+'"><rect x="'+(x0+im)+'" y="'+(cy0+im)+'" width="'+(CW-2*im)+'" height="'+(CH-2*im)+'"/></clipPath>';s+=suedeWindow(k,x0,cy0,CW,CH,S.matchSuede?"suede":"ivory");
   const lightBg=!S.matchSuede||isLight(S.felt);const lc=lightBg?"#5f6b7a":"#dbe3ec",lc2=lightBg?"#6b7785":"#c3cedb";
   if(g.src)s+=imgEl(g.src,x0+CW/2-g.w/2+g.dx,cy0+CH/2-g.h/2+g.dy,Math.min(g.w,CW-2*im),Math.min(g.h,CH-2*im),"xMidYMid meet","ci"+k);else if(S.guides)s+=T(x0+CW/2,cy0+CH/2,lab,{size:28,fam:F_SANS,w:600,fill:lc})+T(x0+CW/2,cy0+CH/2+38,'2.75" × 1.25" cutout · '+(S.matchSuede?"Suede Backing":"Archival Ivory"),{size:21,fam:F_SANS,w:500,fill:lc2})+T(x0+CW/2,cy0+CH/2+72,"No artwork supplied · upload under Imported Graphics",{size:19,fam:F_SANS,w:500,fill:lc2});
   reg(k,k==="collar"?voc().rankTitle:voc().specTitle,x0,cy0,CW,CH);});
  // footer
- const spY=H-inset-(S.frame?62:95);const sponsor=[S.sponsorPrefix.trim(),S.sponsorName.trim()].filter(Boolean).join(" ");let footTop=spY-30;
+ const spY=H-inset-(S.frame?(COMPACT?44:62):(COMPACT?70:95));const sponsor=[S.sponsorPrefix.trim(),S.sponsorName.trim()].filter(Boolean).join(" ");let footTop=spY-30;
  if(sponsor){s+=T(cx,spY,sponsor,{size:26,fam:F_SANS,w:600,fill:"#475569",max:Math.min(2100,tm)});reg("sponsor","Sponsor line",cx-700,spY-28,1400,36);}
  if(S.tribute.trim()){const ty=sponsor?spY-50:spY;s+=T(cx,ty,S.tribute,{size:35,fam:F_SERIF,st:"italic",max:Math.min(2150,tm)});footTop=ty-32;reg("tribute","Tribute line",cx-900,ty-30,1800,40);}
  // suede-wrapped awards stage
- const fx=Math.max(150,inset+(S.frame?50:80)),fy=cy0+CH+50,fwid=W-2*fx,fh=footTop-38-fy;
+ const fx=Math.max(150,inset+(S.frame?50:80)),fy=cy0+CH+(COMPACT?24:50),fwid=W-2*fx,fh=footTop-38-fy;
  s+=suedeWindow("stage",fx,fy,fwid,fh,"suede");
- const pad=40,aw=fwid-2*pad,ah=fh-2*pad;const w1=sl.warfare1,w2=sl.warfare2,cu=sl.custom;
+ const pad=COMPACT?14:40,aw=fwid-2*pad,ah=fh-2*pad;const w1=sl.warfare1,w2=sl.warfare2,cu=sl.custom;
  const useRack=S.stageMode!=="custom"&&S.rack.length,useCustom=S.stageMode!=="rack";
- const rackArea=useCustom&&useRack?aw*0.56:aw;const vg=30;
- let extra=(w1.src?w1.h+vg:0)+(w2.src?w2.h+vg:0);let rows=[],sc=0,rw=412.5,rh=112.5,gap=3;
- if(useRack){const per=+S.perRow;const n=S.rack.length;const first=n%per||per;let i=0;rows.push(S.rack.slice(0,first));i=first;while(i<n){rows.push(S.rack.slice(i,i+per));i+=per;}
-  const natW=per*rw+(per-1)*gap,natH=rows.length*rh+(rows.length-1)*gap;sc=Math.min(S.rackScale==="true"?1:1.6,(rackArea-20)/natW,(ah-extra)/natH);sc=Math.max(sc,0.3);}
+ const rackArea=useCustom&&useRack?aw*0.56:aw;
+ NEEDCOMPACT=false;let vgA=30,rw=412.5,rh=112.5,gap=0,rgap=0;
+ const mkRows=per=>{const out=[],n=S.rack.length;const first=n%per||per;let i=0;out.push(S.rack.slice(0,first));i=first;while(i<n){out.push(S.rack.slice(i,i+per));i+=per;}return out;};
+ let per=+S.perRow||3,rows=[],sc=1,extra=0,RACKNOTE="",vg=vgA;const mode=(S.rackScale==="fit")?"fit":"actual";
+ const devH=()=>(w1.src?w1.h+vg:0)+(w2.src?w2.h+vg:0);
+ const rackNatH=()=>rows.length*rh+(rows.length-1)*rgap;
+ if(useRack){rows=mkRows(per);
+  const natW=()=>per*rw+(per-1)*gap;
+  if(mode==="fit"){extra=devH();sc=Math.min(1.6,(rackArea-20)/natW(),(ah-extra)/rackNatH());sc=Math.max(sc,0.3);}
+  else{
+   // Actual size: keep 1:1. If it does not fit, tighten the vertical gaps around the warfare devices, then wrap into narrower rows is not applicable,
+   // so only a rack that truly cannot fit is scaled down, with a note in the builder.
+   const fits=()=>natW()<=rackArea-20+0.01&&rackNatH()+devH()<=ah+0.01;
+   extra=devH();
+   if(!fits()&&!COMPACT){NEEDCOMPACT=true;}
+   if(!fits()&&vg>14){vg=14;extra=devH();}
+   if(!fits()&&per>3){per=3;rows=mkRows(per);}
+   if(!fits()){sc=Math.min(1,(rackArea-20)/natW(),(ah-extra)/rackNatH());sc=Math.max(sc,0.3);
+    RACKNOTE="This rack does not fit the awards stage at actual size, so it was scaled to "+sc.toFixed(2)+"× ("+(rw*sc/300).toFixed(3)+" × "+(rh*sc/300).toFixed(3)+" in). Reduce devices, counters or rows, or choose Fit to plate.";}
+  }}
  const rackH=useRack?rows.length*rh*sc+(rows.length-1)*gap*sc:0;
  const custH=useCustom?Math.min(cu.h,ah-extra):0;const midH=Math.max(rackH,useCustom?custH:0);
  const total=(w1.src?w1.h+vg:0)+midH+(w2.src?w2.h+vg:0);let yy=fy+pad+Math.max(0,(ah-total)/2);
  const stageCx=useCustom&&useRack?fx+pad+rackArea/2:cx;
  if(w1.src){const x=stageCx-w1.w/2+w1.dx;s+=imgEl(w1.src,x,yy+w1.dy,w1.w,w1.h,"xMidYMid meet");reg("warfare1",w1.note.split(/[.—]/)[0]||"Warfare device 1",x,yy+w1.dy,w1.w,w1.h);yy+=w1.h+vg;}
- if(useRack){let ry=yy+(midH-rackH)/2;rows.forEach(row=>{const rwid=row.length*rw*sc+(row.length-1)*gap*sc;let rx=stageCx-rwid/2;row.forEach(it=>{const a=AW[it.id];s+=ribbonSVG(a,it.dev,rx,ry,rw*sc,rh*sc);reg("aw-"+it.id,a.name,rx,ry,rw*sc,rh*sc,"center");rx+=(rw+gap)*sc;});ry+=(rh+gap)*sc;});}
+ if(useRack){let ry=yy+(midH-rackH)/2;rows.forEach(row=>{const rwid=row.length*rw*sc+(row.length-1)*gap*sc;let rx=stageCx-rwid/2;row.forEach(it=>{const a=AW[it.id];s+=ribbonSVG(a,it.dev,rx,ry,rw*sc,rh*sc);reg("aw-"+it.id,a.name,rx,ry,rw*sc,rh*sc,"center");rx+=(rw+gap)*sc;});ry+=(rh+rgap)*sc;});}
  if(useCustom){const bx=useRack?fx+pad+rackArea+20:fx+pad,bw=useRack?aw-rackArea-20:aw;const cyy=yy+(midH-custH)/2;
   if(cu.src){const w=Math.min(cu.w,bw),h=custH;s+=imgEl(cu.src,bx+bw/2-w/2+cu.dx,cyy+cu.dy,w,h,"xMidYMid meet");reg("custom","Custom stage graphic",bx+bw/2-w/2,cyy,w,h);}
   else if(S.guides)s+=T(bx+bw/2,cyy+custH/2,"Custom medals / composite graphic",{size:28,fam:F_SANS,w:600,fill:"#cbd5e1"});}
@@ -506,7 +523,8 @@ function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.f
  const order=["leftSeal","heading","rightSeal","photo","memoriam","name","counters","collar","rating","warfare1"];REGIONS.sort((a,b)=>{const ia=a.key.startsWith("aw-")?50:order.indexOf(a.key),ib=b.key.startsWith("aw-")?50:order.indexOf(b.key);const fa=ia<0?(a.key==="warfare2"?60:a.key==="custom"?55:a.key==="tribute"?70:80):ia,fb=ib<0?(b.key==="warfare2"?60:b.key==="custom"?55:b.key==="tribute"?70:80):ib;return fa-fb;});
  REGIONS.forEach((r,i)=>r.num=i+1);
  $("plateLinks").innerHTML=REGIONS.map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
- $("status").textContent=S.rack.length?("Rack: "+S.rack.length+" ribbons · scale "+(sc||0).toFixed(2)+"× true size"):"";}
+ {const ri=$("ribbonSizeInfo");if(ri){const rr=REGIONS.find(r=>r.key.startsWith("aw-"));ri.textContent=rr?("Printed: "+(rr.w/300).toFixed(3)+" × "+(rr.h/300).toFixed(3)+" in"+(Math.abs(rr.w/412.5-1)<0.005?" (actual size)":" ("+(rr.w/412.5).toFixed(2)+"× actual)")):"Printed: — (no ribbons)";ri.style.color=RACKNOTE?"#fbbf24":"";ri.title=RACKNOTE;if(RACKNOTE)ri.textContent+=" ⚠ "+RACKNOTE;}}
+ $("status").textContent=S.rack.length?("Rack: "+S.rack.length+" ribbons · "+(sc||0).toFixed(2)+"× actual size"):"";}
 /* ---------- explanations ---------- */
 function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map(([k,v])=>(k==="battleE"&&v>=4?"1 wreathed":v)+" "+DEVMEAN[k]);return parts.length?"Devices: "+parts.join("; ")+".":"";}
 function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.key;const who=S.name.trim()||"the service member";
@@ -721,7 +739,7 @@ let noteSig="";
 function buildNotes(){const sig=REGIONS.map(r=>r.key).join(",");if(sig===noteSig){REGIONS.forEach(r=>{const ta=$("noteUI").querySelector('[data-n="'+r.key+'"]');if(ta){ta.placeholder=autoText(r);const lb=ta.previousElementSibling;if(lb)lb.textContent=r.num+". "+r.title;}});return;}noteSig=sig;
  $("noteUI").innerHTML=REGIONS.map(r=>'<label><span>'+r.num+'. '+esc(r.title)+'</span><textarea data-n="'+r.key+'" placeholder="'+esc(autoText(r))+'">'+esc(S.notes[r.key]||"")+'</textarea></label>').join("");
  $("noteUI").querySelectorAll("[data-n]").forEach(t=>t.oninput=()=>{S.notes[t.dataset.n]=t.value;render(true);});}
-function render(notesOnly){updateStripeUI();if(!notesOnly)renderPlate();renderPage2();buildNotes();}
+function render(notesOnly){updateStripeUI();if(!notesOnly){COMPACT=false;renderPlate();if(NEEDCOMPACT){COMPACT=true;renderPlate();COMPACT=false;}}renderPage2();buildNotes();}
 /* ---------- preset / json ---------- */
 async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",memoriam:false,
  counters:{active:{y:"20",m:"8",d:"1"},prior:{y:"",m:"",d:""},foreign:{y:"6",m:"4",d:"24"},sea:{y:"3",m:"1",d:"18"}}});
@@ -736,6 +754,7 @@ async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S
  S.rack=P.awards.map(a=>({id:a.id,dev:a.dev}));S.notes={};P.awards.forEach(a=>{S.notes["aw-"+a.id]=a.note;});sortRack();selRack=null;noteSig="";syncInputs();buildChart();render();window.__presetLoaded=true;}
 function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox-builder",v:2,state:S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((S.name||"shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_shadowbox.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
+ if(st.rackScale===undefined||st.rackScale==="fit"||st.rackScale==="true")S.rackScale="actual";
  S.slots=Object.assign(blankSlots(),st.slots||{});
  ["leftSeal","rightSeal"].forEach(k=>{const g=S.slots[k];if(g.custom===undefined){const b=builtinSeal(k);g.custom=!!g.src&&!(b&&g.src===b.src)&&!(k==="rightSeal"&&g.src===(ASSETS.images.navySeal||{}).src);}if(k==="rightSeal"&&!g.custom&&g.src===(ASSETS.images.navySeal||{}).src)g.src="";});
  applyBuiltinSeals();S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>AW[r.id]);noteSig="";selRack=null;syncInputs();buildChart();render();}

@@ -26,6 +26,11 @@ Just open **`memorial-shadowbox-builder.html`** in any modern browser (double-cl
 - **Mat style:** Solid, 1 Stripe or 2 Stripes (section 1b). Each stripe is inlaid between thin white bands (white / color / white), runs around the mat border with mitered corners, and has a width control in inches. Stripe colors default to the branch primary and secondary. The plate layout shifts inward so stripes never touch the seals, cutouts or bevels.
 - **Insignia labels:** the rank and specialty cutouts, their placeholder text and the Page 2 wording follow the branch and the Personnel category (enlisted, warrant, officer): chevrons for Army, Marine Corps, Air Force and Space Force enlisted; rate badges and ratings for Navy and Coast Guard; officer collar devices for officers. The Marine Corps has no rating mark, so its specialty cutout is hidden unless a graphic is loaded (Specialty cutout: Auto / Always show / Hide). Only rank insignia graphics that exist in the shadowbox repo are embedded (Navy chief anchor and ET mark); everything else shows a labeled placeholder until you upload artwork.
 
+
+## Ribbon size
+
+Ribbons default to **Actual size (1⅜ × ⅜ in)** on the printed Letter page, 3 per row, with no gap between ribbons in a row or between rows. The **Ribbon size** control also offers **Fit to plate**, and the builder shows the printed size in inches next to it. When the 20-ribbon practice rack would not otherwise fit at actual size, the plate tightens its vertical spacing instead of shrinking the ribbons. If a rack still cannot fit (for example the practice rack with a striped mat), the ribbons are scaled down only as a last resort and the builder shows a warning next to the control; nothing is added to the plate. Saved JSON files from earlier versions open at actual size.
+
 ## Rebuild it
 
 `build-tools/` contains the sources used to produce the single-file builder:
