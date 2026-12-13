@@ -1,0 +1,135 @@
+moh|MOH|Medal of Honor|dod|10|*moh|0|The nation's highest military decoration, for conspicuous gallantry and intrepidity at the risk of life above and beyond the call of duty.
+dsc|DSC|Distinguished Service Cross|army|20|R2.5 W1 OG14|0|The Army's second-highest valor award, for extraordinary heroism in combat.
+nc|NC|Navy Cross|don|20|NB16.5 W1|0|The Navy and Marine Corps' second-highest valor award, for extraordinary heroism in combat.
+afc|AFC|Air Force Cross|daf|20|R1.5 W1 UB15|0|The Air and Space Forces' second-highest valor award, for extraordinary heroism in combat.
+cgc|CGC|Coast Guard Cross|uscg|20|W1 R2 W1 UB13.5|0|The Coast Guard's second-highest valor award, for extraordinary heroism in combat.
+ddsm|DDSM|Defense Distinguished Service Medal|dod|30|R2.5 Y3 UB12|0|The highest Department of Defense award for exceptionally distinguished service in a joint position of great responsibility.
+dsma|DSM|Distinguished Service Medal (Army)|army|40|R3 W1 NB2 W1 Y10.5|0|Army award for exceptionally meritorious service in a duty of great responsibility.
+navdsm|DSM|Navy Distinguished Service Medal|don|40|NB5 W0.5 Y12|0|Navy and Marine Corps award for exceptionally meritorious service in a duty of great responsibility.
+afdsm|DSM|Distinguished Service Medal (Air and Space Forces)|daf|40|UB3.5 W1 R1 UB1 Y11|0|Air and Space Forces award for exceptionally meritorious service in a duty of great responsibility.
+cgdsm|DSM|Coast Guard Distinguished Service Medal|uscg|40|Y4 W1 UB12.5|0|Coast Guard award for exceptionally meritorious service in a duty of great responsibility.
+ss|SS|Silver Star Medal|dod|50|UB3 W1.5 UB4.5 W1.5 R1.5|0|The third-highest U.S. award for valor, for gallantry in action against an enemy.
+dssm|DSSM|Defense Superior Service Medal|dod|60|R2.5 W1 UB6 Y8|0|Department of Defense award for superior meritorious service in a joint position of significant responsibility.
+lom|LOM|Legion of Merit|dod|70|W1.5 CR16|0|Awarded for exceptionally meritorious conduct in the performance of outstanding services and achievements.
+dfc|DFC|Distinguished Flying Cross|dod|80|R1 W1 UB6 W1.5 R1.5|0|Awarded for heroism or extraordinary achievement while participating in aerial flight.
+sm|SM|Soldier's Medal|army|90|UB7 W1 R1 W1 R1 W1 R1 W1.5|0|Army award for heroism not involving actual conflict with an enemy.
+nmcm|NMCM|Navy and Marine Corps Medal|don|90|NB6 Y4 R7.5|0|Navy and Marine Corps award for heroism not involving actual conflict with an enemy.
+arm|AmnM|Airman's Medal|daf|90|UB6 Y1.5 UB4 Y1.5 UB4.5|0|Air and Space Forces award for heroism not involving actual conflict with an enemy.
+cgm|CGM|Coast Guard Medal|uscg|90|W2 R1.5 W1 UB13|0|Coast Guard award for heroism not involving actual conflict with an enemy.
+bsm|BSM|Bronze Star Medal|dod|100|W0.5 R7.5 W1 UB1.5|0|Awarded for heroic or meritorious achievement or service in connection with military operations against an armed enemy.
+ph|PH|Purple Heart|dod|110|W1.5 PU16|0|Awarded to those wounded or killed as a result of enemy action.
+dmsm|DMSM|Defense Meritorious Service Medal|dod|120|CR4 W2.5 UB1 W2 CR8|0|Department of Defense award for non-combat meritorious achievement or service in a joint assignment.
+msm|MSM|Meritorious Service Medal|dod|130|CR4 W2.5 CR11|0|Awarded for outstanding non-combat meritorious achievement or service.
+am|AM|Air Medal|dod|140|UB4 OR2 UB11.5|0|Awarded for heroism or meritorious achievement while participating in aerial flight.
+aamaf|AAM|Aerial Achievement Medal|daf|145|UB5 Y1 W1 Y1 UB9.5|0|Air and Space Forces award for sustained meritorious achievement while participating in aerial flight.
+jscm|JSCM|Joint Service Commendation Medal|dod|150|repo|0|Awarded for meritorious achievement or service while assigned to a joint activity.
+ncm|NC|Navy and Marine Corps Commendation Medal|don|150|repo|0|Navy and Marine Corps award for heroism, meritorious achievement or meritorious service.
+arcom|ARCOM|Army Commendation Medal|army|150|repo|0|Army award for heroism, meritorious achievement or meritorious service.
+afcm|AFCM|Air and Space Commendation Medal|daf|150|Y1.5 UB4.5 Y1.5 UB4.5 Y1.5 UB4|0|Air and Space Forces award for outstanding achievement or meritorious service.
+cgcm|CGCM|Coast Guard Commendation Medal|uscg|150|W1 GR6 W1 GR9.5|0|Coast Guard award for heroism, meritorious achievement or meritorious service.
+jsam|JSAM|Joint Service Achievement Medal|dod|160|repo|0|Awarded for outstanding achievement or meritorious service while assigned to a joint activity.
+nam|NAM|Navy and Marine Corps Achievement Medal|don|160|repo|0|Navy and Marine Corps award for professional and leadership achievement.
+aam|AAM|Army Achievement Medal|army|160|repo|0|Army award for meritorious service or achievement of a lesser degree than the Army Commendation Medal.
+afam|AFAM|Air and Space Achievement Medal|daf|160|BB2 W1 BB2 W1 BB2 W1 BB8.5|0|Air and Space Forces award for outstanding achievement or meritorious service.
+cgam|CGAM|Coast Guard Achievement Medal|uscg|160|Y1 UB4 W1 UB4 Y1 UB6.5|0|Coast Guard award for professional and leadership achievement.
+cgloc|LOC|Commandant's Letter of Commendation Ribbon|uscg|170|GR5 W1.5 GR5 Y6|0|Coast Guard ribbon accompanying a Commandant's letter of commendation.
+car|CAR|Combat Action Ribbon|don|180|Y4 NB3 W1.5 R9|0|Navy and Marine Corps ribbon for active participation in ground or surface combat.
+cam|CAM|Combat Action Medal|daf|180|BK2 W1 UB3 W1 R1 W1 UB8.5|0|Air and Space Forces award for active participation in ground or air combat.
+cgcar|CAR|Coast Guard Combat Action Ribbon|uscg|180|Y3 OG4 W1.5 R9|0|Coast Guard ribbon for active participation in combat.
+apuc|PUC|Presidential Unit Citation (Army)|army|200|UB17.5|1|Unit award for extraordinary heroism in action against an armed enemy.
+npuc|PUC|Presidential Unit Citation (Navy and Marine Corps)|don|200|H:NB1 Y1 R1|0|Unit award for extraordinary heroism in action against an armed enemy.
+afpuc|PUC|Presidential Unit Citation (Air and Space Forces)|daf|200|UB17.5|1|Unit award for extraordinary heroism in action against an armed enemy.
+cgpuc|PUC|Presidential Unit Citation (Coast Guard)|uscg|200|H:UB1 Y1 R1|0|Unit award for extraordinary heroism or outstanding performance.
+jmua|JMUA|Joint Meritorious Unit Award|dod|210|repo|0|Awarded to joint units for meritorious achievement or service.
+vua|VUA|Valorous Unit Award|army|211|R2.5 W1 OG14|1|Army unit award for extraordinary heroism in action.
+nuc|NUC|Navy Unit Commendation|don|211|GR5 R1.5 Y2 UB9|0|Navy and Marine Corps unit award for outstanding heroism or extremely meritorious service.
+guc|GUC|Gallant Unit Citation|daf|211|R2.5 W1 UB14|1|Air and Space Forces unit award for extraordinary heroism in action.
+cguc|CGUC|Coast Guard Unit Commendation|uscg|211|GR5 W1 UB2 W1 GR8.5|0|Coast Guard unit award for valorous or extremely meritorious service.
+amuc|MUC|Meritorious Unit Commendation (Army)|army|220|R17.5|1|Army unit award for exceptionally meritorious conduct.
+nmuc|MUC|Navy Meritorious Unit Commendation|don|220|repo|0|Navy and Marine Corps unit award for valorous or meritorious achievement.
+afmua|MUA|Meritorious Unit Award|daf|220|R4 W1 R12.5|1|Air and Space Forces unit award for outstanding achievement or service.
+cgmuc|MUC|Coast Guard Meritorious Unit Commendation|uscg|220|GR4 W1 R1.5 W1 GR10|0|Coast Guard unit award for valorous or meritorious achievement.
+asua|ASUA|Army Superior Unit Award|army|230|R8 GR3 Y1.5 GR5|1|Army unit award for meritorious performance of a difficult mission in peacetime.
+afoua|AFOUA|Air and Space Outstanding Unit Award|daf|230|UB5 W1 R2 W1 UB8.5|0|Air and Space Forces unit award for exceptionally meritorious service.
+navy-e|E|Navy "E" Ribbon|don|240|repo|0|Awarded to ships and units that win the Battle Efficiency competition.
+afoea|AFOEA|Air and Space Organizational Excellence Award|daf|240|R4 W1 UB1.5 W1 R10|0|Air and Space Forces award to unique organizations for exceptionally meritorious service.
+cge|E|Coast Guard "E" Ribbon|uscg|240|UB6 W1 R10.5|0|Coast Guard efficiency award for operational excellence.
+powm|POW|Prisoner of War Medal|dod|250|BK8 W1 UB1.5 W1 R6|0|Awarded to those taken prisoner and held captive during an armed conflict.
+crm|CRM|Combat Readiness Medal|daf|255|UB5 R1 W1 R1 UB9.5|0|Air and Space Forces award for sustained combat readiness.
+agcm|AGCM|Army Good Conduct Medal|army|260|R4 W1 R1.5 W1 R1.5 W1 R7.5|0|Army award for exemplary behavior, efficiency and fidelity in active service.
+ngcm|GCM|Navy Good Conduct Medal|don|260|repo|0|Navy award for good conduct, efficiency and fidelity over each four-year period of continuous active service.
+mcgcm|GCM|Marine Corps Good Conduct Medal|don|260|R14 NB3.5|0|Marine Corps award for good conduct over three years of continuous active service.
+afgcm|AFGCM|Air Force Good Conduct Medal|daf|260|UB4 W1 R1 W1 UB10.5|0|Air Force award for exemplary conduct over three years of active service.
+cggcm|GCM|Coast Guard Good Conduct Medal|uscg|260|MR6 W1.5 MR10|0|Coast Guard award for good conduct over three years of active service.
+afrm|AFRM|Armed Forces Reserve Medal|dod|270|BU3 UB1.5 BU3 UB1.5 BU8.5|0|Awarded for honorable and satisfactory service in the Reserve components.
+smcrm|SMCRM|Selected Marine Corps Reserve Medal|don|270|R5 Y2 R10.5|0|Marine Corps Reserve award for good conduct and participation.
+arcam|ARCAM|Army Reserve Components Achievement Medal|army|270|R5 Y1 UB2 Y1 R8.5|0|Army Reserve and Guard award for exemplary service.
+nem|NEM|Navy Expeditionary Medal|don|280|Y3 NB14.5|0|Navy award for landing on foreign territory and engaging in operations not covered by a campaign medal.
+mcem|MCEM|Marine Corps Expeditionary Medal|don|280|Y3 R14.5|0|Marine Corps award for operations against armed opposition not covered by a campaign medal.
+amdsm|ADSM|American Defense Service Medal|dod|290|Y3 UB1 W1 R1 Y11.5|0|Service between 1939 and 1941, before the United States entered World War II.
+amcm|ACM|American Campaign Medal|dod|291|UB7 W1 BK1 W1 R1 W1 UB5.5|0|Service in the American theater during World War II.
+apcm|APCM|Asiatic-Pacific Campaign Medal|dod|291|R1 W1 R1 Y11 UB1 W1 R0.5|0|Service in the Asiatic-Pacific theater during World War II.
+eame|EAMCM|European-African-Middle Eastern Campaign Medal|dod|291|GR2 BR6 GR1 W1 R1 BR5 UB1 W0.5|0|Service in the European, African and Middle Eastern theater during World War II.
+ww2v|WWII VM|World War II Victory Medal|dod|292|R2 OR1.5 Y1.5 GR1.5 UB1.5 PU1.5 W1 R7|0|Service during World War II (1941–1946).
+nosm|NOSM|Navy Occupation Service Medal|don|293|R6 W1.5 BK10|0|Navy and Marine Corps occupation duty after World War II.
+aom|AOM|Army of Occupation Medal|army|293|F:W1 BK16.5 R16.5 W1|0|Army occupation duty after World War II.
+ndsm|NDSM|National Defense Service Medal|dod|300|repo|0|Honorable active service during designated periods of national emergency.
+ksm|KSM|Korean Service Medal|dod|310|W1 UB6 W1.5 UB9|0|Service in the Korean theater, 1950–1954.
+asm|ASM|Antarctica Service Medal|dod|320|UB3 BB3 LB3 W8.5|0|Service on the Antarctic continent or in support of operations there.
+afem|AFEM|Armed Forces Expeditionary Medal|dod|330|GR2 Y2 GR1 BK2 W1 R1 W1 UB7.5|0|U.S. military operations, expeditions and peacekeeping not covered by a specific campaign medal.
+vsm|VSM|Vietnam Service Medal|dod|340|GR1.5 Y8 R1.5 Y1 R1.5 Y1 R1.5|0|Service in Vietnam and contiguous waters and airspace, 1965–1973.
+swasm|SWASM|Southwest Asia Service Medal|dod|350|BU4 BK1 W1 GR1 BU6 R0.8 W0.8 UB0.8|0|Service in the Persian Gulf War (Operations Desert Shield and Desert Storm).
+kcm|KCM|Kosovo Campaign Medal|dod|360|UB3 W1 R2 W1 UB3 R7.5|0|Service in the Kosovo air and peacekeeping campaigns, 1999–2013.
+acm|ACM|Afghanistan Campaign Medal|dod|370|repo|0|Service in Afghanistan during Operations Enduring Freedom and Freedom's Sentinel.
+icm|ICM|Iraq Campaign Medal|dod|380|repo|0|Service in Iraq during Operations Iraqi Freedom and New Dawn.
+ircm|IRCM|Inherent Resolve Campaign Medal|dod|385|BU4 BK1 R1 BU3 W1 GR1 BU6.5|0|Service in Operation Inherent Resolve against ISIS.
+gwotem|GWOTEM|Global War on Terrorism Expeditionary Medal|dod|390|Y3 UB4 W0.8 R1 W0.8 Y7.9|0|Deployment abroad for designated Global War on Terrorism operations.
+gwotsm|GWOTSM|Global War on Terrorism Service Medal|dod|400|repo|0|Service in support of Global War on Terrorism operations.
+kdsm|KDSM|Korea Defense Service Medal|dod|410|Y1.5 GR16|0|Service in the Republic of Korea or its surrounding waters after 1954.
+afsm|AFSM|Armed Forces Service Medal|dod|420|GR3 Y1 UB2 Y1 GR10.5|0|Participation in significant U.S. operations with no foreign armed opposition.
+hsm|HSM|Humanitarian Service Medal|dod|430|repo|0|Direct participation in a significant humanitarian or disaster-relief operation.
+movsm|MOVSM|Military Outstanding Volunteer Service Medal|dod|440|GR3 Y1 GR3 BU10.5|0|Substantial volunteer service to the local community beyond normal duties.
+ssdr|SSDR|Sea Service Deployment Ribbon|don|500|repo|0|Navy and Marine Corps ribbon for completing deployments at sea or overseas.
+asdr|ASDR|Army Sea Duty Ribbon|army|500|NB4 Y1 W1 Y1 NB10.5|0|Army ribbon for service aboard Army vessels.
+cgssr|SSR|Coast Guard Sea Service Ribbon|uscg|500|OG4 W1 R1.5 W1 OG10|0|Coast Guard ribbon for sea duty.
+aesr|AESR|Air and Space Expeditionary Service Ribbon|daf|500|Y1.5 UB5 R1 W1 UB9|0|Air and Space Forces ribbon for deployment on contingency operations.
+nasm|NASM|Navy Arctic Service Medal|don|505|UB3 W2 LB4 W2 UB6.5|0|Navy service above the Arctic Circle.
+nrssr|NRSSR|Naval Reserve Sea Service Ribbon|don|507|NB6 Y1.5 NB3 Y1.5 NB5.5|0|Naval Reserve service aboard Reserve ships.
+osr|OSR|Navy and Marine Corps Overseas Service Ribbon|don|510|repo|0|Navy and Marine Corps ribbon for duty at overseas shore stations.
+aosr|OSR|Army Overseas Service Ribbon|army|510|UB4 Y1.5 UB3 Y1.5 R7.5|0|Army ribbon for completing an overseas tour.
+cgosr|OSR|Coast Guard Overseas Service Ribbon|uscg|510|UB5 W1 GR1 W1 UB9.5|0|Coast Guard ribbon for overseas duty.
+afosrl|LTSR|Air and Space Overseas Long Tour Service Ribbon|daf|510|UB6 W1 R1 W1 UB8.5|0|Air and Space Forces ribbon for a long overseas tour.
+afosrs|STSR|Air and Space Overseas Short Tour Service Ribbon|daf|510|UB6 R1 W1 R1 UB8.5|0|Air and Space Forces ribbon for a short overseas tour.
+aflsa|AFLSA|Air and Space Longevity Service Award|daf|520|UB4 BB3 W1 UB9.5|0|Air and Space Forces award for each four years of honorable service.
+nrsr|NRSR|Navy Recruiting Service Ribbon|don|530|NB4 Y1 W1 R1 NB10.5|0|Navy ribbon for successful recruiting duty.
+arr|ARR|Army Recruiting Ribbon|army|530|Y2 UB4 W1 R1 UB9.5|0|Army ribbon for successful recruiting duty.
+mcrr|MCRR|Marine Corps Recruiting Ribbon|don|531|R5 Y1 W1 Y1 R9.5|0|Marine Corps ribbon for successful recruiting duty.
+cgrecr|RSR|Coast Guard Recruiting Service Ribbon|uscg|530|UB4 R1 Y1 W1 UB10.5|0|Coast Guard ribbon for successful recruiting duty.
+natsr|NATSR|Navy Accession Training Service Ribbon|don|535|NB4 Y1 GR1 Y1 NB10.5|0|Navy ribbon for duty as an instructor at accession training commands.
+mcdir|DIR|Marine Corps Drill Instructor Ribbon|don|536|GR4 Y1 R1 Y1 GR10.5|0|Marine Corps ribbon for duty as a drill instructor.
+ncgr|NCGR|Navy Ceremonial Guard Ribbon|don|540|NB3 W2 NB3 Y1 NB8.5|0|Navy ribbon for duty with the U.S. Navy Ceremonial Guard.
+mcsgr|MCSGR|Marine Corps Security Guard Ribbon|don|541|NB2 Y2 R6 W1 R6.5|0|Marine Corps ribbon for embassy security guard duty.
+ancopdr|NCOPDR|Army NCO Professional Development Ribbon|army|545|UB2 Y1 GR3 Y1 BB10.5|0|Army ribbon for completing NCO professional development courses.
+afncopme|NCO PME|Air Force NCO PME Graduate Ribbon|daf|545|UB4 BB2 W1 BB10.5|0|Air Force ribbon for completing NCO professional military education.
+nbmthg|BMTHG|Navy Basic Military Training Honor Graduate Ribbon|don|550|R1 Y2 NB4 Y1 NB9.5|0|Navy ribbon for honor graduates of recruit training.
+afbmthg|BMTHG|Air Force BMT Honor Graduate Ribbon|daf|550|UB4 Y1 UB3 Y1 UB8.5|0|Air Force ribbon for honor graduates of basic military training.
+cgbthg|HG|Coast Guard Basic Training Honor Graduate Ribbon|uscg|550|R2 UB4 Y1 UB10.5|0|Coast Guard ribbon for honor graduates of recruit training.
+asr|ASR|Army Service Ribbon|army|555|R2 OR2 Y2 GR2 UB2 PU7.5|0|Army ribbon for completing initial entry training.
+aftr|ATR|Air and Space Training Ribbon|daf|555|UB4 OR2 Y1 UB10.5|0|Air and Space Forces ribbon for completing initial accession training.
+rvngc|RVNGC|Republic of Vietnam Gallantry Cross Unit Citation|intl|610|Y1 R2 Y1 R2 Y1 R2 Y1 R7.5|1|Republic of Vietnam unit citation for valorous combat achievement.
+rvncam|RVNCAM|RVN Civil Actions Medal Unit Citation|intl|611|GR4 R1 GR1 R1 GR10.5|1|Republic of Vietnam unit citation for civil-affairs work.
+kpuc|ROK PUC|Republic of Korea Presidential Unit Citation|intl|612|W2 GR1 W3 R1 UB1 W9.5|1|Republic of Korea unit citation for service in Korea.
+unksm|UNKSM|United Nations Korea Service Medal|intl|620|LB2 W2 LB2 W2 LB2 W2 LB2 W2 LB1|0|United Nations medal for service in the Korean War.
+rvncm|RVNCM|Republic of Vietnam Campaign Medal|intl|630|W1 GR5 W1 GR10.5|0|Republic of Vietnam medal for six months' service in the Vietnam conflict.
+klmsa|KLM-SA|Kuwait Liberation Medal (Saudi Arabia)|intl|640|GR4 W1 Y1 W1 GR10.5|0|Saudi Arabian medal for participation in the liberation of Kuwait.
+klmk|KLM-K|Kuwait Liberation Medal (Kuwait)|intl|641|F:R6 W6 GR11 W6 R6|0|Kuwaiti medal for participation in the liberation of Kuwait.
+unm|UNM|United Nations Medal|intl|650|W1 LB16.5|0|United Nations medal for service with a UN peacekeeping mission.
+nato|NATO|NATO Medal|intl|660|repo|0|North Atlantic Treaty Organization medal for service in a NATO operation.
+mfo|MFO|Multinational Force and Observers Medal|intl|670|OR4 W1 GR1 W1 OR10.5|0|Medal for service with the Multinational Force and Observers in the Sinai.
+saemr|SAEMR|Small Arms Expert Marksmanship Ribbon|daf|800|GR4 Y1 GR3 Y1 GR8.5|0|Air and Space Forces ribbon for expert small-arms qualification.
+rifle|ERM|Navy Expert Rifleman Medal|don|800|repo|0|Navy medal for qualifying as Expert with the service rifle.
+nrmr|NRMR|Navy Rifle Marksmanship Ribbon|don|802|NB4 GR1 NB3 GR1 NB8.5|0|Navy ribbon for rifle qualification (Marksman or Sharpshooter; Expert with E device).
+cgrmr|CGRMR|Coast Guard Rifle Marksmanship Ribbon|uscg|800|OG4 R1 W1 R1 OG10|0|Coast Guard ribbon for rifle qualification.
+pistol|EPM|Navy Expert Pistol Shot Medal|don|810|repo|0|Navy medal for qualifying as Expert with the service pistol.
+npmr|NPMR|Navy Pistol Marksmanship Ribbon|don|812|NB4 Y1 NB3 Y1 NB8.5|0|Navy ribbon for pistol qualification (Marksman or Sharpshooter; Expert with E device).
+cgpmr|CGPMR|Coast Guard Pistol Marksmanship Ribbon|uscg|810|OG4 W1 R1 W1 OG10|0|Coast Guard ribbon for pistol qualification.

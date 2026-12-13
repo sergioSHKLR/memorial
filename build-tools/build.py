@@ -1,0 +1,48 @@
+
+import json,re,base64,os
+R='/workspace/shadowbox-practice/repo/public'
+tpl=open('/workspace/shadowbox-practice/build-tools/template.html').read()
+aw=open('/workspace/shadowbox-practice/build-tools/awards.txt').read()
+def inner(p):
+    s=open(p).read()
+    s=re.sub(r'<\?xml.*?\?>','',s)
+    m=re.search(r'<svg[^>]*>(.*)</svg>',s,re.S); s=m.group(1)
+    s=re.sub(r'<clipPath.*?</clipPath>','',s,flags=re.S)
+    s=s.replace(' clip-path="url(#p.0)"','')
+    # drop invisible junk paths
+    s=re.sub(r'<path fill="#000000" fill-opacity="0.0"[^>]*/>','',s)
+    return s
+ids=['jscm','ncm','arcom','jsam','nam','aam','jmua','nmuc','navy-e','ngcm','ndsm','acm','icm','gwotsm','hsm','ssdr','osr','nato','rifle','pistol']
+ribbons={i:inner(f'{R}/ribbons/{i}.svg') for i in ids}
+devs={os.path.splitext(f)[0]:inner(f'{R}/devices/{f}') for f in os.listdir(R+'/devices')}
+def ar_svg(p):
+    s=open(p).read(4000)
+    m=re.search(r'viewBox="([\d.\-]+)[ ,]+([\d.\-]+)[ ,]+([\d.]+)[ ,]+([\d.]+)"',s)
+    if m: return float(m.group(3))/float(m.group(4))
+    w=re.search(r'width="([\d.]+)',s);h=re.search(r'height="([\d.]+)',s)
+    return float(w.group(1))/float(h.group(1))
+def uri(p):
+    ext=p.rsplit('.',1)[1]; mt={'svg':'image/svg+xml','webp':'image/webp','png':'image/png'}[ext]
+    return 'data:'+mt+';base64,'+base64.b64encode(open(p,'rb').read()).decode()
+imgs={}
+for k,p in {'navySeal':'case/navy-dept-seal.svg','collar':'insignia/collar-chief.svg','rating':'insignia/et-symbol.svg','esws':'insignia/esws.svg','exw':'insignia/exw.svg','portrait':'case/portrait-chief.webp'}.items():
+    fp=R+'/'+p; ar=ar_svg(fp) if fp.endswith('.svg') else None
+    if ar is None:
+        from PIL import Image; im=Image.open(fp); ar=im.width/im.height
+    imgs[k]={'src':uri(fp),'ar':ar}
+A=json.load(open('/workspace/shadowbox-practice/repo/src/data/awards.json'))
+pres=[]
+for a in A:
+    d={}
+    for dv in a['devices']:
+        k=dv['kind']; m=dv['metal']; n=dv['count']
+        if k=='star': key={'bronze':'starB','silver':'starS','gold':'starG'}[m]
+        elif k=='oak': key={'bronze':'oakB','silver':'oakS'}[m]
+        elif k=='letter': key='battleE' if dv.get('style')=='battle' else 'expertE'
+        d[key]=d.get(key,0)+n
+    pres.append({'id':a['id'],'dev':d,'count':a['count'],'note':(a['name']+(' — %d awards'%a['count'] if a['count']>1 else '')+'. '+a['explanation']+' '+a.get('deviceExplanation','')).strip()})
+assets={'ribbons':ribbons,'devices':devs,'images':imgs,'preset':{'awards':pres}}
+data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
+out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
+open('/workspace/shadowbox-practice/memorial-shadowbox-builder.html','w').write(out)
+print(len(out), [ (p['id'],p['dev']) for p in pres][:3], {k:round(v['ar'],3) for k,v in imgs.items()})
