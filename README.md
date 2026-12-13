@@ -19,6 +19,13 @@ Just open **`memorial-shadowbox-builder.html`** in any modern browser (double-cl
 
 `build.py` embeds crisp resized copies (600 px, WebP with alpha) of these files into the single-file builder, so the originals stay untouched and the builder remains standalone.
 
+
+## Colors, mat styles and insignia
+
+- **Color picker:** every color control (suede backing, secondary mat, mat color, stripes) uses the Google Docs/Sheets preset palette: the 10-column grid of grays and base colors plus light 3/2/1 and dark 1/2/3 rows. A Custom option (native color input) follows the presets. Branch default colors that are not presets show as the current custom color.
+- **Mat style:** Solid, 1 Stripe or 2 Stripes (section 1b). Each stripe is inlaid between thin white bands (white / color / white), runs around the mat border with mitered corners, and has a width control in inches. Stripe colors default to the branch primary and secondary. The plate layout shifts inward so stripes never touch the seals, cutouts or bevels.
+- **Insignia labels:** the rank and specialty cutouts, their placeholder text and the Page 2 wording follow the branch and the Personnel category (enlisted, warrant, officer): chevrons for Army, Marine Corps, Air Force and Space Force enlisted; rate badges and ratings for Navy and Coast Guard; officer collar devices for officers. The Marine Corps has no rating mark, so its specialty cutout is hidden unless a graphic is loaded (Specialty cutout: Auto / Always show / Hide). Only rank insignia graphics that exist in the shadowbox repo are embedded (Navy chief anchor and ET mark); everything else shows a labeled placeholder until you upload artwork.
+
 ## Rebuild it
 
 `build-tools/` contains the sources used to produce the single-file builder:

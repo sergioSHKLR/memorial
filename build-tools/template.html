@@ -22,6 +22,25 @@ input[type=file]{font-size:.68rem;color:var(--muted)}
 button{padding:7px 9px;border:none;border-radius:5px;font-family:inherit;font-weight:700;font-size:.72rem;cursor:pointer;background:#334155;color:var(--text)}
 button:hover{background:#475569}.primary{background:var(--accent);color:#0f172a}.primary:hover{background:#eab308}
 .btnrow{display:flex;flex-wrap:wrap;gap:6px}
+[hidden]{display:none!important}
+.lbl{display:flex;flex-direction:column;gap:3px;font-size:.72rem;color:var(--muted);font-weight:600}
+.cp{position:relative}
+.cpbtn{display:flex;align-items:center;gap:8px;width:100%;padding:4px 8px;background:#0f172a;border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:.72rem;font-weight:600;text-align:left}
+.cpbtn:hover{background:#16213a}
+.cpbtn .sw{width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.4);flex:0 0 auto}
+.cpbtn .cpname{flex:1;text-transform:capitalize}
+.cpbtn .cphex{color:var(--muted);font-family:monospace;font-size:.66rem}
+.cppop{position:absolute;z-index:60;left:0;top:calc(100% + 4px);background:#fff;color:#202124;border-radius:8px;padding:10px 10px 8px;box-shadow:0 8px 28px rgba(0,0,0,.6);width:max-content}
+.cprow{display:flex;gap:4px;margin-bottom:4px}
+.cprow.sep{margin-bottom:9px}
+.cppop .s{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.2);padding:0;position:relative;flex:0 0 auto;background-clip:padding-box}
+.cppop .s:hover{transform:scale(1.12)}
+.cppop .s.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1a73e8}
+.cppop .s.on::after{content:"\2713";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.6)}
+.cppop .s.on.lt::after{color:#202124;text-shadow:none}
+.cptitle{font-size:.64rem;font-weight:700;color:#5f6368;margin:2px 0 5px;letter-spacing:.3px}
+.cpplus{position:relative;width:22px;height:22px;border-radius:50%;border:1.5px dashed #80868b;display:flex;align-items:center;justify-content:center;color:#5f6368;font-size:15px;font-weight:700;cursor:pointer;overflow:hidden;flex:0 0 auto;margin:0}
+.cpplus input{position:absolute;inset:-6px;width:40px;height:40px;opacity:0;cursor:pointer;border:0;padding:0}
 .hint{font-size:.66rem;color:var(--muted);line-height:1.35}
 .slot{border:1px dashed #475569;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .slot b{font-size:.74rem;color:#e2e8f0}
@@ -103,17 +122,30 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 <div class="hint" id="backingCaption"></div>
 <label>Branch heading<input type="text" data-k="branchTitle"></label>
 <label>Motto (blank hides)<input type="text" data-k="motto"></label>
-<div class="row2"><label>Suede Mat Backing<input type="color" data-k="felt" style="height:30px;width:100%"></label>
+<div class="row2"><div class="lbl">Suede Mat Backing<div class="cp" data-cp="felt"></div></div>
 <label>Precedence perspective<select data-k="perspective"><option value="don">Navy / USMC</option><option value="army">Army</option><option value="daf">Air &amp; Space Force</option><option value="uscg"></select></label></div>
 <label class="chk"><input type="checkbox" data-k="matchSuede"> Match Branch Suede on Insignia Cutouts</label>
 <label class="chk"><input type="checkbox" data-k="doubleMat"> Double-Mat Accent Bevel</label>
-<label>Secondary Mat Color<input type="color" data-k="secondary" style="height:30px;width:40%"></label>
+<div class="lbl">Secondary Mat Color<div class="cp" data-cp="secondary"></div></div>
 <div class="hint">On: Collar and Rating cutouts use the same suede-wrapped backing as the awards stage. Off: those two cutouts switch to soft archival ivory, for dark cloth patches that need contrast.</div>
 <div class="hint">Perspective decides which service's equal-level awards are worn first (e.g. Navy wearers put NAM before AAM).</div>
 </div></details>
 
+<details class="group" open><summary>1b · Mat Border (Solid or Striped)</summary><div class="gbody">
+<div class="lbl">Mat color<div class="cp" data-cp="matColor"></div></div>
+<label>Mat style<select data-k="matStyle"><option value="solid">Solid</option><option value="stripe1">1 Stripe</option><option value="stripe2">2 Stripes</option></select></label>
+<div id="stripeCtl" class="gbody" style="margin-top:0">
+<div class="row2"><div class="lbl">Stripe 1 color<div class="cp" data-cp="stripe1"></div></div><div class="lbl" id="stripe2Row">Stripe 2 color<div class="cp" data-cp="stripe2"></div></div></div>
+<div class="row2"><label>Stripe width (in)<input type="number" step="0.01" min="0.02" max="0.15" data-k="stripeW"></label><button id="btnStripeReset" style="align-self:end">Use branch colors</button></div>
+<div class="hint">Each stripe is inlaid between two thin white bands (white / color / white) and runs around the mat border with mitered corners. Layout shifts inward so stripes never touch the seals, cutouts or bevels.</div>
+</div>
+</div></details>
+
 <details class="group" open><summary>2 · Member &amp; Nameplate (Blocks 1, 4a/4b)</summary><div class="gbody">
 <label>Rank / grade title<input type="text" data-k="rankTitle" placeholder="Chief Electronics Technician"></label>
+<div class="row2"><label>Personnel category<select id="corps" data-k="corps"><option value="enlisted">Enlisted</option><option value="warrant">Warrant officer</option><option value="officer">Commissioned officer</option></select></label>
+<label>Specialty cutout<select data-k="specCutout"><option value="auto">Auto</option><option value="show">Always show</option><option value="hide">Hide</option></select></label></div>
+<div class="hint">Category and branch set the insignia labels and Page 2 wording (chevrons vs. rate badges vs. officer collar devices). Auto hides the specialty cutout for the Marine Corps unless a graphic is loaded.</div>
 <div class="row2"><label>Name<input type="text" data-k="name"></label><label>Post-nominal (USN, USA (Ret.)…)<input type="text" data-k="suffix"></label></div>
 <label>Nickname / callsign (optional)<input type="text" data-k="callsign"></label>
 <div class="row2"><label>Born (optional)<input type="text" data-k="born" placeholder="18 MAY 1968"></label><label>Died (optional)<input type="text" data-k="died" placeholder="04 NOV 2026"></label></div>
@@ -188,10 +220,10 @@ const AW=Object.fromEntries(AWARDS.map(a=>[a.id,a]));
 const DEVTYPES=[["starB","Bronze star","star","bronze"],["starS","Silver star","star","silver"],["starG","Gold star","star","gold"],["oakB","Bronze oak leaf","oak","bronze"],["oakS","Silver oak leaf","oak","silver"],["v","“V” device","letter","bronze","V"],["c","“C” device","letter","bronze","C"],["r","“R” device","letter","bronze","R"],["battleE","Battle “E” (1–4)","battle","silver","E"],["expertE","Expert “E”","letter","silver","E"],["arrow","Arrowhead","arrow","bronze"],["m","“M” device","letter","bronze","M"],["hgB","Bronze hourglass","hg","bronze"],["hgS","Silver hourglass","hg","silver"],["hgG","Gold hourglass","hg","gold"]];
 const DEVMEAN={starB:"bronze star(s) — each marks an additional award, or a campaign/operation credited on a campaign or service medal",starS:"silver star(s) — each is worn in place of five bronze stars",starG:"gold star(s) — each marks an additional award of a Navy, Marine Corps or Coast Guard personal decoration",oakB:"bronze oak leaf cluster(s) — each marks an additional award (joint, Army and Air & Space Force awards)",oakS:"silver oak leaf cluster(s) — each is worn in place of five bronze oak leaf clusters",v:"“V” device — the award recognizes valor in combat",c:"“C” device — the award was earned under combat conditions",r:"“R” device — the work had a direct, hands-on impact on combat operations from a remote location",battleE:"silver “E” device(s) — each marks an additional Battle Efficiency award (a wreathed E marks four or more)",expertE:"silver “E” device — Expert qualification",arrow:"arrowhead — participation in an airborne, amphibious or other initial assault",m:"“M” device — service as a mobilized Reserve member",hgB:"bronze hourglass — 10 years of Reserve service",hgS:"silver hourglass — 20 years of Reserve service",hgG:"gold hourglass — 30 years of Reserve service"};
 const BRANCHES={
- NAVY:{secondary:"#c9a23f",title:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",meaning:"“Not for self, but for country”",felt:"#16263b",persp:"don",seal:"Seal of the Department of the Navy, the department under which the U.S. Navy serves."},
- ARMY:{secondary:"#c9a23f",title:"UNITED STATES ARMY",motto:"This We'll Defend",meaning:"",felt:"#243b2c",persp:"army",seal:"Emblem of the Department of the Army."},
+ NAVY:{secondary:"#c9a23f",title:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",meaning:"“Not for self, but for country”",felt:"#16263b",persp:"don",seal:"Seal of the United States Navy."},
+ ARMY:{secondary:"#c9a23f",title:"UNITED STATES ARMY",motto:"This We'll Defend",meaning:"",felt:"#243b2c",persp:"army",seal:"Emblem of the United States Army."},
  USMC:{secondary:"#c9a23f",title:"UNITED STATES MARINE CORPS",motto:"Semper Fidelis",meaning:"“Always faithful”",felt:"#6e1f26",persp:"don",seal:"Emblem of the United States Marine Corps (eagle, globe and anchor)."},
- USAF:{secondary:"#b8c2d1",title:"UNITED STATES AIR FORCE",motto:"Aim High … Fly-Fight-Win",meaning:"",felt:"#223654",persp:"daf",seal:"Seal of the Department of the Air Force."},
+ USAF:{secondary:"#b8c2d1",title:"UNITED STATES AIR FORCE",motto:"Aim High … Fly-Fight-Win",meaning:"",felt:"#223654",persp:"daf",seal:"Seal of the United States Air Force."},
  USSF:{secondary:"#c0c8d6",title:"UNITED STATES SPACE FORCE",motto:"Semper Supra",meaning:"“Always above”",felt:"#1e2430",persp:"daf",seal:"Seal of the United States Space Force."},
  USCG:{secondary:"#a62639",title:"UNITED STATES COAST GUARD",motto:"Semper Paratus",meaning:"“Always ready”",felt:"#1d3557",persp:"uscg",seal:"Seal of the United States Coast Guard."}};
 const LOOKS={
@@ -216,6 +248,24 @@ const SLOTDEF={
  warfare1:{label:"Warfare device 1 (above rack)",w:750,h:270},
  warfare2:{label:"Warfare device 2 (below rack)",w:750,h:270},
  custom:{label:"Custom stage graphic (medals / composite)",w:1500,h:900}};
+/* ---------- per-branch insignia vocabulary ---------- */
+function voc(){const br=S.branch,c=S.corps||"enlisted",off=c!=="enlisted",war=c==="warrant";const sea=br==="NAVY"||br==="USCG";let rankTitle,rankNote,specTitle,specNote;
+ if(off){rankTitle=war?"Warrant officer rank insignia (collar device)":"Officer rank insignia (collar device)";
+  rankNote=(war?"Warrant officer":"Officer")+" rank insignia for the grade shown in DD-214 Block 4a/4b: the collar device (bars, leaves, eagles or stars), which some uniforms also repeat on the shoulder or sleeve.";}
+ else if(sea){rankTitle="Rate insignia (collar device / rating badge)";
+  rankNote="Rate insignia for the pay grade shown in DD-214 Block 4a/4b: the rating badge (eagle, specialty mark and chevrons) worn by petty officers, group stripes for the lowest grades, or the anchor collar device worn by chiefs.";}
+ else{rankTitle="Rank insignia (chevrons)";
+  rankNote="Chevron insignia for the enlisted pay grade shown in DD-214 Block 4a/4b. "+({ARMY:"The Army wears its chevrons on the sleeve of the uniform.",USMC:"Marines wear their chevrons on the sleeve of the uniform.",USAF:"Airmen wear their chevrons on the sleeve of the uniform.",USSF:"Guardians wear their chevrons on the sleeve of the uniform."}[br]||"");}
+ if(sea&&off){specTitle="Specialty / designator mark (optional)";specNote="Optional specialty or designator mark for the officer community listed in DD-214 Block 11.";}
+ else if(sea){specTitle="Rating mark";specNote="Rating (specialty) mark for the job shown in DD-214 Block 4a and Block 11.";}
+ else if(br==="ARMY"){specTitle="Branch insignia / MOS badge";specNote="Army branch insignia or specialty badge for the military occupational specialty (MOS) listed in DD-214 Block 11, Primary Specialty.";}
+ else if(br==="USMC"){specTitle="MOS badge (optional)";specNote="Marine Corps occupational specialty (MOS) badge, optional. Marines are identified by a four-digit MOS code in DD-214 Block 11.";}
+ else if(br==="USAF"){specTitle="Occupational badge (AFSC)";specNote="Air Force occupational badge for the Air Force Specialty Code (AFSC) listed in DD-214 Block 11.";}
+ else{specTitle="Specialty badge (specialty code)";specNote="Space Force specialty badge for the specialty code listed in DD-214 Block 11.";}
+ return {rankTitle,rankNote,specTitle,specNote};}
+function rankPh(){const off=(S.corps||"enlisted")!=="enlisted";const t={NAVY:["Chief Electronics Technician","Lieutenant"],ARMY:["Sergeant First Class","Captain"],USMC:["Gunnery Sergeant","Captain"],USAF:["Master Sergeant","Captain"],USSF:["Master Sergeant","Captain"],USCG:["Chief Petty Officer","Lieutenant"]}[S.branch]||["Rank","Rank"];return off?t[1]:t[0];}
+function specShown(){const m=S.specCutout||"auto";if(m==="show")return true;if(m==="hide")return false;return !(S.branch==="USMC"&&!(S.slots.rating&&S.slots.rating.src));}
+function slotLabel(k){if(k==="collar")return voc().rankTitle+" (Block 4a/4b)";if(k==="rating")return voc().specTitle+" (Block 4a / 11)";return SLOTDEF[k].label;}
 const RW=131.5275590551181,RH=35.52755905511811;
 function blankSlots(){const o={};for(const k in SLOTDEF)o[k]={src:"",w:SLOTDEF[k].w,h:SLOTDEF[k].h,dx:0,dy:0,lock:true,ar:SLOTDEF[k].w/SLOTDEF[k].h,note:""};return o;}
 /* ---------- built-in seals (embedded assets) ---------- */
@@ -226,7 +276,7 @@ function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("righ
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",felt:"#121824",matchSuede:true,doubleMat:true,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",memoriam:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"fit",stageMode:"rack",
- tribute:"",sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},qrUrl:"",qrCaption:"Digital Archive & Interactive Copy",qrMark:"star",qrStyle:"rounded",qrFrame:"flagcap",frame:true,safe:true,guides:true};}
+ tribute:"",sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},qrUrl:"",qrCaption:"Digital Archive & Interactive Copy",qrMark:"star",qrStyle:"rounded",qrFrame:"flagcap",frame:true,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.05,stripe1:"",stripe2:""};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -237,7 +287,9 @@ function sortRack(){S.rack.sort((x,y)=>sortKey(AW[x.id])-sortKey(AW[y.id]));S.ma
 function tw(str,size,fam,weight,style){const t=$("mtext");t.setAttribute("font-size",size);t.setAttribute("font-family",fam);t.setAttribute("font-weight",weight||400);t.setAttribute("font-style",style||"normal");t.textContent=str;return t.getComputedTextLength();}
 function fit(str,base,max,fam,weight,style,min){let s=base;while(s>(min||14)&&tw(str,s,fam,weight,style)>max)s-=1;return s;}
 const F_TITLE="Cinzel, Georgia, serif",F_SERIF="'EB Garamond', Georgia, serif",F_SANS="Montserrat, Arial, sans-serif";
-function T(x,y,str,o){const size=o.max?fit(str,o.size,o.max,o.fam,o.w,o.st):o.size;return '<text x="'+x+'" y="'+y+'" font-family="'+esc(o.fam)+'" font-size="'+size+'" font-weight="'+(o.w||400)+'"'+(o.st?' font-style="'+o.st+'"':'')+' fill="'+(o.fill||"#1b2432")+'" text-anchor="middle"'+(o.ls?' letter-spacing="'+o.ls+'"':'')+'>'+esc(str)+'</text>';}
+const INKMAP={"#1b2432":"#f6f1e4","#334155":"#e6dfcf","#475569":"#d9d1bf","#64748b":"#bdb6a5","#94a3b8":"#bdb6a5"};
+function ink(f){return MATDARK&&INKMAP[f]?INKMAP[f]:f;}
+function T(x,y,str,o){const size=o.max?fit(str,o.size,o.max,o.fam,o.w,o.st):o.size;return '<text x="'+x+'" y="'+y+'" font-family="'+esc(o.fam)+'" font-size="'+size+'" font-weight="'+(o.w||400)+'"'+(o.st?' font-style="'+o.st+'"':'')+' fill="'+ink(o.fill||"#1b2432")+'" text-anchor="middle"'+(o.ls?' letter-spacing="'+o.ls+'"':'')+'>'+esc(str)+'</text>';}
 /* ---------- numbers ---------- */
 const ONES=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"],TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
 function words(n){if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?"-"+ONES[n%10]:"");return String(n);}
@@ -370,15 +422,31 @@ function frameSVG(o){const W=2550,H=3300;let s="";
  s+='<rect x="'+(o+0.5)+'" y="'+(o+0.5)+'" width="'+(W-2*o-1)+'" height="'+(H-2*o-1)+'" fill="none" stroke="#2a1e06" stroke-width="3"/>';
  const E=o+134;s+='<rect x="'+E+'" y="'+E+'" width="'+(W-2*E)+'" height="'+(H-2*E)+'" fill="none" stroke="#b8933e" stroke-width="2.5"/><rect x="'+(E+9)+'" y="'+(E+9)+'" width="'+(W-2*E-18)+'" height="'+(H-2*E-18)+'" fill="none" stroke="#b8933e" stroke-opacity=".55" stroke-width="1.2"/>';
  return s;}
+/* ---------- mat stripes ---------- */
+function stripeGeom(){const st=S.matStyle||"solid";const n=st==="stripe2"?2:st==="stripe1"?1:0;if(!n)return {n:0,bw:0};
+ let w=parseFloat(S.stripeW);if(!(w>0))w=0.05;w=Math.round(Math.max(.02,Math.min(.15,w))*300);const wh=Math.max(4,Math.round(w*.5));return {n,w,wh,bw:(n+1)*wh+n*w};}
+function stripeOuter(safe){return (S.frame?safe+143:safe+54)+8;}
+function matPadPx(safe){const g=stripeGeom();if(!g.n)return 0;const base=safe+(S.frame?112:0);const bandEnd=stripeOuter(safe)+g.bw;let off=1e9;
+ ["leftSeal","rightSeal"].forEach(k=>{const sg=S.slots[k];const ro=Math.max(sg.w,sg.h)/2+8+bevelInset();off=Math.min(off,(S.frame?70:110)+150-ro,(S.frame?60:95)+175-ro);});
+ return Math.max(0,Math.ceil(bandEnd+14-base-off));}
+function matStripesSVG(safe){const g=stripeGeom();if(!g.n)return "";const W=2550,H=3300,out=stripeOuter(safe);
+ const cols=g.n===2?["#ffffff",cpGet("stripe1"),"#ffffff",cpGet("stripe2"),"#ffffff"]:["#ffffff",cpGet("stripe1"),"#ffffff"];
+ const th=g.n===2?[g.wh,g.w,g.wh,g.w,g.wh]:[g.wh,g.w,g.wh];let o='<g class="matStripes">',d=0;
+ cols.forEach((c,i)=>{const t=th[i],ox=out+d,oy=out+d,ow=W-2*ox,oh=H-2*oy;
+  o+='<path d="'+ring(ox+t,oy+t,ow-2*t,oh-2*t,t)+'" fill="'+c+'" fill-rule="evenodd"/>';
+  if(c!=="#ffffff")o+=trapRing(ox,oy,ow,oh,t,[shadeHex(c,7),shadeHex(c,-3),shadeHex(c,-7),shadeHex(c,-11)]);
+  d+=t;});
+ o+='<rect x="'+out+'" y="'+out+'" width="'+(W-2*out)+'" height="'+(H-2*out)+'" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="1"/>';
+ o+='<rect x="'+(out+d)+'" y="'+(out+d)+'" width="'+(W-2*(out+d))+'" height="'+(H-2*(out+d))+'" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="1"/></g>';return o;}
 /* ---------- plate ---------- */
-let REGIONS=[];
+let REGIONS=[],MATDARK=false;
 function imgEl(src,x,y,w,h,par,clip){return '<image href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" preserveAspectRatio="'+par+'"'+(clip?' clip-path="url(#'+clip+')"':'')+'/>';}
 function displayName(){return [S.rankTitle,S.name].filter(x=>x.trim()).join(" ")+(S.suffix.trim()?", "+S.suffix.trim():"");}
-function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.frame?112:0,inset=safe+fw;REGIONS=[];const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});
+function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.frame?112:0,inset=safe+fw+matPadPx(safe),tm=W-2*(inset+48);MATDARK=lum(S.matColor||"#faf8f5")<120;REGIONS=[];const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});
  let s=defs();clips="";
- s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/><rect x="'+safe+'" y="'+safe+'" width="'+(W-2*safe)+'" height="'+(H-2*safe)+'" fill="#faf8f5"/>';
+ s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/><rect x="'+safe+'" y="'+safe+'" width="'+(W-2*safe)+'" height="'+(H-2*safe)+'" fill="'+(S.matColor||"#faf8f5")+'"/>';
  if(S.frame)s+=frameSVG(safe);else{const E=safe+44;s+='<rect x="'+E+'" y="'+E+'" width="'+(W-2*E)+'" height="'+(H-2*E)+'" fill="none" stroke="#b8933e" stroke-width="2.5"/><rect x="'+(E+10)+'" y="'+(E+10)+'" width="'+(W-2*E-20)+'" height="'+(H-2*E-20)+'" fill="none" stroke="#b8933e" stroke-opacity=".5" stroke-width="1.2"/>';}
- const top=inset+(S.frame?70:110);const sl=S.slots;
+ s+=matStripesSVG(safe);const top=inset+(S.frame?70:110);const sl=S.slots;
  // seals
  [["leftSeal",inset+(S.frame?60:95)+175,"DEPT. OF WAR"],["rightSeal",W-inset-(S.frame?60:95)-175,"BRANCH"]].forEach(([k,scx,lab])=>{const g=sl[k];const ccx=scx+g.dx,scy=top+150+g.dy;const x=ccx-g.w/2,y=scy-g.h/2;
   const R=Math.max(g.w,g.h)/2+8;s+=sealWindow(k,ccx,scy,R);
@@ -397,21 +465,21 @@ function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.f
  if(S.memoriam){clips+='<clipPath id="cRib"><rect x="'+px+'" y="'+py+'" width="260" height="260"/></clipPath>';s+='<g clip-path="url(#cRib)"><g transform="translate('+(px+95)+' '+(py+95)+') rotate(-45)"><rect x="-220" y="-28" width="440" height="56" fill="#111827" stroke="#b8933e" stroke-width="3"/>'+T(0,9,"In Memoriam",{size:24,fam:F_SANS,w:700,fill:"#f8fafc",ls:1.5})+'</g></g>';reg("memoriam","“In Memoriam” ribbon",px,py,200,200);}
  // nameplate
  y=py+p.h-p.dy+88;const dn=displayName();const nameTop=y-60;
- if(dn)s+=T(cx,y,dn,{size:62,fam:F_SERIF,w:700,max:2200});else if(S.guides)s+=T(cx,y,"Rank and Full Name",{size:50,fam:F_SERIF,w:600,fill:"#94a3b8"});
- if(S.callsign.trim()){y+=56;s+=T(cx,y,S.callsign,{size:40,fam:F_SERIF,st:"italic",fill:"#475569",max:2000});}
- const dates=[S.born.trim(),S.died.trim()];if(dates[0]||dates[1]){y+=54;s+=T(cx,y,dates[0]&&dates[1]?dates[0]+"  –  "+dates[1]:dates[0]?"Born "+dates[0]:"Died "+dates[1],{size:31,fam:F_SANS,w:600,fill:"#334155",ls:2,max:2000});}
+ if(dn)s+=T(cx,y,dn,{size:62,fam:F_SERIF,w:700,max:Math.min(2200,tm)});else if(S.guides)s+=T(cx,y,"Rank and Full Name",{size:50,fam:F_SERIF,w:600,fill:"#94a3b8"});
+ if(S.callsign.trim()){y+=56;s+=T(cx,y,S.callsign,{size:40,fam:F_SERIF,st:"italic",fill:"#475569",max:Math.min(2000,tm)});}
+ const dates=[S.born.trim(),S.died.trim()];if(dates[0]||dates[1]){y+=54;s+=T(cx,y,dates[0]&&dates[1]?dates[0]+"  –  "+dates[1]:dates[0]?"Born "+dates[0]:"Died "+dates[1],{size:31,fam:F_SANS,w:600,fill:"#334155",ls:2,max:Math.min(2000,tm)});}
  reg("name","Name & rank"+(S.callsign.trim()?" & callsign":"")+(dates[0]||dates[1]?" & dates":""),cx-700,nameTop,1400,y-nameTop+12,"left");
- const cl=counterLines();if(cl.length){const ct=y+20;y+=12;cl.forEach((c,i)=>{y+=i===0?52:46;s+=T(cx,y,c.txt,{size:29,fam:F_SANS,w:500,max:2100});});reg("counters","Service counters",cx-650,ct,1300,y-ct+12);}
+ const cl=counterLines();if(cl.length){const ct=y+20;y+=12;cl.forEach((c,i)=>{y+=i===0?52:46;s+=T(cx,y,c.txt,{size:29,fam:F_SANS,w:500,max:Math.min(2100,tm)});});reg("counters","Service counters",cx-650,ct,1300,y-ct+12);}
  // cutouts
- const cy0=y+52,CW=825,CH=375;[["collar",430,"Collar / rank device"],["rating",1295,"Rating / specialty"]].forEach(([k,x0,lab])=>{const g=sl[k];clips+='<clipPath id="c'+k+'"><rect x="'+x0+'" y="'+cy0+'" width="'+CW+'" height="'+CH+'"/></clipPath>';const im=bevelInset();
+ const cy0=y+52,CW=825,CH=375;(specShown()?[["collar",430,voc().rankTitle],["rating",1295,voc().specTitle]]:[["collar",(W-CW)/2,voc().rankTitle]]).forEach(([k,x0,lab])=>{const g=sl[k];clips+='<clipPath id="c'+k+'"><rect x="'+x0+'" y="'+cy0+'" width="'+CW+'" height="'+CH+'"/></clipPath>';const im=bevelInset();
   clips+='<clipPath id="ci'+k+'"><rect x="'+(x0+im)+'" y="'+(cy0+im)+'" width="'+(CW-2*im)+'" height="'+(CH-2*im)+'"/></clipPath>';s+=suedeWindow(k,x0,cy0,CW,CH,S.matchSuede?"suede":"ivory");
   const lightBg=!S.matchSuede||isLight(S.felt);const lc=lightBg?"#5f6b7a":"#dbe3ec",lc2=lightBg?"#6b7785":"#c3cedb";
-  if(g.src)s+=imgEl(g.src,x0+CW/2-g.w/2+g.dx,cy0+CH/2-g.h/2+g.dy,Math.min(g.w,CW-2*im),Math.min(g.h,CH-2*im),"xMidYMid meet","ci"+k);else if(S.guides)s+=T(x0+CW/2,cy0+CH/2,lab,{size:28,fam:F_SANS,w:600,fill:lc})+T(x0+CW/2,cy0+CH/2+38,'2.75" × 1.25" cutout · '+(S.matchSuede?"Suede Backing":"Archival Ivory"),{size:21,fam:F_SANS,w:500,fill:lc2});
-  reg(k,k==="collar"?"Rank insignia (collar device)":"Rating / specialty mark",x0,cy0,CW,CH);});
+  if(g.src)s+=imgEl(g.src,x0+CW/2-g.w/2+g.dx,cy0+CH/2-g.h/2+g.dy,Math.min(g.w,CW-2*im),Math.min(g.h,CH-2*im),"xMidYMid meet","ci"+k);else if(S.guides)s+=T(x0+CW/2,cy0+CH/2,lab,{size:28,fam:F_SANS,w:600,fill:lc})+T(x0+CW/2,cy0+CH/2+38,'2.75" × 1.25" cutout · '+(S.matchSuede?"Suede Backing":"Archival Ivory"),{size:21,fam:F_SANS,w:500,fill:lc2})+T(x0+CW/2,cy0+CH/2+72,"No artwork supplied · upload under Imported Graphics",{size:19,fam:F_SANS,w:500,fill:lc2});
+  reg(k,k==="collar"?voc().rankTitle:voc().specTitle,x0,cy0,CW,CH);});
  // footer
  const spY=H-inset-(S.frame?62:95);const sponsor=[S.sponsorPrefix.trim(),S.sponsorName.trim()].filter(Boolean).join(" ");let footTop=spY-30;
- if(sponsor){s+=T(cx,spY,sponsor,{size:26,fam:F_SANS,w:600,fill:"#475569",max:2100});reg("sponsor","Sponsor line",cx-700,spY-28,1400,36);}
- if(S.tribute.trim()){const ty=sponsor?spY-50:spY;s+=T(cx,ty,S.tribute,{size:35,fam:F_SERIF,st:"italic",max:2150});footTop=ty-32;reg("tribute","Tribute line",cx-900,ty-30,1800,40);}
+ if(sponsor){s+=T(cx,spY,sponsor,{size:26,fam:F_SANS,w:600,fill:"#475569",max:Math.min(2100,tm)});reg("sponsor","Sponsor line",cx-700,spY-28,1400,36);}
+ if(S.tribute.trim()){const ty=sponsor?spY-50:spY;s+=T(cx,ty,S.tribute,{size:35,fam:F_SERIF,st:"italic",max:Math.min(2150,tm)});footTop=ty-32;reg("tribute","Tribute line",cx-900,ty-30,1800,40);}
  // suede-wrapped awards stage
  const fx=Math.max(150,inset+(S.frame?50:80)),fy=cy0+CH+50,fwid=W-2*fx,fh=footTop-38-fy;
  s+=suedeWindow("stage",fx,fy,fwid,fh,"suede");
@@ -447,10 +515,10 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="heading")return "The branch "+who+" served in: "+S.branchTitle+(S.motto.trim()?", with its motto “"+S.motto.trim()+"”"+(b.meaning&&S.motto===b.motto?" — "+b.meaning:""):"")+". From DD-214 Block 2.";
  if(k==="photo")return sl.photo.note||(sl.photo.src?"Portrait of "+(displayName()||who)+".":"Space for a 2 × 2 in portrait. Photo not yet supplied.");
  if(k==="memoriam")return "Marks this plate as a memorial tribute.";
- if(k==="name"){let t="Name and grade as recorded on the DD-214 (Block 1, Blocks 4a/4b): "+(displayName()||"not yet entered")+".";if(S.callsign.trim())t+=" Known to shipmates and friends as "+S.callsign.trim()+".";if(S.born.trim()||S.died.trim())t+=" "+[S.born.trim()&&"Born "+S.born.trim(),S.died.trim()&&"died "+S.died.trim()].filter(Boolean).join(", ")+".";return t;}
+ if(k==="name"){let t="Name and grade as recorded on the DD-214 (Block 1, Blocks 4a/4b): "+(displayName()||"not yet entered")+".";if(S.callsign.trim())t+=" Known to "+({ARMY:"fellow soldiers",USMC:"fellow Marines",USAF:"fellow Airmen",USSF:"fellow Guardians"}[S.branch]||"shipmates")+" and friends as "+S.callsign.trim()+".";if(S.born.trim()||S.died.trim())t+=" "+[S.born.trim()&&"Born "+S.born.trim(),S.died.trim()&&"died "+S.died.trim()].filter(Boolean).join(", ")+".";return t;}
  if(k==="counters")return counterLines().map(c=>c.lab+" (Block "+c.blk+"): "+fmtDur(c.v)+" — "+(c.lab.startsWith("Active")?"total time on active duty.":c.lab.startsWith("Foreign")?"time served outside the United States.":"time assigned to ships and units at sea.")).join(" ");
- if(k==="collar")return sl.collar.note||"Rank insignia for the grade shown in DD-214 Block 4a/4b.";
- if(k==="rating")return sl.rating.note||"Rating or specialty mark for the job shown in DD-214 Block 4a and Block 11.";
+ if(k==="collar")return sl.collar.note||voc().rankNote;
+ if(k==="rating")return sl.rating.note||voc().specNote;
  if(k==="warfare1"||k==="warfare2")return sl[k].note||"Warfare or qualification insignia.";
  if(k==="custom")return sl.custom.note||"Custom medals / composite graphic supplied by the preparer.";
  if(k==="tribute")return "Tribute: “"+S.tribute.trim()+"”";
@@ -585,13 +653,48 @@ function renderPage2(){const p2=$("page-2");const back=document.body.classList.c
  h+=qrColophonSVG();
  h+='<div class="p2foot">Explanations are drawn from the member\'s DD-214 entries. Numbers refer to the map above; tap ← Back to return to the plate.</div>';
  p2.innerHTML=h;$("mapbox").appendChild(cloneForMap());}
+/* ---------- Google preset color picker ---------- */
+const GP_NAMES=["red berry","red","orange","yellow","green","cyan","cornflower blue","blue","purple","magenta"];
+const GP_ROWS=[
+ {n:["black","dark gray 4","dark gray 3","dark gray 2","dark gray 1","gray","light gray 1","light gray 2","light gray 3","white"],h:"000000 434343 666666 999999 b7b7b7 cccccc d9d9d9 efefef f3f3f3 ffffff"},
+ {pre:"",post:"",h:"980000 ff0000 ff9900 ffff00 00ff00 00ffff 4a86e8 0000ff 9900ff ff00ff"},
+ {pre:"light ",post:" 3",h:"e6b8af f4cccc fce5cd fff2cc d9ead3 d0e0e3 c9daf8 cfe2f3 d9d2e9 ead1dc"},
+ {pre:"light ",post:" 2",h:"dd7e6b ea9999 f9cb9c ffe599 b6d7a8 a2c4c9 a4c2f4 9fc5e8 b4a7d6 d5a6bd"},
+ {pre:"light ",post:" 1",h:"cc4125 e06666 f6b26b ffd966 93c47d 76a5af 6d9eeb 6fa8dc 8e7cc3 c27ba0"},
+ {pre:"dark ",post:" 1",h:"a61c00 cc0000 e69138 f1c232 6aa84f 45818e 3c78d8 3d85c6 674ea7 a64d79"},
+ {pre:"dark ",post:" 2",h:"85200c 990000 b45f06 bf9000 38761d 134f5c 1155cc 0b5394 351c75 741b47"},
+ {pre:"dark ",post:" 3",h:"5b0f00 660000 783f04 7f6000 274e13 0c343d 1c4587 073763 20124d 4c1130"}];
+const GP=GP_ROWS.map(r=>r.h.split(" ").map((h,i)=>({hex:"#"+h,name:r.n?r.n[i]:r.pre+GP_NAMES[i]+r.post})));
+const GP_FLAT=[].concat.apply([],GP);
+const CUSTOMS=[];
+function gpFind(hex){hex=String(hex||"").toLowerCase();return GP_FLAT.find(c=>c.hex===hex)||null;}
+function branchStripe(i){const L=LOOKS[S.branch]||LOOKS.NAVY;return i===1?L.heritage.felt:L.heritage.sec;}
+function cpGet(k){if(k==="stripe1")return S.stripe1||branchStripe(1);if(k==="stripe2")return S.stripe2||branchStripe(2);return S[k]||"#000000";}
+function cpSet(k,hex){S[k]=String(hex).toLowerCase();if(k==="felt"||k==="secondary")updateBackingUI();render();}
+function buildPicker(host){const key=host.dataset.cp;const cur=String(cpGet(key)||"#000000").toLowerCase();const pre=gpFind(cur);const open=host.querySelector(".cppop")&&!host.querySelector(".cppop").hidden;
+ const sw=(hex,name,sel)=>'<button type="button" class="s'+(sel?' on':'')+(isLight(hex)?' lt':'')+'" data-hex="'+hex+'" style="background:'+hex+'" title="'+esc(name)+' · '+hex+'" aria-label="'+esc(name)+'" aria-pressed="'+(sel?"true":"false")+'"></button>';
+ let h='<button type="button" class="cpbtn" aria-haspopup="true"><span class="sw" style="background:'+cur+'"></span><span class="cpname">'+esc(pre?pre.name:"Custom")+'</span><span class="cphex">'+cur+'</span></button><div class="cppop" hidden>';
+ GP.forEach((row,ri)=>{h+='<div class="cprow'+(ri===0||ri===1?' sep':'')+'">'+row.map(c=>sw(c.hex,c.name,c.hex===cur)).join("")+'</div>';});
+ const cust=CUSTOMS.slice();if(!pre&&cust.indexOf(cur)<0)cust.unshift(cur);
+ h+='<div class="cptitle">CUSTOM</div><div class="cprow">'+cust.slice(0,8).map(c=>sw(c,"Custom",c===cur)).join("")+'<label class="cpplus" title="Custom color…">+<input type="color" value="'+cur+'" aria-label="Custom color"></label></div></div>';
+ host.innerHTML=h;const pop=host.querySelector(".cppop"),btn=host.querySelector(".cpbtn");pop.hidden=!open;
+ btn.onclick=e=>{e.stopPropagation();const was=pop.hidden;document.querySelectorAll(".cppop").forEach(p=>p.hidden=true);pop.hidden=!was;};
+ pop.onclick=e=>e.stopPropagation();
+ pop.querySelectorAll(".s").forEach(b=>b.onclick=()=>{cpSet(key,b.dataset.hex);pop.hidden=true;buildPicker(host);});
+ const ci=pop.querySelector('input[type=color]');
+ ci.addEventListener("input",()=>{S[key]=ci.value.toLowerCase();if(key==="felt"||key==="secondary")updateBackingUI();render();const sb=btn.querySelector(".sw");sb.style.background=ci.value;btn.querySelector(".cphex").textContent=ci.value;const f=gpFind(ci.value);btn.querySelector(".cpname").textContent=f?f.name:"Custom";});
+ ci.addEventListener("change",()=>{const v=ci.value.toLowerCase();if(!gpFind(v)&&CUSTOMS.indexOf(v)<0){CUSTOMS.unshift(v);if(CUSTOMS.length>8)CUSTOMS.pop();}pop.hidden=true;buildPicker(host);});}
+function buildPickers(){document.querySelectorAll(".cp[data-cp]").forEach(buildPicker);}
+document.addEventListener("click",()=>document.querySelectorAll(".cppop").forEach(p=>p.hidden=true));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".cppop").forEach(p=>p.hidden=true);});
+function updateStripeUI(){const m=S.matStyle||"solid";const a=$("stripeCtl"),b=$("stripe2Row");if(a)a.hidden=m==="solid";if(b)b.hidden=m!=="stripe2";}
 /* ---------- sidebar UI ---------- */
 function bindInputs(){document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;const ev=el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input";el.addEventListener(ev,()=>{S[k]=el.type==="checkbox"?el.checked:el.value;if(k==="perspective"&&!S.manualOrder)sortRack();render();});});}
-function syncInputs(){updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});$("branch").value=S.branch;buildCounters();buildSlots();buildRack();}
+function syncInputs(){updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});$("branch").value=S.branch;const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();buildCounters();buildSlots();buildRack();buildPickers();updateStripeUI();}
 function buildCounters(){const L=[["active","Active (12c)"],["prior","Prior active (12d)"],["foreign","Foreign (12f)"],["sea","Sea (12g)"]];
  $("counterUI").innerHTML=L.map(([k,l])=>'<div class="row4" style="align-items:end"><span class="hint" style="align-self:center">'+l+'</span>'+["y","m","d"].map(f=>'<label>'+{y:"Years",m:"Months",d:"Days"}[f]+'<input type="number" min="0" data-c="'+k+'.'+f+'" value="'+esc(S.counters[k][f])+'"></label>').join("")+'</div>').join("");
  $("counterUI").querySelectorAll("[data-c]").forEach(el=>el.addEventListener("input",()=>{const [k,f]=el.dataset.c.split(".");S.counters[k][f]=el.value;render();}));}
-function buildSlots(){$("slotUI").innerHTML=Object.keys(SLOTDEF).map(k=>{const g=S.slots[k];const i2=v=>(v/300).toFixed(3).replace(/0+$/,"").replace(/\.$/,"");return '<div class="slot" data-slot="'+k+'"><b>'+SLOTDEF[k].label+(g.src?(g.builtin&&!g.custom?' <span class="tag repo">built-in</span>':' <span class="tag repo">loaded</span>'):'')+'</b><div class="btnrow"><input type="file" accept="image/*" data-f="file"><button data-f="clear">Clear</button><button data-f="reset">Reset size</button></div>'+
+function buildSlots(){$("slotUI").innerHTML=Object.keys(SLOTDEF).map(k=>{const g=S.slots[k];const i2=v=>(v/300).toFixed(3).replace(/0+$/,"").replace(/\.$/,"");return '<div class="slot" data-slot="'+k+'"><b>'+slotLabel(k)+(g.src?(g.builtin&&!g.custom?' <span class="tag repo">built-in</span>':' <span class="tag repo">loaded</span>'):'')+'</b><div class="btnrow"><input type="file" accept="image/*" data-f="file"><button data-f="clear">Clear</button><button data-f="reset">Reset size</button></div>'+
  '<div class="row4"><label>W (in)<input type="number" step="0.05" min="0.1" data-f="w" value="'+i2(g.w)+'"></label><label>H (in)<input type="number" step="0.05" min="0.1" data-f="h" value="'+i2(g.h)+'"></label><label>X nudge<input type="number" step="0.05" data-f="dx" value="'+i2(g.dx)+'"></label><label>Y nudge<input type="number" step="0.05" data-f="dy" value="'+i2(g.dy)+'"></label></div>'+
  '<label class="chk"><input type="checkbox" data-f="lock" '+(g.lock?"checked":"")+'> Lock aspect ratio</label><label>Page 2 explanation for this graphic<textarea data-f="note" placeholder="Auto text if blank">'+esc(g.note)+'</textarea></label></div>';}).join("");
  $("slotUI").querySelectorAll(".slot").forEach(box=>{const k=box.dataset.slot,g=S.slots[k];box.querySelectorAll("[data-f]").forEach(el=>{const f=el.dataset.f;
@@ -599,7 +702,7 @@ function buildSlots(){$("slotUI").innerHTML=Object.keys(SLOTDEF).map(k=>{const g
   else if(f==="clear")el.onclick=()=>{g.src="";if(k==="leftSeal"||k==="rightSeal"){g.custom=false;applyBuiltinSeal(k);}buildSlots();render();};
   else if(f==="reset")el.onclick=()=>{fitDefault(k);g.dx=0;g.dy=0;buildSlots();render();};
   else if(f==="lock")el.onchange=()=>{g.lock=el.checked;};
-  else if(f==="note")el.oninput=()=>{g.note=el.value;render(true);};
+  else if(f==="note")el.oninput=()=>{g.note=el.value;g.autoNote=false;render(true);};
   else el.addEventListener("input",()=>{const v=parseFloat(el.value);if(isNaN(v))return;const px=v*300;if(f==="w"){g.w=px;if(g.lock){g.h=px/g.ar;box.querySelector('[data-f=h]').value=(g.h/300).toFixed(3);}}else if(f==="h"){g.h=px;if(g.lock){g.w=px*g.ar;box.querySelector('[data-f=w]').value=(g.w/300).toFixed(3);}}else g[f]=px;render();});});});}
 function fitDefault(k){const g=S.slots[k],d=SLOTDEF[k];if(k==="photo"){g.w=d.w;g.h=d.h;return;}const ar=g.ar||d.w/d.h;if(ar>d.w/d.h){g.w=d.w;g.h=d.w/ar;}else{g.h=d.h;g.w=d.h*ar;}}
 function loadSlotImage(k,src,ar){return new Promise(res=>{const g=S.slots[k];g.src=src;if(ar){g.ar=ar;fitDefault(k);return res();}const im=new Image();im.onload=()=>{g.ar=(im.naturalWidth&&im.naturalHeight)?im.naturalWidth/im.naturalHeight:SLOTDEF[k].w/SLOTDEF[k].h;fitDefault(k);res();};im.onerror=()=>res();im.src=src;});}
@@ -618,7 +721,7 @@ let noteSig="";
 function buildNotes(){const sig=REGIONS.map(r=>r.key).join(",");if(sig===noteSig){REGIONS.forEach(r=>{const ta=$("noteUI").querySelector('[data-n="'+r.key+'"]');if(ta){ta.placeholder=autoText(r);const lb=ta.previousElementSibling;if(lb)lb.textContent=r.num+". "+r.title;}});return;}noteSig=sig;
  $("noteUI").innerHTML=REGIONS.map(r=>'<label><span>'+r.num+'. '+esc(r.title)+'</span><textarea data-n="'+r.key+'" placeholder="'+esc(autoText(r))+'">'+esc(S.notes[r.key]||"")+'</textarea></label>').join("");
  $("noteUI").querySelectorAll("[data-n]").forEach(t=>t.oninput=()=>{S.notes[t.dataset.n]=t.value;render(true);});}
-function render(notesOnly){if(!notesOnly)renderPlate();renderPage2();buildNotes();}
+function render(notesOnly){updateStripeUI();if(!notesOnly)renderPlate();renderPage2();buildNotes();}
 /* ---------- preset / json ---------- */
 async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",memoriam:false,
  counters:{active:{y:"20",m:"8",d:"1"},prior:{y:"",m:"",d:""},foreign:{y:"6",m:"4",d:"24"},sea:{y:"3",m:"1",d:"18"}}});
@@ -628,8 +731,8 @@ async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S
   load("rating","rating","Electronics Technician (ET) rating mark — the specialty shown in DD-214 Block 4a as “ETC,” Chief Electronics Technician."),
   load("warfare1","esws","Enlisted Surface Warfare Specialist (ESWS) insignia — earned by qualifying in a ship's systems, damage control and warfighting."),
   load("warfare2","exw","Expeditionary Warfare Specialist (EXW) insignia — earned by qualifying in expeditionary (shore-based combat support) operations.")]);
- applyBuiltinSeals();S.slots.rightSeal.note="Seal of the Department of the Navy — the department under which the U.S. Navy serves (DD-214 Block 2: NAVY-USN).";
- S.slots.warfare1.w=S.slots.warfare2.w=690;S.slots.warfare1.h=690/S.slots.warfare1.ar;S.slots.warfare2.h=690/S.slots.warfare2.ar;
+ ["collar","rating","warfare1","warfare2"].forEach(k=>{S.slots[k].preset=true;});applyBuiltinSeals();S.slots.rightSeal.note="Seal of the Department of the Navy — the department under which the U.S. Navy serves (DD-214 Block 2: NAVY-USN).";
+ ["collar","rating","warfare1","warfare2","rightSeal"].forEach(k=>{S.slots[k].autoNote=!!S.slots[k].note;});S.slots.warfare1.w=S.slots.warfare2.w=690;S.slots.warfare1.h=690/S.slots.warfare1.ar;S.slots.warfare2.h=690/S.slots.warfare2.ar;
  S.rack=P.awards.map(a=>({id:a.id,dev:a.dev}));S.notes={};P.awards.forEach(a=>{S.notes["aw-"+a.id]=a.note;});sortRack();selRack=null;noteSig="";syncInputs();buildChart();render();window.__presetLoaded=true;}
 function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox-builder",v:2,state:S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((S.name||"shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_shadowbox.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
@@ -653,10 +756,14 @@ window.addEventListener("resize",scalePreview);
 window.addEventListener("beforeprint",()=>{$("pages").style.zoom=1;document.body.classList.remove("view-p1","view-p2");});
 window.addEventListener("afterprint",()=>{setView(view);});
 /* ---------- init ---------- */
-$("branch").onchange=e=>{const b=BRANCHES[e.target.value];S.branch=e.target.value;S.branchTitle=b.title;S.motto=b.motto;S.dressCoat="";applyLook();S.perspective=b.persp;if(!S.manualOrder)sortRack();applyBuiltinSeal("rightSeal");syncInputs();buildChart();render();};
+function setBranch(code){const b=BRANCHES[code];if(!b)return;S.branch=code;S.branchTitle=b.title;S.motto=b.motto;S.dressCoat="";applyLook();S.perspective=b.persp;if(!S.manualOrder)sortRack();
+ for(const k in S.slots){const g=S.slots[k];if(g.autoNote){g.note="";g.autoNote=false;}if(g.preset&&code!=="NAVY"){g.src="";g.preset=false;fitDefault(k);}}
+ applyBuiltinSeal("rightSeal");syncInputs();buildChart();render();}
+$("branch").onchange=e=>setBranch(e.target.value);
+$("corps").addEventListener("change",()=>{buildSlots();const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();});
+$("btnStripeReset").onclick=()=>{S.stripe1="";S.stripe2="";buildPickers();render();};
 $("backingStyle").onchange=e=>{S.backingStyle=e.target.value;applyLook();syncInputs();render();};
 $("dressCoat").onchange=e=>{S.dressCoat=e.target.value;applyLook();syncInputs();render();};
-document.querySelectorAll('[data-k="felt"],[data-k="secondary"]').forEach(el=>el.addEventListener("input",updateBackingUI));
 $("btnPreset").onclick=loadPreset;$("btnSave").onclick=saveJSON;$("btnLoadJson").onclick=()=>$("jsonFile").click();
 $("jsonFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadJSONText(t);}catch(err){alert("Could not read JSON: "+err.message);}});};
 $("btnBlank").onclick=()=>{S=blankState();applyBuiltinSeals();selRack=null;noteSig="";syncInputs();buildChart();render();};
