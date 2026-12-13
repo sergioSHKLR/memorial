@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Memorial Shadowbox Builder v2 (300 DPI, 2-part)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="gfonts" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shadowbox"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link id="gfonts" href="./fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#0f172a;--panel:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#d4af37}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -935,4 +940,7 @@ $("exportMode").onchange=e=>setExport(e.target.value);$("btnPrint").onclick=()=>
 applyBuiltinSeals();bindInputs();buildChips();syncInputs();buildChart();render();scalePreview();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
 
+
+/* PWA: offline cache (service worker scoped to this folder, e.g. /memorial/) */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('Service worker registration failed',e));});}
 </script></body></html>
