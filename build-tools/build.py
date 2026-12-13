@@ -1,8 +1,9 @@
 
 import json,re,base64,os
 R='/workspace/shadowbox-practice/repo/public'
-tpl=open('/workspace/shadowbox-practice/build-tools/template.html').read()
-aw=open('/workspace/shadowbox-practice/build-tools/awards.txt').read()
+HERE=os.path.dirname(os.path.abspath(__file__))
+tpl=open(os.path.join(HERE,'template.html')).read()
+aw=open(os.path.join(HERE,'awards.txt')).read()
 def inner(p):
     s=open(p).read()
     s=re.sub(r'<\?xml.*?\?>','',s)
@@ -41,8 +42,26 @@ for a in A:
         elif k=='letter': key='battleE' if dv.get('style')=='battle' else 'expertE'
         d[key]=d.get(key,0)+n
     pres.append({'id':a['id'],'dev':d,'count':a['count'],'note':(a['name']+(' — %d awards'%a['count'] if a['count']>1 else '')+'. '+a['explanation']+' '+a.get('deviceExplanation','')).strip()})
-assets={'ribbons':ribbons,'devices':devs,'images':imgs,'preset':{'awards':pres}}
+# Built-in seals + folded flag: crisp resized copies (with alpha) of the full-res originals in ../assets
+import io
+ASSET_DIR=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'assets')
+def embed_png(name,width=None,box=None,quality=92):
+    from PIL import Image
+    im=Image.open(os.path.join(ASSET_DIR,name)).convert('RGBA')
+    bb=im.getchannel('A').getbbox()
+    if bb: im=im.crop(bb)
+    w,h=im.size
+    if box: sc=box/max(w,h)
+    else: sc=width/w
+    im=im.resize((max(1,round(w*sc)),max(1,round(h*sc))),Image.LANCZOS)
+    buf=io.BytesIO(); im.save(buf,'WEBP',quality=quality,method=6)
+    return {'src':'data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode(),'ar':im.width/im.height}
+seals={}
+for key,fn in {'DOW':'seal-dept-of-war.png','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
+    seals[key]=embed_png(fn,box=600)
+folded=embed_png('folded-flag.png',width=600)
+assets={'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'foldedFlag':folded,'preset':{'awards':pres}}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
-open('/workspace/shadowbox-practice/memorial-shadowbox-builder.html','w').write(out)
+open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'memorial-shadowbox-builder.html'),'w').write(out)
 print(len(out), [ (p['id'],p['dev']) for p in pres][:3], {k:round(v['ar'],3) for k,v in imgs.items()})

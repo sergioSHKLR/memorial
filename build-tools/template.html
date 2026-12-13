@@ -218,6 +218,11 @@ const SLOTDEF={
  custom:{label:"Custom stage graphic (medals / composite)",w:1500,h:900}};
 const RW=131.5275590551181,RH=35.52755905511811;
 function blankSlots(){const o={};for(const k in SLOTDEF)o[k]={src:"",w:SLOTDEF[k].w,h:SLOTDEF[k].h,dx:0,dy:0,lock:true,ar:SLOTDEF[k].w/SLOTDEF[k].h,note:""};return o;}
+/* ---------- built-in seals (embedded assets) ---------- */
+const BUILTIN_SEALS=(typeof ASSETS!=="undefined"&&ASSETS.seals)||{};
+function builtinSeal(k){if(k==="leftSeal")return BUILTIN_SEALS.DOW||null;if(k==="rightSeal")return BUILTIN_SEALS[S.branch]||BUILTIN_SEALS.NAVY||null;return null;}
+function applyBuiltinSeal(k){const g=S.slots[k];if(!g||g.custom)return;const b=builtinSeal(k);if(!b)return;g.src=b.src;g.builtin=true;g.ar=b.ar;fitDefault(k);}
+function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("rightSeal");}
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",felt:"#121824",matchSuede:true,doubleMat:true,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",memoriam:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"fit",stageMode:"rack",
@@ -377,7 +382,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.f
  // seals
  [["leftSeal",inset+(S.frame?60:95)+175,"DEPT. OF WAR"],["rightSeal",W-inset-(S.frame?60:95)-175,"BRANCH"]].forEach(([k,scx,lab])=>{const g=sl[k];const ccx=scx+g.dx,scy=top+150+g.dy;const x=ccx-g.w/2,y=scy-g.h/2;
   const R=Math.max(g.w,g.h)/2+8;s+=sealWindow(k,ccx,scy,R);
-  if(g.src)s+=imgEl(g.src,x,y,g.w,g.h,"xMidYMid meet");else if(S.guides)s+=T(ccx,scy-6,lab,{size:22,fam:F_SANS,w:700,fill:"#64748b"})+T(ccx,scy+26,"SEAL",{size:22,fam:F_SANS,w:700,fill:"#64748b"});
+  const ssrc=g.src||((builtinSeal(k)||{}).src||"");if(ssrc)s+=imgEl(ssrc,x,y,g.w,g.h,"xMidYMid meet");else if(S.guides)s+=T(ccx,scy-6,lab,{size:22,fam:F_SANS,w:700,fill:"#64748b"})+T(ccx,scy+26,"SEAL",{size:22,fam:F_SANS,w:700,fill:"#64748b"});
   const ro=R+bevelInset();reg(k,k==="leftSeal"?"Department of War seal":"Branch seal",ccx-ro,scy-ro,2*ro,2*ro);});
  const titleMax=W-2*(inset+(S.frame?60:95)+350+40);
  s+=T(cx,top+70,S.branchTitle,{size:64,fam:F_TITLE,w:700,ls:3,max:titleMax});
@@ -437,8 +442,8 @@ function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.f
 /* ---------- explanations ---------- */
 function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map(([k,v])=>(k==="battleE"&&v>=4?"1 wreathed":v)+" "+DEVMEAN[k]);return parts.length?"Devices: "+parts.join("; ")+".":"";}
 function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.key;const who=S.name.trim()||"the service member";
- if(k==="leftSeal")return sl.leftSeal.note||(sl.leftSeal.src?"Seal of the Department of War, the cabinet department that oversees every branch of the U.S. armed forces.":"Reserved for the Department of War seal — the cabinet department that oversees every branch. Artwork not yet supplied.");
- if(k==="rightSeal")return sl.rightSeal.note||(sl.rightSeal.src?b.seal:"Reserved for the branch seal. Artwork not yet supplied.");
+ if(k==="leftSeal")return sl.leftSeal.note||((sl.leftSeal.src||builtinSeal("leftSeal"))?"Seal of the Department of War, the cabinet department that oversees every branch of the U.S. armed forces.":"Reserved for the Department of War seal — the cabinet department that oversees every branch. Artwork not yet supplied.");
+ if(k==="rightSeal")return sl.rightSeal.note||((sl.rightSeal.src||builtinSeal("rightSeal"))?b.seal:"Reserved for the branch seal. Artwork not yet supplied.");
  if(k==="heading")return "The branch "+who+" served in: "+S.branchTitle+(S.motto.trim()?", with its motto “"+S.motto.trim()+"”"+(b.meaning&&S.motto===b.motto?" — "+b.meaning:""):"")+". From DD-214 Block 2.";
  if(k==="photo")return sl.photo.note||(sl.photo.src?"Portrait of "+(displayName()||who)+".":"Space for a 2 × 2 in portrait. Photo not yet supplied.");
  if(k==="memoriam")return "Marks this plate as a memorial tribute.";
@@ -539,23 +544,11 @@ function centerMark(kind,cx,cy,box){if(kind==="none")return "";let o='<rect x="'
  if(kind==="diamond"){const d=box*0.36;o+='<polygon points="'+cx+','+(cy-d)+' '+(cx+d)+','+cy+' '+cx+','+(cy+d)+' '+(cx-d)+','+cy+'" fill="#b08d3c" stroke="#6e541e" stroke-width="'+(box*0.03)+'"/><polygon points="'+cx+','+(cy-d*0.55)+' '+(cx+d*0.55)+','+cy+' '+cx+','+(cy+d*0.55)+' '+(cx-d*0.55)+','+cy+'" fill="none" stroke="#f3dc8d" stroke-width="'+(box*0.025)+'"/>';}
  else{o+='<polygon points="'+starPts(cx,cy,box*0.40,box*0.16)+'" fill="#b08d3c" stroke="#5b4614" stroke-width="'+(box*0.03)+'" stroke-linejoin="round"/>';}
  return o;}
-function foldedFlag(cx,top,w){// 13-fold U.S. memorial flag, apex UP: only the navy union with white stars is visible (stripes tucked inside)
- const h=w*0.80,L=cx-w/2,Rr=cx+w/2,B=top+h;const id='ff'+Math.round(cx)+'_'+Math.round(top);
- let o='<defs><clipPath id="'+id+'"><polygon points="'+cx+','+top+' '+Rr+','+B+' '+L+','+B+'"/></clipPath>';
- o+='<linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b365d"/><stop offset=".55" stop-color="#13294b"/><stop offset="1" stop-color="#0a2240"/></linearGradient></defs>';
- o+='<g clip-path="url(#'+id+')"><polygon points="'+cx+','+top+' '+Rr+','+B+' '+L+','+B+'" fill="url(#'+id+'g)"/>';
- // subtle fabric fold / crease shading: soft lighter and darker diagonals following the folds
- for(let i=0;i<5;i++){const x0=L+w*(0.08+i*0.19);o+='<polygon points="'+x0+','+B+' '+(x0+w*0.035)+','+B+' '+(cx+w*0.035)+','+top+' '+cx+','+top+'" fill="#ffffff" fill-opacity=".045"/>';
-  o+='<polygon points="'+(x0+w*0.07)+','+B+' '+(x0+w*0.085)+','+B+' '+(cx+w*0.085)+','+top+' '+(cx+w*0.07)+','+top+'" fill="#000000" fill-opacity=".10"/>';}
- // soft shadow along the bottom folded edge
- o+='<rect x="'+L+'" y="'+(B-h*0.07)+'" width="'+w+'" height="'+(h*0.07)+'" fill="#000000" fill-opacity=".18"/>';
- // rows of white stars, narrowing toward the apex
- const rows=[[0.30,[0]],[0.46,[-0.075,0.075]],[0.62,[-0.15,0,0.15]],[0.78,[-0.225,-0.075,0.075,0.225]]];
- rows.forEach(([t,xs])=>{xs.forEach(dx=>{o+='<polygon points="'+starPts(cx+dx*w,top+h*t,w*0.030,w*0.0125)+'" fill="#f6f4ee"/>';});});
- o+='</g>';
- o+='<polygon points="'+cx+','+top+' '+Rr+','+B+' '+L+','+B+'" fill="none" stroke="#071a33" stroke-width="0.8" stroke-linejoin="round"/>';
- o+='<line x1="'+(L+w*0.06)+'" y1="'+(B-0.8)+'" x2="'+(Rr-w*0.06)+'" y2="'+(B-0.8)+'" stroke="#ffffff" stroke-opacity=".18" stroke-width="0.6"/>';
- return o;}
+function foldedFlagAspect(){const f=(typeof ASSETS!=="undefined")&&ASSETS.foldedFlag;return f&&f.ar?f.ar:1.955;}
+function foldedFlag(cx,top,w){// real 13-fold U.S. memorial flag photo (assets/folded-flag.png), apex UP, transparent background
+ const f=(typeof ASSETS!=="undefined")&&ASSETS.foldedFlag;const h=w/foldedFlagAspect();
+ if(f&&f.src)return '<image href="'+f.src+'" x="'+(cx-w/2).toFixed(2)+'" y="'+top.toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" preserveAspectRatio="xMidYMid meet"/>';
+ return '<polygon points="'+cx+','+top+' '+(cx+w/2)+','+(top+h)+' '+(cx-w/2)+','+(top+h)+'" fill="#13294b"/>';}
 function qrColophonSVG(){const url=(S.qrUrl||"").trim();if(!url)return "";
  let q;try{q=QR.encode(url);}catch(e){return '<div class="qrcolo"><div class="qrcap">QR unavailable: '+esc(e.message)+'</div></div>';}
  const n=q.modules.length,quiet=4,total=n+2*quiet;const Q=92;const ms=Q/total;
@@ -565,7 +558,7 @@ function qrColophonSVG(){const url=(S.qrUrl||"").trim();if(!url)return "";
  const pad=7;let W,H,qx,qy,flagH=0,extra="";
  const capLines=[];
  if(frame==="case"){W=380;H=172;qx=(W-Q)/2;qy=54;}
- else if(frame==="flagcap"){W=Q+2*pad+8;flagH=Math.round((Q*0.62)*0.60);H=flagH+16+Q+2*pad;qx=(W-Q)/2;qy=flagH+16+pad;}
+ else if(frame==="flagcap"){W=Q+2*pad+8;flagH=Math.round((Q*0.62)/foldedFlagAspect());H=flagH+16+Q+2*pad;qx=(W-Q)/2;qy=flagH+16+pad;}
  else{W=Q+2*pad;H=Q+2*pad;qx=pad;qy=pad;}
  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+(W/96).toFixed(3)+'in" height="'+(H/96).toFixed(3)+'in" shape-rendering="geometricPrecision">';
  if(frame==="case"){
@@ -573,7 +566,7 @@ function qrColophonSVG(){const url=(S.qrUrl||"").trim();if(!url)return "";
   s+='<polygon points="'+(W/2)+','+apex+' '+(W-6)+','+(H-6)+' 6,'+(H-6)+'" fill="url(#mahog)" stroke="#2a140b" stroke-width="2" stroke-linejoin="round"/>';
   s+='<polygon points="'+(W/2)+','+(apex+9)+' '+(W-18)+','+(H-13)+' 18,'+(H-13)+'" fill="none" stroke="#c9a23f" stroke-width="2"/>';
   s+='<polygon points="'+(W/2)+','+(apex+14)+' '+(W-24)+','+(H-18)+' 24,'+(H-18)+'" fill="none" stroke="#c9a23f" stroke-opacity=".55" stroke-width="0.8"/>';
-  s+=foldedFlag(W/2,17,46);
+  s+=foldedFlag(W/2,19,58);
  } else {
   s+='<rect x="1" y="1" width="'+(W-2)+'" height="'+(H-2)+'" fill="#faf8f5" stroke="#9a7b3e" stroke-width="1.6"/>';
   s+='<rect x="5" y="5" width="'+(W-10)+'" height="'+(H-10)+'" fill="none" stroke="#9a7b3e" stroke-width="0.7" stroke-opacity=".8"/>';
@@ -598,12 +591,12 @@ function syncInputs(){updateBackingUI();document.querySelectorAll("[data-k]").fo
 function buildCounters(){const L=[["active","Active (12c)"],["prior","Prior active (12d)"],["foreign","Foreign (12f)"],["sea","Sea (12g)"]];
  $("counterUI").innerHTML=L.map(([k,l])=>'<div class="row4" style="align-items:end"><span class="hint" style="align-self:center">'+l+'</span>'+["y","m","d"].map(f=>'<label>'+{y:"Years",m:"Months",d:"Days"}[f]+'<input type="number" min="0" data-c="'+k+'.'+f+'" value="'+esc(S.counters[k][f])+'"></label>').join("")+'</div>').join("");
  $("counterUI").querySelectorAll("[data-c]").forEach(el=>el.addEventListener("input",()=>{const [k,f]=el.dataset.c.split(".");S.counters[k][f]=el.value;render();}));}
-function buildSlots(){$("slotUI").innerHTML=Object.keys(SLOTDEF).map(k=>{const g=S.slots[k];const i2=v=>(v/300).toFixed(3).replace(/0+$/,"").replace(/\.$/,"");return '<div class="slot" data-slot="'+k+'"><b>'+SLOTDEF[k].label+(g.src?' <span class="tag repo">loaded</span>':'')+'</b><div class="btnrow"><input type="file" accept="image/*" data-f="file"><button data-f="clear">Clear</button><button data-f="reset">Reset size</button></div>'+
+function buildSlots(){$("slotUI").innerHTML=Object.keys(SLOTDEF).map(k=>{const g=S.slots[k];const i2=v=>(v/300).toFixed(3).replace(/0+$/,"").replace(/\.$/,"");return '<div class="slot" data-slot="'+k+'"><b>'+SLOTDEF[k].label+(g.src?(g.builtin&&!g.custom?' <span class="tag repo">built-in</span>':' <span class="tag repo">loaded</span>'):'')+'</b><div class="btnrow"><input type="file" accept="image/*" data-f="file"><button data-f="clear">Clear</button><button data-f="reset">Reset size</button></div>'+
  '<div class="row4"><label>W (in)<input type="number" step="0.05" min="0.1" data-f="w" value="'+i2(g.w)+'"></label><label>H (in)<input type="number" step="0.05" min="0.1" data-f="h" value="'+i2(g.h)+'"></label><label>X nudge<input type="number" step="0.05" data-f="dx" value="'+i2(g.dx)+'"></label><label>Y nudge<input type="number" step="0.05" data-f="dy" value="'+i2(g.dy)+'"></label></div>'+
  '<label class="chk"><input type="checkbox" data-f="lock" '+(g.lock?"checked":"")+'> Lock aspect ratio</label><label>Page 2 explanation for this graphic<textarea data-f="note" placeholder="Auto text if blank">'+esc(g.note)+'</textarea></label></div>';}).join("");
  $("slotUI").querySelectorAll(".slot").forEach(box=>{const k=box.dataset.slot,g=S.slots[k];box.querySelectorAll("[data-f]").forEach(el=>{const f=el.dataset.f;
-  if(f==="file")el.addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const rd=new FileReader();rd.onload=ev=>{loadSlotImage(k,ev.target.result).then(()=>{buildSlots();render();});};rd.readAsDataURL(file);});
-  else if(f==="clear")el.onclick=()=>{g.src="";buildSlots();render();};
+  if(f==="file")el.addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const rd=new FileReader();rd.onload=ev=>{loadSlotImage(k,ev.target.result).then(()=>{if(k==="leftSeal"||k==="rightSeal"){g.custom=true;g.builtin=false;}buildSlots();render();});};rd.readAsDataURL(file);});
+  else if(f==="clear")el.onclick=()=>{g.src="";if(k==="leftSeal"||k==="rightSeal"){g.custom=false;applyBuiltinSeal(k);}buildSlots();render();};
   else if(f==="reset")el.onclick=()=>{fitDefault(k);g.dx=0;g.dy=0;buildSlots();render();};
   else if(f==="lock")el.onchange=()=>{g.lock=el.checked;};
   else if(f==="note")el.oninput=()=>{g.note=el.value;render(true);};
@@ -630,16 +623,19 @@ function render(notesOnly){if(!notesOnly)renderPlate();renderPage2();buildNotes(
 async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",memoriam:false,
  counters:{active:{y:"20",m:"8",d:"1"},prior:{y:"",m:"",d:""},foreign:{y:"6",m:"4",d:"24"},sea:{y:"3",m:"1",d:"18"}}});
  const imgs=ASSETS.images;const load=(k,key,note)=>imgs[key]?loadSlotImage(k,imgs[key].src,imgs[key].ar).then(()=>{if(note)S.slots[k].note=note;}):null;
- await Promise.all([load("rightSeal","navySeal","Seal of the Department of the Navy — the department under which the U.S. Navy serves (DD-214 Block 2: NAVY-USN)."),load("photo","portrait","Portrait of Chief Electronics Technician Sergio Schickler."),
+ await Promise.all([load("photo","portrait","Portrait of Chief Electronics Technician Sergio Schickler."),
   load("collar","collar","Chief Petty Officer collar device — a gold fouled anchor with a silver “USN,” worn by Chiefs (pay grade E-7, DD-214 Block 4b)."),
   load("rating","rating","Electronics Technician (ET) rating mark — the specialty shown in DD-214 Block 4a as “ETC,” Chief Electronics Technician."),
   load("warfare1","esws","Enlisted Surface Warfare Specialist (ESWS) insignia — earned by qualifying in a ship's systems, damage control and warfighting."),
   load("warfare2","exw","Expeditionary Warfare Specialist (EXW) insignia — earned by qualifying in expeditionary (shore-based combat support) operations.")]);
+ applyBuiltinSeals();S.slots.rightSeal.note="Seal of the Department of the Navy — the department under which the U.S. Navy serves (DD-214 Block 2: NAVY-USN).";
  S.slots.warfare1.w=S.slots.warfare2.w=690;S.slots.warfare1.h=690/S.slots.warfare1.ar;S.slots.warfare2.h=690/S.slots.warfare2.ar;
  S.rack=P.awards.map(a=>({id:a.id,dev:a.dev}));S.notes={};P.awards.forEach(a=>{S.notes["aw-"+a.id]=a.note;});sortRack();selRack=null;noteSig="";syncInputs();buildChart();render();window.__presetLoaded=true;}
 function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox-builder",v:2,state:S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((S.name||"shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_shadowbox.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
- S.slots=Object.assign(blankSlots(),st.slots||{});S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>AW[r.id]);noteSig="";selRack=null;syncInputs();buildChart();render();}
+ S.slots=Object.assign(blankSlots(),st.slots||{});
+ ["leftSeal","rightSeal"].forEach(k=>{const g=S.slots[k];if(g.custom===undefined){const b=builtinSeal(k);g.custom=!!g.src&&!(b&&g.src===b.src)&&!(k==="rightSeal"&&g.src===(ASSETS.images.navySeal||{}).src);}if(k==="rightSeal"&&!g.custom&&g.src===(ASSETS.images.navySeal||{}).src)g.src="";});
+ applyBuiltinSeals();S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>AW[r.id]);noteSig="";selRack=null;syncInputs();buildChart();render();}
 /* ---------- PNG export ---------- */
 async function fontCSS(){try{const css=await (await fetch($("gfonts").href)).text();const urls=[...new Set(css.match(/url\([^)]+\)/g)||[])];let out=css;for(const u of urls){const href=u.slice(4,-1).replace(/["']/g,"");const b=await (await fetch(href)).blob();const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});out=out.split(href).join(d);}return out;}catch(e){return "";}}
 async function pngDataURL(){const svg=$("plate").cloneNode(true);svg.setAttribute("width","2550");svg.setAttribute("height","3300");const css=await Promise.race([fontCSS(),new Promise(r=>setTimeout(()=>r(""),6000))]);
@@ -657,16 +653,16 @@ window.addEventListener("resize",scalePreview);
 window.addEventListener("beforeprint",()=>{$("pages").style.zoom=1;document.body.classList.remove("view-p1","view-p2");});
 window.addEventListener("afterprint",()=>{setView(view);});
 /* ---------- init ---------- */
-$("branch").onchange=e=>{const b=BRANCHES[e.target.value];S.branch=e.target.value;S.branchTitle=b.title;S.motto=b.motto;S.dressCoat="";applyLook();S.perspective=b.persp;if(!S.manualOrder)sortRack();syncInputs();buildChart();render();};
+$("branch").onchange=e=>{const b=BRANCHES[e.target.value];S.branch=e.target.value;S.branchTitle=b.title;S.motto=b.motto;S.dressCoat="";applyLook();S.perspective=b.persp;if(!S.manualOrder)sortRack();applyBuiltinSeal("rightSeal");syncInputs();buildChart();render();};
 $("backingStyle").onchange=e=>{S.backingStyle=e.target.value;applyLook();syncInputs();render();};
 $("dressCoat").onchange=e=>{S.dressCoat=e.target.value;applyLook();syncInputs();render();};
 document.querySelectorAll('[data-k="felt"],[data-k="secondary"]').forEach(el=>el.addEventListener("input",updateBackingUI));
 $("btnPreset").onclick=loadPreset;$("btnSave").onclick=saveJSON;$("btnLoadJson").onclick=()=>$("jsonFile").click();
 $("jsonFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadJSONText(t);}catch(err){alert("Could not read JSON: "+err.message);}});};
-$("btnBlank").onclick=()=>{S=blankState();selRack=null;noteSig="";syncInputs();buildChart();render();};
+$("btnBlank").onclick=()=>{S=blankState();applyBuiltinSeals();selRack=null;noteSig="";syncInputs();buildChart();render();};
 $("btnResort").onclick=()=>{sortRack();buildRack();render();};$("btnClearRack").onclick=()=>{S.rack=[];selRack=null;buildRack();buildChart();render();};
 $("search").oninput=buildChart;document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setView(t.dataset.view));
 $("exportMode").onchange=e=>setExport(e.target.value);$("btnPrint").onclick=()=>window.print();$("btnPng").onclick=exportPNG;
-bindInputs();buildChips();syncInputs();buildChart();render();scalePreview();
+applyBuiltinSeals();bindInputs();buildChips();syncInputs();buildChart();render();scalePreview();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
 </script></body></html>
