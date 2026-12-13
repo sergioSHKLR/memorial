@@ -12,9 +12,13 @@ def inner(p):
     s=s.replace(' clip-path="url(#p.0)"','')
     # drop invisible junk paths
     s=re.sub(r'<path fill="#000000" fill-opacity="0.0"[^>]*/>','',s)
-    return s
+    # keep the root <svg> paint defaults: stroke-only paths must not fall back to a black fill
+    return '<g fill="none" stroke="none" stroke-linecap="square" stroke-miterlimit="10">'+s+'</g>'
+def seamless(s):
+    # abutting stripe rectangles leave hairline anti-alias seams; a same-colour 0.35 unit stroke closes them
+    return re.sub(r'<path fill="(#[0-9a-fA-F]{6})" d=',lambda m:'<path fill="'+m.group(1)+'" stroke="'+m.group(1)+'" stroke-width="0.35" stroke-linejoin="miter" d=',s)
 ids=['jscm','ncm','arcom','jsam','nam','aam','jmua','nmuc','navy-e','ngcm','ndsm','acm','icm','gwotsm','hsm','ssdr','osr','nato','rifle','pistol']
-ribbons={i:inner(f'{R}/ribbons/{i}.svg') for i in ids}
+ribbons={i:seamless(inner(f'{R}/ribbons/{i}.svg')) for i in ids}
 devs={os.path.splitext(f)[0]:inner(f'{R}/devices/{f}') for f in os.listdir(R+'/devices')}
 def ar_svg(p):
     s=open(p).read(4000)
@@ -60,7 +64,14 @@ seals={}
 for key,fn in {'DOW':'seal-dept-of-war.png','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
     seals[key]=embed_png(fn,box=600)
 folded=embed_png('folded-flag.png',width=600)
-assets={'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'foldedFlag':folded,'preset':{'awards':pres}}
+medals={}
+MJ={m['id']:m for m in json.load(open('/workspace/shadowbox-practice/repo/src/data/medals.json'))}
+from PIL import Image as _I
+for mid in MJ:
+    fp=f'{R}/medals/photo/{mid}-front.webp'
+    if os.path.exists(fp):
+        im=_I.open(fp); medals[mid]={'src':uri(fp),'ar':im.width/im.height,'w':MJ[mid]['w'],'h':MJ[mid]['h'],'pw':im.width,'ph':im.height}
+assets={'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'foldedFlag':folded,'preset':{'awards':pres}}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'memorial-shadowbox-builder.html'),'w').write(out)

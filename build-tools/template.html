@@ -62,6 +62,14 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 .toolbar{display:flex;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--border);background:#0b1220;flex-wrap:wrap}
 .tab{background:#1e293b}.tab.on{background:var(--accent);color:#0f172a}
 .preview{flex:1;overflow:auto;padding:24px}
+.zoombar{display:flex;gap:4px;align-items:center;margin-left:10px}
+.zoombar button{padding:3px 8px;min-width:28px;font-size:.8rem;line-height:1.2}
+.zoombar .zpan{display:flex;gap:2px;margin-left:6px}
+.zoombar .zpan button{min-width:24px;padding:3px 5px;font-size:.65rem}
+#zPct{min-width:44px;text-align:center;font-size:.75rem;color:#cbd5e1;font-variant-numeric:tabular-nums}
+.preview{touch-action:none;cursor:grab}
+.preview.dragging{cursor:grabbing;user-select:none}
+.preview.dragging *{user-select:none}
 .pages{transform-origin:top left;display:flex;flex-direction:column;gap:28px;align-items:center;width:8.5in;margin:0 auto}
 .sheet{width:8.5in;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.7);color:#1b2432}
 #page-1-plate{height:11in;position:relative;overflow:hidden}
@@ -101,7 +109,7 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
  html,body{background:#fff;display:block;height:auto;overflow:visible}
  .sidebar,.toolbar{display:none!important}
  main,.preview{display:block;padding:0;overflow:visible;background:#fff}
- .pages{zoom:1!important;transform:none!important;display:block;width:auto;gap:0;margin:0}
+ .pages{zoom:1!important;transform:none!important;display:block;width:auto!important;gap:0;margin:0!important}
  .sheet{box-shadow:none}
  #page-1-plate{page:plate;break-after:page;page-break-after:always;display:block!important}
  #page-2{page:notes;padding:0;min-height:0;display:block!important;width:auto}
@@ -109,6 +117,7 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
  body.exp-p2 #page-1-plate{display:none!important}
  body.exp-p1 #page-1-plate{break-after:auto;page-break-after:auto}
 }
+details.group[hidden]{display:none!important}
 </style></head><body class="view-both exp-both">
 <svg id="measure"><text id="mtext">x</text></svg>
 <aside class="sidebar">
@@ -117,11 +126,11 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 
 <details class="group" open><summary>1 · Branch, Seals &amp; Suede Mat (Block 2)</summary><div class="gbody">
 <label>Service branch preset<select id="branch"><option value="NAVY">U.S. Navy</option><option value="ARMY">U.S. Army</option><option value="USMC">U.S. Marine Corps</option><option value="USAF">U.S. Air Force</option><option value="USSF">U.S. Space Force</option><option value="USCG">U.S. Coast Guard</option></select></label>
+<label>Branch heading<input type="text" data-k="branchTitle"></label>
+<label>Motto (blank hides)<input type="text" data-k="motto"></label>
 <label>Backing Style<select id="backingStyle"><option value="dress">Dress Uniform (Default)</option><option value="heritage">Branch Heritage Suede</option></select></label>
 <label id="coatRow" hidden>Dress coat<select id="dressCoat"></select></label>
 <div class="hint" id="backingCaption"></div>
-<label>Branch heading<input type="text" data-k="branchTitle"></label>
-<label>Motto (blank hides)<input type="text" data-k="motto"></label>
 <div class="row2"><div class="lbl">Suede Mat Backing<div class="cp" data-cp="felt"></div></div>
 <label>Precedence perspective<select data-k="perspective"><option value="don">Navy / USMC</option><option value="army">Army</option><option value="daf">Air &amp; Space Force</option><option value="uscg"></select></label></div>
 <label class="chk"><input type="checkbox" data-k="matchSuede"> Match Branch Suede on Insignia Cutouts</label>
@@ -131,13 +140,13 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 <div class="hint">Perspective decides which service's equal-level awards are worn first (e.g. Navy wearers put NAM before AAM).</div>
 </div></details>
 
-<details class="group" open><summary>1b · Mat Border (Solid or Striped)</summary><div class="gbody">
+<details class="group" open><summary>1b · Mat Border (Solid or Lines)</summary><div class="gbody">
 <div class="lbl">Mat color<div class="cp" data-cp="matColor"></div></div>
-<label>Mat style<select data-k="matStyle"><option value="solid">Solid</option><option value="stripe1">1 Stripe</option><option value="stripe2">2 Stripes</option></select></label>
+<label>Mat style<select data-k="matStyle"><option value="solid">Solid</option><option value="stripe1">1 Line</option><option value="stripe2">2 Lines</option></select></label>
 <div id="stripeCtl" class="gbody" style="margin-top:0">
-<div class="row2"><div class="lbl">Stripe 1 color<div class="cp" data-cp="stripe1"></div></div><div class="lbl" id="stripe2Row">Stripe 2 color<div class="cp" data-cp="stripe2"></div></div></div>
-<div class="row2"><label>Stripe width (in)<input type="number" step="0.01" min="0.02" max="0.15" data-k="stripeW"></label><button id="btnStripeReset" style="align-self:end">Use branch colors</button></div>
-<div class="hint">Each stripe is inlaid between two thin white bands (white / color / white) and runs around the mat border with mitered corners. Layout shifts inward so stripes never touch the seals, cutouts or bevels.</div>
+<div class="row2"><div class="lbl">Line 1 color<div class="cp" data-cp="stripe1"></div></div><div class="lbl" id="stripe2Row">Line 2 color<div class="cp" data-cp="stripe2"></div></div></div>
+<div class="row2"><label>Line width (in)<input type="number" step="0.005" min="0.01" max="0.06" data-k="stripeW"></label><button id="btnStripeReset" style="align-self:end">Use branch colors</button></div>
+<div class="hint">The accent is drawn on each cutout, not on the page border: a thin color line (default 0.025 in) inlaid in the colored band between the outer and inner white bevel outlines of the photo, rank and specialty windows, the awards stage, and as a circle on the two seal windows. With 2 lines, the second color sits directly beside the first with no gap. Needs the Double-Mat Accent Bevel on. The page layout is never shrunk by the accent. Older saved files with the previous 0.05 in stripe width open at 0.025 in.</div>
 </div>
 </div></details>
 
@@ -149,6 +158,7 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 <div class="row2"><label>Name<input type="text" data-k="name"></label><label>Post-nominal (USN, USA (Ret.)…)<input type="text" data-k="suffix"></label></div>
 <label>Nickname / callsign (optional)<input type="text" data-k="callsign"></label>
 <div class="row2"><label>Born (optional)<input type="text" data-k="born" placeholder="18 MAY 1968"></label><label>Died (optional)<input type="text" data-k="died" placeholder="04 NOV 2026"></label></div>
+<div class="row2"><label>Date Joined (DD-214 Block 12a)<input type="text" data-k="joined" placeholder="30 JUN 1997"></label><label>Date Retired (DD-214 Block 12b)<input type="text" data-k="retired" placeholder="28 FEB 2018"></label></div>
 <label class="chk"><input type="checkbox" data-k="memoriam"> “In Memoriam” corner ribbon</label>
 </div></details>
 
@@ -168,7 +178,10 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 <div class="hint"><span class="tag repo">repo</span> = exact stripe artwork from the shadowbox repo. <span class="tag">chart</span> = stylized reference pattern — verify against TIOH/DoD artwork before using it for a family.</div>
 <div class="row3"><label>Per row<select data-k="perRow"><option value="3">3 across</option><option value="4">4 across</option></select></label>
 <label>Ribbon size<select data-k="rackScale"><option value="actual">Actual size (1⅜ × ⅜ in)</option><option value="fit">Fit to plate</option></select><span class="hint" id="ribbonSizeInfo"></span></label>
-<label>Stage shows<select data-k="stageMode"><option value="rack">Vector rack</option><option value="custom">Custom image</option><option value="both">Both</option></select></label></div>
+<label>Awards display / stage shows<select data-k="stageMode"><option value="rack">Ribbons only (Vector rack)</option><option value="split">Split: ribbon rack + full-size medals below</option><option value="medals">Medals only (medal awards as medals, others stay ribbons)</option><option value="custom">Custom image</option><option value="both">Both</option></select></label></div>
+<div class="row2"><label>Stage height<select data-k="stageHMode"><option value="full">Full height (default)</option><option value="auto">Auto (shrink-wrap to content)</option><option value="manual">Manual (slider)</option></select></label>
+<label id="stageHRow">Manual height (in)<input type="range" id="stageHSlider" data-k="stageHIn" min="1" max="9" step="0.05"><span class="hint" id="stageHInfo"></span></label></div>
+<div class="hint">Auto shrinks the awards stage to the warfare row plus the rack plus padding. When the stage is shorter than the full space, the stage and its contents are centered between the photo row and the sponsor line. The slider is limited to the content minimum and the full height.</div>
 <div class="btnrow"><button id="btnResort">Re-sort by precedence</button><button id="btnClearRack">Clear rack</button></div>
 <div class="rack" id="rackUI"></div>
 <div id="devUI"></div>
@@ -201,10 +214,11 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 <label>Print / export mode<select id="exportMode"><option value="both">Combined PDF (Page 1 + Page 2+)</option><option value="p1">Page 1 Only (Portrait Plate)</option><option value="p2">Page 2+ Only (Explanations)</option></select></label>
 <div class="hint">Vector PDF: Print → “Save as PDF”, Margins: Default, Background graphics: ON. Keeps webfonts and internal ← Back links.</div>
 </div></details>
+
 <div class="actions"><button id="btnPng">Download Page 1 · 300 DPI PNG</button><button class="primary" id="btnPrint">Print / Save Vector PDF</button></div>
 </aside>
 <main>
-<div class="toolbar"><b style="font-size:.72rem;color:#94a3b8">PREVIEW</b><button class="tab" data-view="p1">Page 1</button><button class="tab" data-view="p2">Page 2+</button><button class="tab on" data-view="both">Both</button><span id="status" class="hint" style="margin-left:auto"></span></div>
+<div class="toolbar"><b style="font-size:.72rem;color:#94a3b8">PREVIEW</b><button class="tab" data-view="p1">Page 1</button><button class="tab" data-view="p2">Page 2+</button><button class="tab on" data-view="both">Both</button><span class="zoombar" id="zoomBar" role="group" aria-label="Preview zoom"><button type="button" id="zOut" title="Zoom out">−</button><span id="zPct" title="Preview zoom (preview only, never affects the PDF)">100%</span><button type="button" id="zIn" title="Zoom in">+</button><button type="button" id="zFit" title="Fit to window (double-click the preview)">Fit</button><button type="button" id="z100" title="Actual size">100%</button><span class="zpan" title="Pan"><button type="button" data-pan="l" aria-label="Pan left">◀</button><button type="button" data-pan="u" aria-label="Pan up">▲</button><button type="button" data-pan="d" aria-label="Pan down">▼</button><button type="button" data-pan="r" aria-label="Pan right">▶</button></span></span><span id="status" class="hint" style="margin-left:auto"></span></div>
 <div class="preview" id="previewArea"><div class="pages" id="pages">
 <div class="sheet" id="page-1-plate"><svg id="plate" viewBox="0 0 2550 3300" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg><div class="plate-links" id="plateLinks"></div></div>
 <div class="sheet" id="page-2"></div>
@@ -245,8 +259,8 @@ const SLOTDEF={
  photo:{label:"Veteran photo",w:600,h:600},
  collar:{label:"Collar / rank device (Block 4a/4b)",w:825,h:450},
  rating:{label:"Rating / specialty mark (Block 4a / 11)",w:825,h:450},
- warfare1:{label:"Warfare device 1 (above rack)",w:750,h:270},
- warfare2:{label:"Warfare device 2 (below rack)",w:750,h:270},
+ warfare1:{label:"Warfare / insignia pin 1 (top row of stage)",w:750,h:270},
+ warfare2:{label:"Warfare / insignia pin 2 (top row of stage)",w:750,h:270},
  custom:{label:"Custom stage graphic (medals / composite)",w:1500,h:900}};
 /* ---------- per-branch insignia vocabulary ---------- */
 function voc(){const br=S.branch,c=S.corps||"enlisted",off=c!=="enlisted",war=c==="warrant";const sea=br==="NAVY"||br==="USCG";let rankTitle,rankNote,specTitle,specNote;
@@ -271,10 +285,10 @@ const BUILTIN_SEALS=(typeof ASSETS!=="undefined"&&ASSETS.seals)||{};
 function builtinSeal(k){if(k==="leftSeal")return BUILTIN_SEALS.DOW||null;if(k==="rightSeal")return BUILTIN_SEALS[S.branch]||BUILTIN_SEALS.NAVY||null;return null;}
 function applyBuiltinSeal(k){const g=S.slots[k];if(!g||g.custom)return;const b=builtinSeal(k);if(!b)return;g.src=b.src;g.builtin=true;g.ar=b.ar;fitDefault(k);}
 function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("rightSeal");}
-function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",felt:"#121824",matchSuede:true,doubleMat:true,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",memoriam:false,
+function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",felt:"#121824",matchSuede:true,doubleMat:true,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
- slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",
- tribute:"",sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},qrUrl:"",qrCaption:"Digital Archive & Interactive Copy",qrMark:"star",qrStyle:"rounded",qrFrame:"flagcap",frame:true,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.05,stripe1:"",stripe2:""};}
+ slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageHMode:"full",stageHIn:0,
+ tribute:"",sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},qrUrl:"",qrCaption:"Digital Archive & Interactive Copy",qrMark:"star",qrStyle:"rounded",qrFrame:"flagcap",frame:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:""};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -320,10 +334,22 @@ function glyphSVG(t,cx){const cy=RH/2;const def=DEVTYPES.find(d=>d[0]===t)||[t,"
 function repoOverlay(dev){const nz=Object.entries(dev).filter(([k,v])=>v>0);if(!nz.length)return null;const k=nz.map(([a,b])=>a+b).sort().join(",");
  const map={"starG1":"gold-1","starG2":"gold-2","starG3":"gold-3","starG4":"gold-4","starB1":"bronze-1","starB2":"bronze-2","starB3":"bronze-3","starB4":"bronze-4","starS1":"silver-1","starB1,starS1":"silver-bronze","oakB1":"oak-1","oakB2":"oak-2","battleE1":"battle-1","battleE2":"battle-2","battleE3":"battle-3"};
  return map[k]&&ASSETS.devices[map[k]]?ASSETS.devices[map[k]]:null;}
+// Device row from the repo's single-device artwork, one copy per device, evenly spaced and never touching.
+// Each single device file is drawn centred on the ribbon; widths (ribbon units, 131.53 = 1.375 in) measured from the files.
+const DEV1={starB:["bronze-1",18.5],starS:["silver-1",18.5],starG:["gold-1",29.8],oakB:["oak-1",25.1],battleE:["battle-1",13.2],expertE:["battle-1",13.2]};
+function deviceRow(dev){const nz=Object.entries(dev||{}).filter(([k,v])=>v>0);if(!nz.length)return null;
+ if(nz.some(([k])=>!DEV1[k]||!ASSETS.devices[DEV1[k][0]]))return null;
+ const seq=[];["oakB","starG","starB","starS","battleE","expertE"].forEach(k=>{for(let i=0;i<(dev[k]||0);i++)seq.push(k);});
+ const isE=seq.every(k=>k==="battleE"||k==="expertE");
+ let gap=isE?13:3.0;const ws=seq.map(k=>DEV1[k][1]);let tot=ws.reduce((a,b)=>a+b,0)+gap*(seq.length-1);
+ const room=RW-4;if(tot>room&&seq.length>1){gap=Math.max(0.8,gap-(tot-room)/(seq.length-1));tot=ws.reduce((a,b)=>a+b,0)+gap*(seq.length-1);}
+ const sc=tot>room?room/tot:1;let x=RW/2-tot*sc/2;let o='';
+ seq.forEach((k,i)=>{const w=ws[i]*sc;const c=x+w/2;o+='<g transform="translate('+(c).toFixed(2)+' '+(RH/2).toFixed(2)+') scale('+sc.toFixed(4)+') translate('+(-RW/2).toFixed(2)+' '+(-RH/2).toFixed(2)+')">'+ASSETS.devices[DEV1[k][0]]+'</g>';x+=w+gap*sc;});
+ return o;}
 function ribbonInner(a,dev){let s=a.repo&&ASSETS.ribbons[a.id]?ASSETS.ribbons[a.id]:stripesSVG(a)+'<rect x="0.25" y="0.25" width="'+(RW-0.5)+'" height="'+(RH-0.5)+'" fill="none" stroke="#000" stroke-opacity="0.55" stroke-width="0.5"/>';
  if(a.framed)s+='<rect x="1.6" y="1.6" width="'+(RW-3.2)+'" height="'+(RH-3.2)+'" fill="none" stroke="url(#mGold) #c9a227" stroke-width="3.2"/>';
  s+='<rect width="'+RW+'" height="'+RH+'" fill="url(#rSheen) none"/>';
- dev=dev||{};const ov=repoOverlay(dev);if(ov)return s+ov;
+ dev=dev||{};const ov=deviceRow(dev)||repoOverlay(dev);if(ov)return s+ov;
  const gl=glyphs(dev).map(t=>({t}));if(!gl.length)return s;const gap=2;let tot=gl.reduce((t,g)=>t+glyphSVG(g.t,0).w,0)+gap*(gl.length-1);let sc=tot>RW-8?(RW-8)/tot:1;
  let x=RW/2-tot*sc/2;let out='<g transform="translate('+(RW/2)+' '+(RH/2)+') scale('+sc+') translate('+(-RW/2)+' '+(-RH/2)+')">';x=RW/2-tot/2;gl.forEach(g=>{const w=glyphSVG(g.t,0).w;out+=glyphSVG(g.t,x+w/2).svg;x+=w+gap;});return s+out+'</g>';}
 function ribbonSVG(a,dev,x,y,w,h){return '<svg x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" viewBox="0 0 '+RW+' '+RH+'" preserveAspectRatio="none" overflow="hidden">'+ribbonInner(a,dev)+'</svg>';}
@@ -337,8 +363,10 @@ function bandShadow(x,y,w,h,d,op){const X=x-d,Y=y-d;return '<rect x="'+x+'" y="'
  '<path d="M'+X+' '+Y+'H'+x+'V'+(y+h+d)+'H'+X+'Z" fill="#000" fill-opacity="'+(0.3*op)+'"/>'+
  '<rect x="'+X+'" y="'+y+'" width="'+d+'" height="'+h+'" fill="url(#inLeft)" opacity="'+op+'"/>';}
 function shadeHex(hex,pct){const n=parseInt(String(hex||"#c9a23f").replace("#",""),16);if(isNaN(n))return hex;const a=pct/100;let r=n>>16,g=(n>>8)&255,b=n&255;const f=c=>Math.max(0,Math.min(255,Math.round(a>0?c+(255-c)*a:c*(1+a))));return "#"+[f(r),f(g),f(b)].map(c=>c.toString(16).padStart(2,"0")).join("");}
-const BEV1=8,BEV2=13;
-function bevelInset(){return BEV1+(S.doubleMat?BEV2:0);}
+const BEV1=8,BEV2BASE=13;
+// the colour band widens just enough to hold the accent line(s) at their set width (+2 px colour each side)
+function bev2(){const g=accentGeom();return (g.n&&S.doubleMat)?Math.max(BEV2BASE,Math.ceil(g.n*g.w+4)):BEV2BASE;}
+function bevelInset(){return BEV1+(S.doubleMat?bev2():0);}
 // 4 trapezoids (top, right, bottom, left) between outer rect and inner rect, 45° miter seams
 function trapRing(ox,oy,ow,oh,t,cols){const ix=ox+t,iy=oy+t,iw=ow-2*t,ih=oh-2*t;const P=(a)=>a.map(p=>p.join(",")).join(" ");
  return '<polygon points="'+P([[ox,oy],[ox+ow,oy],[ix+iw,iy],[ix,iy]])+'" fill="'+cols[0]+'"/>'+
@@ -346,8 +374,18 @@ function trapRing(ox,oy,ow,oh,t,cols){const ix=ox+t,iy=oy+t,iw=ow-2*t,ih=oh-2*t;
   '<polygon points="'+P([[ox+ow,oy+oh],[ox,oy+oh],[ix,iy+ih],[ix+iw,iy+ih]])+'" fill="'+cols[3]+'"/>'+
   '<polygon points="'+P([[ox,oy+oh],[ox,oy],[ix,iy],[ix,iy+ih]])+'" fill="'+cols[1]+'"/>';}
 function miterSeams(ox,oy,ow,oh,t,col,op){const ix=ox+t,iy=oy+t;return '<g stroke="'+col+'" stroke-opacity="'+op+'" stroke-width="0.8">'+[[ox,oy,ix,iy],[ox+ow,oy,ox+ow-t,iy],[ox,oy+oh,ix,oy+oh-t],[ox+ow,oy+oh,ox+ow-t,oy+oh-t]].map(l=>'<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"/>').join("")+'</g>';}
+function accentGeom(){const st=S.matStyle||"solid";const n=st==="stripe2"?2:st==="stripe1"?1:0;if(!n)return {n:0,w:0};
+ let w=parseFloat(S.stripeW);if(!(w>0))w=0.025;if(Math.abs(w-0.05)<1e-9)w=0.025;w=Math.max(.01,Math.min(.06,w))*300;return {n,w};}
+function accentRect(k,x,y,w,h){const g=accentGeom(),acc=!!S.doubleMat;if(!g.n||!acc)return "";
+ const t1=BEV1,t2=bev2();const band=t2,lw=Math.min(g.w,band/g.n-1);const start=t1+(band-g.n*lw)/2;
+ const rc=(inset,c)=>'<rect x="'+(x+inset+lw/2).toFixed(2)+'" y="'+(y+inset+lw/2).toFixed(2)+'" width="'+(w-2*inset-lw).toFixed(2)+'" height="'+(h-2*inset-lw).toFixed(2)+'" fill="none" stroke="'+c+'" stroke-width="'+lw.toFixed(2)+'" stroke-linejoin="miter"/>';
+ let o='<g class="cutAccent">'+rc(start,cpGet("stripe1"));if(g.n===2)o+=rc(start+lw,cpGet("stripe2"));return o+'</g>';}
+function accentCircle(k,cx,cy,R){const g=accentGeom(),acc=!!S.doubleMat;if(!g.n||!acc)return "";
+ const t1=BEV1,t2=bev2();const lw=Math.min(g.w,t2/g.n-1);const start=t1+(t2-g.n*lw)/2;
+ const cc=(inset,c)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+t1+t2-inset-lw/2).toFixed(2)+'" fill="none" stroke="'+c+'" stroke-width="'+lw.toFixed(2)+'"/>';
+ let o='<g class="cutAccent">'+cc(start,cpGet("stripe1"));if(g.n===2)o+=cc(start+lw,cpGet("stripe2"));return o+'</g>';}
 function suedeWindow(k,x,y,w,h,backing){const acc=!!S.doubleMat,sec=S.secondary||"#c9a23f";
- const t1=BEV1,t2=acc?BEV2:0;const ix=x+t1+t2,iy=y+t1+t2,iw=w-2*(t1+t2),ih=h-2*(t1+t2);
+ const t1=BEV1,t2=acc?bev2():0;const ix=x+t1+t2,iy=y+t1+t2,iw=w-2*(t1+t2),ih=h-2*(t1+t2);
  let o='<g filter="url(#matShadow)"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#f6f2ea"/></g>';
  // backing
  clips+='<clipPath id="cw'+k+'"><rect x="'+ix+'" y="'+iy+'" width="'+iw+'" height="'+ih+'"/></clipPath>';
@@ -373,9 +411,10 @@ function suedeWindow(k,x,y,w,h,backing){const acc=!!S.doubleMat,sec=S.secondary|
  o+=miterSeams(x,y,w,h,t1,"#8c8474",.45);
  o+='<rect x="'+(x+.5)+'" y="'+(y+.5)+'" width="'+(w-1)+'" height="'+(h-1)+'" fill="none" stroke="#e6dcc6" stroke-width="1"/>';
  if(acc)o+='<rect x="'+(x+t1-.5)+'" y="'+(y+t1-.5)+'" width="'+(w-2*t1+1)+'" height="'+(h-2*t1+1)+'" fill="none" stroke="#fffdf7" stroke-width="1"/>';
+ o+=accentRect(k,x,y,w,h);
  return o;}
 // Circular double-mat cutout for the round seals
-function sealWindow(k,cx,cy,R){const acc=!!S.doubleMat,sec=S.secondary||"#c9a23f";const t1=BEV1,t2=acc?BEV2:0;const ro=R+t1+t2;
+function sealWindow(k,cx,cy,R){const acc=!!S.doubleMat,sec=S.secondary||"#c9a23f";const t1=BEV1,t2=acc?bev2():0;const ro=R+t1+t2;
  let o='<defs><radialGradient id="sgI'+k+'" cx="58%" cy="82%" fx="58%" fy="88%" r="90%"><stop offset="0" stop-color="#fdfbf6"/><stop offset=".45" stop-color="#ece6da"/><stop offset="1" stop-color="#c9c1b1"/></radialGradient>';
  if(acc)o+='<radialGradient id="sgS'+k+'" cx="58%" cy="82%" fx="58%" fy="88%" r="90%"><stop offset="0" stop-color="'+shadeHex(sec,26)+'"/><stop offset=".5" stop-color="'+sec+'"/><stop offset="1" stop-color="'+shadeHex(sec,-26)+'"/></radialGradient>';
  o+='<radialGradient id="sgB'+k+'" cx="50%" cy="50%" r="50%"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs>';
@@ -386,6 +425,7 @@ function sealWindow(k,cx,cy,R){const acc=!!S.doubleMat,sec=S.secondary||"#c9a23f
  o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#fbf9f4"/>';
  o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="url(#sgB'+k+')"/>';
  o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-.6)+'" fill="none" stroke="'+(acc?shadeHex(sec,-45):"#b9b09e")+'" stroke-width="1.2" stroke-opacity=".7"/>';
+ o+=accentCircle(k,cx,cy,R);
  return o;}
 function defs(){return '<defs>'+
  '<linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c4415"/><stop offset=".18" stop-color="#e9cf78"/><stop offset=".42" stop-color="#b8933e"/><stop offset=".7" stop-color="#f6e3a1"/><stop offset="1" stop-color="#4f3a10"/></linearGradient>'+
@@ -420,33 +460,17 @@ function frameSVG(o){const W=2550,H=3300;let s="";
  s+='<rect x="'+(o+0.5)+'" y="'+(o+0.5)+'" width="'+(W-2*o-1)+'" height="'+(H-2*o-1)+'" fill="none" stroke="#2a1e06" stroke-width="3"/>';
  const E=o+134;s+='<rect x="'+E+'" y="'+E+'" width="'+(W-2*E)+'" height="'+(H-2*E)+'" fill="none" stroke="#b8933e" stroke-width="2.5"/><rect x="'+(E+9)+'" y="'+(E+9)+'" width="'+(W-2*E-18)+'" height="'+(H-2*E-18)+'" fill="none" stroke="#b8933e" stroke-opacity=".55" stroke-width="1.2"/>';
  return s;}
-/* ---------- mat stripes ---------- */
-function stripeGeom(){const st=S.matStyle||"solid";const n=st==="stripe2"?2:st==="stripe1"?1:0;if(!n)return {n:0,bw:0};
- let w=parseFloat(S.stripeW);if(!(w>0))w=0.05;w=Math.round(Math.max(.02,Math.min(.15,w))*300);const wh=Math.max(4,Math.round(w*.5));return {n,w,wh,bw:(n+1)*wh+n*w};}
-function stripeOuter(safe){return (S.frame?safe+143:safe+54)+8;}
-function matPadPx(safe){const g=stripeGeom();if(!g.n)return 0;const base=safe+(S.frame?112:0);const bandEnd=stripeOuter(safe)+g.bw;let off=1e9;
- ["leftSeal","rightSeal"].forEach(k=>{const sg=S.slots[k];const ro=Math.max(sg.w,sg.h)/2+8+bevelInset();off=Math.min(off,(S.frame?70:110)+150-ro,(S.frame?60:95)+175-ro);});
- return Math.max(0,Math.ceil(bandEnd+14-base-off));}
-function matStripesSVG(safe){const g=stripeGeom();if(!g.n)return "";const W=2550,H=3300,out=stripeOuter(safe);
- const cols=g.n===2?["#ffffff",cpGet("stripe1"),"#ffffff",cpGet("stripe2"),"#ffffff"]:["#ffffff",cpGet("stripe1"),"#ffffff"];
- const th=g.n===2?[g.wh,g.w,g.wh,g.w,g.wh]:[g.wh,g.w,g.wh];let o='<g class="matStripes">',d=0;
- cols.forEach((c,i)=>{const t=th[i],ox=out+d,oy=out+d,ow=W-2*ox,oh=H-2*oy;
-  o+='<path d="'+ring(ox+t,oy+t,ow-2*t,oh-2*t,t)+'" fill="'+c+'" fill-rule="evenodd"/>';
-  if(c!=="#ffffff")o+=trapRing(ox,oy,ow,oh,t,[shadeHex(c,7),shadeHex(c,-3),shadeHex(c,-7),shadeHex(c,-11)]);
-  d+=t;});
- o+='<rect x="'+out+'" y="'+out+'" width="'+(W-2*out)+'" height="'+(H-2*out)+'" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="1"/>';
- o+='<rect x="'+(out+d)+'" y="'+(out+d)+'" width="'+(W-2*(out+d))+'" height="'+(H-2*(out+d))+'" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="1"/></g>';return o;}
 /* ---------- plate ---------- */
-let REGIONS=[],MATDARK=false;
+let REGIONS=[],MATDARK=false,PINNOTE="";
 function imgEl(src,x,y,w,h,par,clip){return '<image href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" preserveAspectRatio="'+par+'"'+(clip?' clip-path="url(#'+clip+')"':'')+'/>';}
 function displayName(){return [S.rankTitle,S.name].filter(x=>x.trim()).join(" ")+(S.suffix.trim()?", "+S.suffix.trim():"");}
-let COMPACT=false,NEEDCOMPACT=false,CUTW=825,CUTH=450;
+const MEDAL_IDS=(typeof ASSETS!=="undefined"&&ASSETS.medalIds)||[];let MEDNOTE="",MISSINGMEDALS=[];let MEDAL_ALIAS=[],STAGE_MIN=0,STAGE_FULL=0,COMPACT=false,NEEDCOMPACT=false,CUTW=825,CUTH=450;
 const GFX_MARGIN=30,GFX_MAXH=333;
-function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.frame?112:0,inset=safe+fw+matPadPx(safe),tm=W-2*(inset+48);MATDARK=lum(S.matColor||"#faf8f5")<120;REGIONS=[];const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});
+function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.frame?112:0,inset=safe+fw,tm=W-2*(inset+48);MATDARK=lum(S.matColor||"#faf8f5")<120;REGIONS=[];const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});
  let s=defs();clips="";
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/><rect x="'+safe+'" y="'+safe+'" width="'+(W-2*safe)+'" height="'+(H-2*safe)+'" fill="'+(S.matColor||"#faf8f5")+'"/>';
  if(S.frame)s+=frameSVG(safe);else{const E=safe+44;s+='<rect x="'+E+'" y="'+E+'" width="'+(W-2*E)+'" height="'+(H-2*E)+'" fill="none" stroke="#b8933e" stroke-width="2.5"/><rect x="'+(E+10)+'" y="'+(E+10)+'" width="'+(W-2*E-20)+'" height="'+(H-2*E-20)+'" fill="none" stroke="#b8933e" stroke-opacity=".5" stroke-width="1.2"/>';}
- s+=matStripesSVG(safe);const top=inset+(S.frame?70:110);const sl=S.slots;
+const top=inset+(S.frame?70:110);const sl=S.slots;
  // seals
  [["leftSeal",inset+(S.frame?60:95)+175,"DEPT. OF WAR"],["rightSeal",W-inset-(S.frame?60:95)-175,"BRANCH"]].forEach(([k,scx,lab])=>{const g=sl[k];const ccx=scx+g.dx,scy=top+150+g.dy;const x=ccx-g.w/2,y=scy-g.h/2;
   const R=Math.max(g.w,g.h)/2+8;s+=sealWindow(k,ccx,scy,R);
@@ -463,11 +487,14 @@ function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.f
  if(dn)s+=T(cx,y,dn,{size:62,fam:F_SERIF,w:700,max:lim(y,2200)});else if(S.guides)s+=T(cx,y,"Rank and Full Name",{size:50,fam:F_SERIF,w:600,fill:"#94a3b8"});
  if(S.callsign.trim()){y+=56;s+=T(cx,y,S.callsign,{size:40,fam:F_SERIF,st:"italic",fill:"#475569",max:lim(y,2000)});}
  const dates=[S.born.trim(),S.died.trim()];if(dates[0]||dates[1]){y+=54;s+=T(cx,y,dates[0]&&dates[1]?dates[0]+"  –  "+dates[1]:dates[0]?"Born "+dates[0]:"Died "+dates[1],{size:31,fam:F_SANS,w:600,fill:"#334155",ls:2,max:lim(y,2000)});}
+ const svc=[(S.joined||"").trim(),(S.retired||"").trim()];let svcTop=0;
+ if(svc[0]||svc[1]){y+=50;svcTop=y-34;s+=T(cx,y,[svc[0]?"Joined "+svc[0]:"",svc[1]?"Retired "+svc[1]:""].filter(Boolean).join("  ·  "),{size:29,fam:F_SANS,w:600,fill:"#334155",ls:2,max:lim(y,2000)});}
  const nmW=Math.min(1250,titleMax);
  reg("name","Name & rank"+(S.callsign.trim()?" & callsign":"")+(dates[0]||dates[1]?" & dates":""),cx-nmW/2,nameTop,nmW,y-nameTop+12,"leftIn");
+ if(svcTop){const sdW=Math.min(1250,titleMax);reg("svcdates","Service dates",cx-sdW/2,svcTop,sdW,y-svcTop+12);}
  const cl=counterLines();if(cl.length){const ct=y+20;y+=12;cl.forEach((c,i)=>{y+=i===0?52:46;s+=T(cx,y,c.txt,{size:29,fam:F_SANS,w:500,max:lim(y,2100)});});const ctW=Math.min(1100,titleMax);reg("counters","Service counters",cx-ctW/2,ct,ctW,y-ct+12);}
  // photo row: rank cutout | photo | specialty cutout
- const p=sl.photo;const rowY=y+(COMPACT?36:60);const px=cx-p.w/2+p.dx,py=rowY+p.dy;clips+='<clipPath id="cPhoto"><rect x="'+px+'" y="'+py+'" width="'+p.w+'" height="'+p.h+'"/></clipPath>';const pm=bevelInset();
+ const p=sl.photo;const rowY=y+(COMPACT?36:60);const px=cx-p.w/2+p.dx;let py=rowY+p.dy;const sealOuterBot=Math.max(...[sl.leftSeal,sl.rightSeal].map(g=>top+150+g.dy+Math.max(g.w,g.h)/2+8+bevelInset()));const rowTopMin=sealOuterBot+45,rowTopNow=Math.min(py,py+(p.h-Math.min(p.h,450))/2);if(rowTopNow<rowTopMin)py+=rowTopMin-rowTopNow;clips+='<clipPath id="cPhoto"><rect x="'+px+'" y="'+py+'" width="'+p.w+'" height="'+p.h+'"/></clipPath>';const pm=bevelInset();
  s+=suedeWindow("photo",px,py,p.w,p.h,"ivory");
  if(p.src){clips+='<clipPath id="cPhotoIn"><rect x="'+(px+pm)+'" y="'+(py+pm)+'" width="'+(p.w-2*pm)+'" height="'+(p.h-2*pm)+'"/></clipPath>';s+=imgEl(p.src,px+pm,py+pm,p.w-2*pm,p.h-2*pm,"xMidYMid slice","cPhotoIn");}
  else if(S.guides)s+=T(px+p.w/2,py+p.h/2-6,"Veteran Photo",{size:26,fam:F_SANS,w:600,fill:"#64748b"})+T(px+p.w/2,py+p.h/2+32,(p.w/300).toFixed(2).replace(/\.00$/,"")+" × "+(p.h/300).toFixed(2).replace(/\.00$/,"")+" in",{size:22,fam:F_SANS,w:500,fill:"#64748b"});
@@ -487,16 +514,21 @@ function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.f
  if(sponsor){s+=T(cx,spY,sponsor,{size:26,fam:F_SANS,w:600,fill:"#475569",max:Math.min(2100,tm)});reg("sponsor","Sponsor line",cx-700,spY-28,1400,36);}
  if(S.tribute.trim()){const ty=sponsor?spY-50:spY;s+=T(cx,ty,S.tribute,{size:35,fam:F_SERIF,st:"italic",max:Math.min(2150,tm)});footTop=ty-32;reg("tribute","Tribute line",cx-900,ty-30,1800,40);}
  // suede-wrapped awards stage
- const fx=fxS,fy=cy0+CH+(COMPACT?24:50),fwid=W-2*fx,fh=footTop-38-fy;
- s+=suedeWindow("stage",fx,fy,fwid,fh,"suede");
- const pad=COMPACT?14:40,aw=fwid-2*pad,ah=fh-2*pad;const w1=sl.warfare1,w2=sl.warfare2,cu=sl.custom;
- const useRack=S.stageMode!=="custom"&&S.rack.length,useCustom=S.stageMode!=="rack";
+ const fx=fxS,fyFull=cy0+CH+(COMPACT?24:50),fwid=W-2*fx,fhFull=footTop-38-fyFull;let fy=fyFull,fh=fhFull;
+ const pad=COMPACT?14:40,aw=fwid-2*pad;let ah=fhFull-2*pad;const w1=sl.warfare1,w2=sl.warfare2,cu=sl.custom;
+ const MEDMODE=(S.stageMode==="split"||S.stageMode==="medals")?S.stageMode:"";const useRack=S.stageMode!=="custom"&&S.stageMode!=="medals"&&S.rack.length,useCustom=(S.stageMode==="custom"||S.stageMode==="both");
  const rackArea=useCustom&&useRack?aw*0.56:aw;
+ // warfare / insignia row: up to 2 pins side by side at the top of the stage, common vertical center, even gaps
+ const pins=["warfare1","warfare2"].filter(k=>sl[k]&&sl[k].src).map(k=>Object.assign({k},sl[k]));
+ let PGAP=COMPACT?30:60,pinSc=1;PINNOTE="";
+ if(pins.length>1){const sumW=pins.reduce((a,g)=>a+g.w,0);PGAP=Math.max(COMPACT?12:24,Math.min(PGAP,(aw-sumW)/(pins.length-1)));if(sumW+PGAP*(pins.length-1)>aw)pinSc=aw/(sumW+PGAP*(pins.length-1));}
+ if(pinSc<1)PINNOTE="The "+pins.length+" warfare / insignia pins do not fit the stage width at their set size, so all were scaled to "+pinSc.toFixed(2)+"×.";
+ const pinRowH=pins.length?Math.max(...pins.map(g=>g.h))*pinSc:0;
+ const devH=()=>pins.length?pinRowH+vg:0;
  NEEDCOMPACT=false;let vgA=30,rw=412.5,rh=112.5,gap=0,rgap=0;
  const mkRows=per=>{const out=[],n=S.rack.length;const first=n%per||per;let i=0;out.push(S.rack.slice(0,first));i=first;while(i<n){out.push(S.rack.slice(i,i+per));i+=per;}return out;};
  let per=+S.perRow||3,rows=[],sc=1,extra=0,RACKNOTE="",vg=vgA;const mode=(S.rackScale==="fit")?"fit":"actual";
- const devH=()=>(w1.src?w1.h+vg:0)+(w2.src?w2.h+vg:0);
- const rackNatH=()=>rows.length*rh+(rows.length-1)*rgap;
+  const rackNatH=()=>rows.length*rh+(rows.length-1)*rgap;
  if(useRack){rows=mkRows(per);
   const natW=()=>per*rw+(per-1)*gap;
   if(mode==="fit"){extra=devH();sc=Math.min(1.6,(rackArea-20)/natW(),(ah-extra)/rackNatH());sc=Math.max(sc,0.3);}
@@ -512,27 +544,76 @@ function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.f
     RACKNOTE="This rack does not fit the awards stage at actual size, so it was scaled to "+sc.toFixed(2)+"× ("+(rw*sc/300).toFixed(3)+" × "+(rh*sc/300).toFixed(3)+" in). Reduce devices, counters or rows, or choose Fit to plate.";}
   }}
  const rackH=useRack?rows.length*rh*sc+(rows.length-1)*gap*sc:0;
+ // medals
+ MEDNOTE="";MISSINGMEDALS=[];
+ const MW=412.5;let medalRows=[],mSc=1,medalBlockH=0,ribOnlyRows=[],roH=0;const MGAP=vg;
+ const isMedal=id=>MEDAL_IDS.includes(id)||(!!AW[id]&&!/ribbon|unit (award|citation|commendation)|unit award|excellence award|citation/i.test(AW[id].name));
+ const mItems=MEDMODE?S.rack.filter(it=>isMedal(it.id)):[];
+ const roItems=(MEDMODE==="medals")?S.rack.filter(it=>!isMedal(it.id)):[];
+ const mH=it=>{const m=ASSETS.medals[it.id];return m?MW/m.ar:MW*2.1;};
+ if(MEDMODE&&mItems.length){
+  const perRow=MEDMODE==="split"?mItems.length:5;
+  for(let i=0;i<mItems.length;i+=perRow)medalRows.push(mItems.slice(i,i+perRow));
+  if(MEDMODE==="medals"&&medalRows.length>1&&medalRows[medalRows.length-1].length===1&&medalRows.length>0){}
+ }
+ if(roItems.length){const per=3;const n=roItems.length;const first=n%per||per;let i=0;ribOnlyRows.push(roItems.slice(0,first));i=first;while(i<n){ribOnlyRows.push(roItems.slice(i,i+per));i+=per;}}
+ const rowW=(row,msc)=>{const n=row.length;if(n<2)return MW*msc;const full=n*MW*msc;if(full<=rackArea)return full;return rackArea;};
+ const stepOf=(row,msc)=>{const n=row.length;if(n<2)return 0;const full=n*MW*msc;if(full<=rackArea)return MW*msc;return Math.max(MW*msc*0.72,(rackArea-MW*msc)/(n-1));};
+ const medalRowsH=msc=>medalRows.reduce((a,row)=>a+Math.max(...row.map(mH))*msc,0)+Math.max(0,medalRows.length-1)*24*msc;
+ roH=ribOnlyRows.length?ribOnlyRows.length*rh+(ribOnlyRows.length-1)*rgap:0;
+ const medalsH=()=>medalRows.length?medalRowsH(mSc):0;
+ const roBlock=()=>roH?roH+((medalRows.length||useRack)?vg:0):0;
+ // stage height: full (default) | auto (shrink-wrap to content) | manual (inches, clamped between content minimum and full)
+ {const shm=S.stageHMode||"full";const cH=devH()+Math.max(rackH,useCustom?Math.min(cu.h,ah-extra):0)+ (medalRows.length||ribOnlyRows.length ? (medalsH()+(MEDMODE==="split"&&useRack&&medalRows.length?vg:0)+roBlock()) : 0);
+  const minFh=Math.min(fhFull,cH+2*pad+(COMPACT?20:40));STAGE_MIN=minFh;STAGE_FULL=fhFull;
+  if(shm==="auto")fh=minFh;else if(shm==="manual"){let v=parseFloat(S.stageHIn);if(!(v>0))v=fhFull/300;fh=Math.max(minFh,Math.min(fhFull,v*300));}
+  fy=fyFull+(fhFull-fh)/2;}
+ s+=suedeWindow("stage",fx,fy,fwid,fh,"suede");ah=fh-2*pad;
+ // fit medals: scale medals down first if the content does not fit the stage height at true size
+ if(medalRows.length){const base=devH()+(useRack?rackH+(medalRows.length?vg:0):0)+roBlock();const avail=ah-base;const nat=medalRowsH(1);
+  if(nat>avail&&avail>0){mSc=Math.max(0.2,avail/nat);MEDNOTE="The medals do not fit the awards stage at full size, so they were scaled to "+mSc.toFixed(2)+"×.";}
+  else if(avail<=0){mSc=0.2;MEDNOTE="The medals do not fit the awards stage.";}
+  // width check with overlap
+  // width: allow overlap down to a step of 0.72 medal widths (slight, mounted style); otherwise scale medals down
+  medalRows.forEach(row=>{const n=row.length;if(n>1){const need=MW*(1+0.72*(n-1));if(need*mSc>rackArea){mSc=Math.max(0.15,rackArea/need);MEDNOTE="The medals do not fit the awards stage at full size, so they were scaled to "+mSc.toFixed(2)+"×.";}}});
+  medalBlockH=medalRowsH(mSc);}
+ if(MEDMODE){MISSINGMEDALS=mItems.filter(it=>!ASSETS.medals[it.id]).map(it=>AW[it.id].name);}
  const custH=useCustom?Math.min(cu.h,ah-extra):0;const midH=Math.max(rackH,useCustom?custH:0);
- const total=(w1.src?w1.h+vg:0)+midH+(w2.src?w2.h+vg:0);let yy=fy+pad+Math.max(0,(ah-total)/2);
+ const total=devH()+midH+(MEDMODE?((medalRows.length?(medalBlockH+(useRack&&midH?vg:0)):0)+roBlock()):0);let yy=fy+pad+Math.max(0,(ah-total)/2);
  const stageCx=useCustom&&useRack?fx+pad+rackArea/2:cx;
- if(w1.src){const x=stageCx-w1.w/2+w1.dx;s+=imgEl(w1.src,x,yy+w1.dy,w1.w,w1.h,"xMidYMid meet");reg("warfare1",w1.note.split(/[.—]/)[0]||"Warfare device 1",x,yy+w1.dy,w1.w,w1.h);yy+=w1.h+vg;}
+ if(pins.length){const cyc=yy+pinRowH/2;const tot=pins.reduce((a,g)=>a+g.w*pinSc,0)+PGAP*pinSc*(pins.length-1);let px0=stageCx-tot/2;
+  pins.forEach(g=>{const pw=g.w*pinSc,ph=g.h*pinSc;const x=px0+g.dx,y=cyc-ph/2+g.dy;s+=imgEl(g.src,x,y,pw,ph,"xMidYMid meet");reg(g.k,(g.note||"").split(/[.—]/)[0]||("Warfare / insignia pin "+g.k.slice(-1)),x,y,pw,ph);px0+=pw+PGAP*pinSc;});
+  yy+=pinRowH+vg;}
  if(useRack){let ry=yy+(midH-rackH)/2;rows.forEach(row=>{const rwid=row.length*rw*sc+(row.length-1)*gap*sc;let rx=stageCx-rwid/2;row.forEach(it=>{const a=AW[it.id];s+=ribbonSVG(a,it.dev,rx,ry,rw*sc,rh*sc);reg("aw-"+it.id,a.name,rx,ry,rw*sc,rh*sc,"center");rx+=(rw+gap)*sc;});ry+=(rh+rgap)*sc;});}
  if(useCustom){const bx=useRack?fx+pad+rackArea+20:fx+pad,bw=useRack?aw-rackArea-20:aw;const cyy=yy+(midH-custH)/2;
   if(cu.src){const w=Math.min(cu.w,bw),h=custH;s+=imgEl(cu.src,bx+bw/2-w/2+cu.dx,cyy+cu.dy,w,h,"xMidYMid meet");reg("custom","Custom stage graphic",bx+bw/2-w/2,cyy,w,h);}
   else if(S.guides)s+=T(bx+bw/2,cyy+custH/2,"Custom medals / composite graphic",{size:28,fam:F_SANS,w:600,fill:"#cbd5e1"});}
- yy+=midH+(midH?vg:0);
- if(w2.src){const x=stageCx-w2.w/2+w2.dx;s+=imgEl(w2.src,x,yy+w2.dy,w2.w,w2.h,"xMidYMid meet");reg("warfare2",w2.note.split(/[.—]/)[0]||"Warfare device 2",x,yy+w2.dy,w2.w,w2.h);}
- if(!useRack&&!useCustom&&!w1.src&&!w2.src&&S.guides)s+=T(cx,fy+fh/2,"Suede stage — click ribbons in the builder to add them",{size:30,fam:F_SANS,w:600,fill:"#cbd5e1"});
+ yy+=midH;
+ if(MEDMODE&&ribOnlyRows.length){if(midH||pins.length)yy+=vg;let ry=yy;ribOnlyRows.forEach(row=>{const rwid=row.length*rw+(row.length-1)*gap;let rx=stageCx-rwid/2;row.forEach(it=>{const a=AW[it.id];s+=ribbonSVG(a,it.dev,rx,ry,rw,rh);reg("aw-"+it.id,a.name,rx,ry,rw,rh,"center");rx+=rw+gap;});ry+=rh+rgap;});yy+=roH;}
+ if(MEDMODE&&medalRows.length){if(midH||ribOnlyRows.length||pins.length)yy+=vg;
+  medalRows.forEach(row=>{const rh2=Math.max(...row.map(mH))*mSc;const st=stepOf(row,mSc);const wid=row.length>1?st*(row.length-1)+MW*mSc:MW*mSc;let mx=stageCx-wid/2;
+   row.forEach(it=>{const a=AW[it.id],m=ASSETS.medals[it.id];const mw=MW*mSc,mh=mH(it)*mSc;const key=(MEDMODE==="split")?"medal-"+it.id:"aw-"+it.id;
+    if(m){s+=imgEl(m.src,mx,yy,mw,mh,"xMidYMid meet");
+     const ov=deviceRow(it.dev||{})||repoOverlay(it.dev||{});if(ov){const dh=mw*RH/RW;const dyTop=mh*0.10;s+='<svg x="'+mx.toFixed(1)+'" y="'+(yy+dyTop).toFixed(1)+'" width="'+mw.toFixed(1)+'" height="'+dh.toFixed(1)+'" viewBox="0 0 '+RW+' '+RH+'" overflow="visible">'+ov+'</svg>';}}
+    else{s+='<rect x="'+(mx+4).toFixed(1)+'" y="'+(yy+4).toFixed(1)+'" width="'+(mw-8).toFixed(1)+'" height="'+(mh-8).toFixed(1)+'" rx="10" fill="#ffffff" fill-opacity=".06" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="14 10"/>'+T(mx+mw/2,yy+mh*0.46,a.abbr,{size:Math.max(18,mw*0.14),fam:F_SANS,w:700,fill:"#e5e7eb"})+T(mx+mw/2,yy+mh*0.53,"Medal photo",{size:Math.max(12,mw*0.07),fam:F_SANS,w:500,fill:"#cbd5e1"})+T(mx+mw/2,yy+mh*0.58,"needed",{size:Math.max(12,mw*0.07),fam:F_SANS,w:500,fill:"#cbd5e1"});}
+    reg(key,a.name,mx,yy,mw,mh,"center");mx+=st;});
+   yy+=rh2+24*mSc;});
+  yy-=24*mSc;}
+ if(!useRack&&!useCustom&&!pins.length&&!ribOnlyRows.length&&!medalRows.length&&S.guides)s+=T(cx,fy+fh/2,"Suede stage — click ribbons in the builder to add them",{size:30,fam:F_SANS,w:600,fill:"#cbd5e1"});
  s=s.replace("</defs>",clips+"</defs>");$("plate").innerHTML=s;
  // numbering
- const order=["leftSeal","heading","rightSeal","name","counters","collar","photo","memoriam","rating","warfare1"];REGIONS.sort((a,b)=>{const ia=a.key.startsWith("aw-")?50:order.indexOf(a.key),ib=b.key.startsWith("aw-")?50:order.indexOf(b.key);const fa=ia<0?(a.key==="warfare2"?60:a.key==="custom"?55:a.key==="tribute"?70:80):ia,fb=ib<0?(b.key==="warfare2"?60:b.key==="custom"?55:b.key==="tribute"?70:80):ib;return fa-fb;});
+ const order=["leftSeal","heading","rightSeal","name","svcdates","counters","collar","photo","memoriam","rating","warfare1","warfare2"];REGIONS.sort((a,b)=>{const ia=a.key.startsWith("aw-")?50:order.indexOf(a.key),ib=b.key.startsWith("aw-")?50:order.indexOf(b.key);const fa=ia<0?(false?60:a.key==="custom"?55:a.key==="tribute"?70:80):ia,fb=ib<0?(false?60:b.key==="custom"?55:b.key==="tribute"?70:80):ib;return fa-fb;});
  REGIONS.forEach((r,i)=>r.num=i+1);
- $("plateLinks").innerHTML=REGIONS.map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
- {const ri=$("ribbonSizeInfo");if(ri){const rr=REGIONS.find(r=>r.key.startsWith("aw-"));ri.textContent=rr?("Printed: "+(rr.w/300).toFixed(3)+" × "+(rr.h/300).toFixed(3)+" in"+(Math.abs(rr.w/412.5-1)<0.005?" (actual size)":" ("+(rr.w/412.5).toFixed(2)+"× actual)")):"Printed: — (no ribbons)";ri.style.color=RACKNOTE?"#fbbf24":"";ri.title=RACKNOTE;if(RACKNOTE)ri.textContent+=" ⚠ "+RACKNOTE;}}
+ MEDAL_ALIAS=[];REGIONS.filter(r=>r.key.startsWith("medal-")).forEach(m=>{const a=REGIONS.find(q=>q.key==="aw-"+m.key.slice(6));if(a){m.num=a.num;MEDAL_ALIAS.push(m);}});
+ REGIONS=REGIONS.filter(r=>!MEDAL_ALIAS.includes(r));
+ $("plateLinks").innerHTML=REGIONS.concat(MEDAL_ALIAS).map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
+ {const ri=$("ribbonSizeInfo");if(ri){const rr=REGIONS.find(r=>r.key.startsWith("aw-")&&r.h<r.w);ri.textContent=rr?("Printed: "+(rr.w/300).toFixed(3)+" × "+(rr.h/300).toFixed(3)+" in"+(Math.abs(rr.w/412.5-1)<0.005?" (actual size)":" ("+(rr.w/412.5).toFixed(2)+"× actual)")):"Printed: — (no ribbons)";ri.style.color=(RACKNOTE||PINNOTE)?"#fbbf24":"";ri.title=[RACKNOTE,PINNOTE].filter(Boolean).join(" ");if(RACKNOTE)ri.textContent+=" ⚠ "+RACKNOTE;if(PINNOTE)ri.textContent+=" ⚠ "+PINNOTE;if(MEDNOTE){ri.textContent+=" ⚠ "+MEDNOTE;ri.style.color="#fbbf24";}if(MISSINGMEDALS.length){ri.textContent+=" ⚠ Medal photo not in the repository, placeholder shown: "+MISSINGMEDALS.join(", ")+".";ri.style.color="#fbbf24";}}}
+ {const sl2=$("stageHSlider");if(sl2&&STAGE_FULL){const mn=STAGE_MIN/300,mx=STAGE_FULL/300;sl2.min=mn.toFixed(2);sl2.max=mx.toFixed(2);sl2.disabled=(S.stageHMode||"full")!=="manual";let v=parseFloat(S.stageHIn);if(!(v>0))v=mx;sl2.value=Math.max(mn,Math.min(mx,v)).toFixed(2);const inf=$("stageHInfo");if(inf)inf.textContent=" "+(+sl2.value).toFixed(2)+" in (min "+mn.toFixed(2)+" · max "+mx.toFixed(2)+")";}}
  $("status").textContent=S.rack.length?("Rack: "+S.rack.length+" ribbons · "+(sc||0).toFixed(2)+"× actual size"):"";}
 /* ---------- explanations ---------- */
 function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map(([k,v])=>(k==="battleE"&&v>=4?"1 wreathed":v)+" "+DEVMEAN[k]);return parts.length?"Devices: "+parts.join("; ")+".":"";}
 function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.key;const who=S.name.trim()||"the service member";
+ if(k==="svcdates"){const j=(S.joined||"").trim(),r=(S.retired||"").trim();let t="Service dates from the DD-214 Record of Service. ";if(j)t+="Joined: "+who+" entered active duty on "+j+" (Block 12a, Date Entered AD This Period). ";if(r)t+="Retired: "+who+" retired or separated from active duty on "+r+" (Block 12b, Separation Date This Period). ";return t.trim();}
  if(k==="leftSeal")return sl.leftSeal.note||((sl.leftSeal.src||builtinSeal("leftSeal"))?"Seal of the Department of War, the cabinet department that oversees every branch of the U.S. armed forces.":"Reserved for the Department of War seal — the cabinet department that oversees every branch. Artwork not yet supplied.");
  if(k==="rightSeal")return sl.rightSeal.note||((sl.rightSeal.src||builtinSeal("rightSeal"))?b.seal:"Reserved for the branch seal. Artwork not yet supplied.");
  if(k==="heading")return "The branch "+who+" served in: "+S.branchTitle+(S.motto.trim()?", with its motto “"+S.motto.trim()+"”"+(b.meaning&&S.motto===b.motto?" — "+b.meaning:""):"")+". From DD-214 Block 2.";
@@ -746,7 +827,7 @@ function buildNotes(){const sig=REGIONS.map(r=>r.key).join(",");if(sig===noteSig
  $("noteUI").querySelectorAll("[data-n]").forEach(t=>t.oninput=()=>{S.notes[t.dataset.n]=t.value;render(true);});}
 function render(notesOnly){updateStripeUI();if(!notesOnly){COMPACT=false;renderPlate();if(NEEDCOMPACT){COMPACT=true;renderPlate();COMPACT=false;}}renderPage2();buildNotes();}
 /* ---------- preset / json ---------- */
-async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",memoriam:false,
+async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",memoriam:false,
  counters:{active:{y:"20",m:"8",d:"1"},prior:{y:"",m:"",d:""},foreign:{y:"6",m:"4",d:"24"},sea:{y:"3",m:"1",d:"18"}}});
  const imgs=ASSETS.images;const load=(k,key,note)=>imgs[key]?loadSlotImage(k,imgs[key].src,imgs[key].ar).then(()=>{if(note)S.slots[k].note=note;}):null;
  await Promise.all([load("photo","portrait","Portrait of Chief Electronics Technician Sergio Schickler."),
@@ -775,7 +856,56 @@ window.__pngTest=async()=>{const r=await pngDataURL();return {len:r.data.length,
 /* ---------- view / scaling ---------- */
 function setView(v){view=v;document.body.classList.remove("view-p1","view-p2","view-both");document.body.classList.add("view-"+v);document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.view===v));scalePreview();}
 function setExport(m){document.body.classList.remove("exp-both","exp-p1","exp-p2");document.body.classList.add("exp-"+m);renderPage2();}
-function scalePreview(){const a=$("previewArea");const z=Math.min(1,(a.clientWidth-48)/816);$("pages").style.zoom=z;}
+// ---- Preview-only zoom & pan (never changes the exported PDF: print CSS forces zoom 1) ----
+const PV={fit:true,z:1,ZMIN:.1,ZMAX:6};
+function pvFitZ(){const a=$("previewArea");return Math.min(1,Math.max(.05,(a.clientWidth-48)/816));}
+function pvCur(){return PV.fit?pvFitZ():PV.z;}
+function pvApply(){const z=pvCur();$("pages").style.zoom=z;pvCenter(z);const p=$("zPct");if(p)p.textContent=Math.round(z*100)+"%";}
+function scalePreview(){pvApply();}
+// Zoom to newZ keeping the content point under (cx,cy) [client coords] fixed; no point = viewport center
+// keep the page centered when narrower than the viewport, left-aligned (fully scrollable) when wider
+function pvCenter(z){const a=$("previewArea");const ml=Math.max(0,(a.clientWidth-48-$("pages").offsetWidth*z)/2);$("pages").style.marginLeft=ml+"px";$("pages").style.marginRight="0px";}
+function pvZoomTo(newZ,cx,cy){const a=$("previewArea"),pg=$("pages");const z0=pvCur();newZ=Math.max(PV.ZMIN,Math.min(PV.ZMAX,newZ));
+ const r=a.getBoundingClientRect();if(cx==null){cx=r.left+a.clientLeft+a.clientWidth/2;cy=r.top+a.clientTop+a.clientHeight/2;}
+ // anchor = point of the pages box under the cursor, as a fraction of that box (robust to padding and centering margins)
+ const b0=pg.getBoundingClientRect();const fx=b0.width?(cx-b0.left)/b0.width:0,fy=b0.height?(cy-b0.top)/b0.height:0;
+ PV.fit=false;PV.z=newZ;pvApply();
+ const b1=pg.getBoundingClientRect();
+ a.scrollLeft+=(b1.left+fx*b1.width)-cx;a.scrollTop+=(b1.top+fy*b1.height)-cy;}
+function pvReset(){PV.fit=true;pvApply();const a=$("previewArea");a.scrollLeft=0;a.scrollTop=0;}
+function pvPan(dx,dy){const a=$("previewArea");a.scrollLeft+=dx;a.scrollTop+=dy;}
+(function(){const a=$("previewArea");if(!a)return;
+ $("zIn").onclick=()=>pvZoomTo(pvCur()*1.25);$("zOut").onclick=()=>pvZoomTo(pvCur()/1.25);
+ $("zFit").onclick=pvReset;$("z100").onclick=()=>pvZoomTo(1);
+ document.querySelectorAll("#zoomBar [data-pan]").forEach(b=>b.onclick=()=>{const s=Math.max(60,a.clientHeight*.25),d=b.dataset.pan;pvPan(d==="l"?-s:d==="r"?s:0,d==="u"?-s:d==="d"?s:0);});
+ a.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();
+  let d=e.deltaY;if(e.deltaMode===1)d*=16;pvZoomTo(pvCur()*Math.exp(-d*0.01),e.clientX,e.clientY);},{passive:false});
+ a.addEventListener("dblclick",e=>{e.preventDefault();pvReset();});
+ // drag to pan (mouse / pen) and one-finger touch pan; a small movement still counts as a click
+ const pts=new Map();let drag=null,pinch=null,suppress=false;
+ const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y),mid=(p,q)=>({x:(p.x+q.x)/2,y:(p.y+q.y)/2});
+ a.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){const [p,q]=[...pts.values()];pinch={d:dist(p,q),m:mid(p,q)};drag=null;suppress=true;return;}
+  if(pts.size===1)drag={id:e.pointerId,x:e.clientX,y:e.clientY,sl:a.scrollLeft,st:a.scrollTop,moved:false,touch:e.pointerType!=="mouse"};
+ });
+ a.addEventListener("pointermove",e=>{
+  if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size>=2){const [p,q]=[...pts.values()];const d=dist(p,q),m=mid(p,q);
+   if(pinch.d>0)pvZoomTo(pvCur()*d/pinch.d,m.x,m.y);
+   a.scrollLeft-=m.x-pinch.m.x;a.scrollTop-=m.y-pinch.m.y;pinch={d,m};e.preventDefault();return;}
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)>(drag.touch?8:4)){drag.moved=true;suppress=true;a.classList.add("dragging");try{a.setPointerCapture(e.pointerId);}catch(_){}}
+  if(drag.moved){a.scrollLeft=drag.sl-dx;a.scrollTop=drag.st-dy;e.preventDefault();}
+ });
+ const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(drag&&drag.id===e.pointerId){drag=null;a.classList.remove("dragging");}
+  if(pts.size===0)setTimeout(()=>{suppress=false;},0);};
+ a.addEventListener("pointerup",end);a.addEventListener("pointercancel",end);
+ a.addEventListener("click",e=>{if(suppress){e.preventDefault();e.stopPropagation();}},true);
+ a.addEventListener("dragstart",e=>e.preventDefault());
+})();
 window.addEventListener("resize",scalePreview);
 window.addEventListener("beforeprint",()=>{$("pages").style.zoom=1;document.body.classList.remove("view-p1","view-p2");});
 window.addEventListener("afterprint",()=>{setView(view);});
@@ -796,4 +926,5 @@ $("search").oninput=buildChart;document.querySelectorAll(".tab").forEach(t=>t.on
 $("exportMode").onchange=e=>setExport(e.target.value);$("btnPrint").onclick=()=>window.print();$("btnPng").onclick=exportPNG;
 applyBuiltinSeals();bindInputs();buildChips();syncInputs();buildChart();render();scalePreview();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
+
 </script></body></html>
