@@ -179,7 +179,7 @@ details.group[hidden]{display:none!important}
 <div class="row3"><label>Per row<select data-k="perRow"><option value="3">3 across</option><option value="4">4 across</option></select></label>
 <label>Ribbon size<select data-k="rackScale"><option value="actual">Actual size (1⅜ × ⅜ in)</option><option value="fit">Fit to plate</option></select><span class="hint" id="ribbonSizeInfo"></span></label>
 <label>Awards display / stage shows<select data-k="stageMode"><option value="rack">Ribbons only (Vector rack)</option><option value="split">Split: ribbon rack + full-size medals below</option><option value="medals">Medals only (medal awards as medals, others stay ribbons)</option><option value="custom">Custom image</option><option value="both">Both</option></select></label></div>
-<div class="row2"><label>Stage height<select data-k="stageHMode"><option value="full">Full height (default)</option><option value="auto">Auto (shrink-wrap to content)</option><option value="manual">Manual (slider)</option></select></label>
+<div class="row2"><label>Stage height<select data-k="stageHMode"><option value="full">Full height</option><option value="auto">Auto (shrink-wrap to content, default)</option><option value="manual">Manual (slider)</option></select></label>
 <label id="stageHRow">Manual height (in)<input type="range" id="stageHSlider" data-k="stageHIn" min="1" max="9" step="0.05"><span class="hint" id="stageHInfo"></span></label></div>
 <div class="hint">Auto shrinks the awards stage to the warfare row plus the rack plus padding. When the stage is shorter than the full space, the stage and its contents are centered between the photo row and the sponsor line. The slider is limited to the content minimum and the full height.</div>
 <div class="btnrow"><button id="btnResort">Re-sort by precedence</button><button id="btnClearRack">Clear rack</button></div>
@@ -287,7 +287,7 @@ function applyBuiltinSeal(k){const g=S.slots[k];if(!g||g.custom)return;const b=b
 function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("rightSeal");}
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",felt:"#121824",matchSuede:true,doubleMat:true,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
- slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageHMode:"full",stageHIn:0,
+ slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageHMode:"auto",stageHIn:0,
  tribute:"",sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},qrUrl:"",qrCaption:"Digital Archive & Interactive Copy",qrMark:"star",qrStyle:"rounded",qrFrame:"flagcap",frame:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:""};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
@@ -464,7 +464,7 @@ function frameSVG(o){const W=2550,H=3300;let s="";
 let REGIONS=[],MATDARK=false,PINNOTE="";
 function imgEl(src,x,y,w,h,par,clip){return '<image href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" preserveAspectRatio="'+par+'"'+(clip?' clip-path="url(#'+clip+')"':'')+'/>';}
 function displayName(){return [S.rankTitle,S.name].filter(x=>x.trim()).join(" ")+(S.suffix.trim()?", "+S.suffix.trim():"");}
-const MEDAL_IDS=(typeof ASSETS!=="undefined"&&ASSETS.medalIds)||[];let MEDNOTE="",MISSINGMEDALS=[];let MEDAL_ALIAS=[],STAGE_MIN=0,STAGE_FULL=0,COMPACT=false,NEEDCOMPACT=false,CUTW=825,CUTH=450;
+const MEDAL_IDS=(typeof ASSETS!=="undefined"&&ASSETS.medalIds)||[];let MEDNOTE="",MISSINGMEDALS=[],MISMATCHMEDALS=[];let MEDAL_ALIAS=[],STAGE_MIN=0,STAGE_FULL=0,COMPACT=false,NEEDCOMPACT=false,CUTW=825,CUTH=450;
 const GFX_MARGIN=30,GFX_MAXH=333;
 function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.frame?112:0,inset=safe+fw,tm=W-2*(inset+48);MATDARK=lum(S.matColor||"#faf8f5")<120;REGIONS=[];const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});
  let s=defs();clips="";
@@ -564,7 +564,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  const medalsH=()=>medalRows.length?medalRowsH(mSc):0;
  const roBlock=()=>roH?roH+((medalRows.length||useRack)?vg:0):0;
  // stage height: full (default) | auto (shrink-wrap to content) | manual (inches, clamped between content minimum and full)
- {const shm=S.stageHMode||"full";const cH=devH()+Math.max(rackH,useCustom?Math.min(cu.h,ah-extra):0)+ (medalRows.length||ribOnlyRows.length ? (medalsH()+(MEDMODE==="split"&&useRack&&medalRows.length?vg:0)+roBlock()) : 0);
+ {const shm=S.stageHMode||"auto";const cH=devH()+Math.max(rackH,useCustom?Math.min(cu.h,ah-extra):0)+ (medalRows.length||ribOnlyRows.length ? (medalsH()+(MEDMODE==="split"&&useRack&&medalRows.length?vg:0)+roBlock()) : 0);
   const minFh=Math.min(fhFull,cH+2*pad+(COMPACT?20:40));STAGE_MIN=minFh;STAGE_FULL=fhFull;
   if(shm==="auto")fh=minFh;else if(shm==="manual"){let v=parseFloat(S.stageHIn);if(!(v>0))v=fhFull/300;fh=Math.max(minFh,Math.min(fhFull,v*300));}
   fy=fyFull+(fhFull-fh)/2;}
@@ -577,7 +577,12 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   // width: allow overlap down to a step of 0.72 medal widths (slight, mounted style); otherwise scale medals down
   medalRows.forEach(row=>{const n=row.length;if(n>1){const need=MW*(1+0.72*(n-1));if(need*mSc>rackArea){mSc=Math.max(0.15,rackArea/need);MEDNOTE="The medals do not fit the awards stage at full size, so they were scaled to "+mSc.toFixed(2)+"×.";}}});
   medalBlockH=medalRowsH(mSc);}
- if(MEDMODE){MISSINGMEDALS=mItems.filter(it=>!ASSETS.medals[it.id]).map(it=>AW[it.id].name);}
+ const MEDDEV=(typeof ASSETS!=="undefined"&&ASSETS.medalDevs)||{};
+ const normDev=d=>Object.entries(d||{}).filter(([k,v])=>+v>0).map(([k,v])=>k+":"+(+v)).sort().join(",");
+ const medalOK=it=>!!ASSETS.medals[it.id]&&normDev(MEDDEV[it.id])===normDev(it.dev);
+ const devLabel=d=>{const n=Object.entries(d||{}).filter(([k,v])=>+v>0);return n.length?n.map(([k,v])=>{const t=DEVTYPES.find(x=>x[0]===k);return v+" "+(t?t[1].replace(/[“”]/g,""):k);}).join(", "):"no devices";};
+ if(MEDMODE){MISSINGMEDALS=mItems.filter(it=>!ASSETS.medals[it.id]).map(it=>AW[it.id].name);
+  MISMATCHMEDALS=mItems.filter(it=>ASSETS.medals[it.id]&&!medalOK(it)).map(it=>AW[it.id].name+" (photo shows "+devLabel(MEDDEV[it.id])+"; record has "+devLabel(it.dev)+")");}
  const custH=useCustom?Math.min(cu.h,ah-extra):0;const midH=Math.max(rackH,useCustom?custH:0);
  const total=devH()+midH+(MEDMODE?((medalRows.length?(medalBlockH+(useRack&&midH?vg:0)):0)+roBlock()):0);let yy=fy+pad+Math.max(0,(ah-total)/2);
  const stageCx=useCustom&&useRack?fx+pad+rackArea/2:cx;
@@ -592,10 +597,9 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  if(MEDMODE&&ribOnlyRows.length){if(midH||pins.length)yy+=vg;let ry=yy;ribOnlyRows.forEach(row=>{const rwid=row.length*rw+(row.length-1)*gap;let rx=stageCx-rwid/2;row.forEach(it=>{const a=AW[it.id];s+=ribbonSVG(a,it.dev,rx,ry,rw,rh);reg("aw-"+it.id,a.name,rx,ry,rw,rh,"center");rx+=rw+gap;});ry+=rh+rgap;});yy+=roH;}
  if(MEDMODE&&medalRows.length){if(midH||ribOnlyRows.length||pins.length)yy+=vg;
   medalRows.forEach(row=>{const rh2=Math.max(...row.map(mH))*mSc;const st=stepOf(row,mSc);const wid=row.length>1?st*(row.length-1)+MW*mSc:MW*mSc;let mx=stageCx-wid/2;
-   row.forEach(it=>{const a=AW[it.id],m=ASSETS.medals[it.id];const mw=MW*mSc,mh=mH(it)*mSc;const key=(MEDMODE==="split")?"medal-"+it.id:"aw-"+it.id;
-    if(m){s+=imgEl(m.src,mx,yy,mw,mh,"xMidYMid meet");
-     const ov=deviceRow(it.dev||{})||repoOverlay(it.dev||{});if(ov){const dh=mw*RH/RW;const dyTop=mh*0.10;s+='<svg x="'+mx.toFixed(1)+'" y="'+(yy+dyTop).toFixed(1)+'" width="'+mw.toFixed(1)+'" height="'+dh.toFixed(1)+'" viewBox="0 0 '+RW+' '+RH+'" overflow="visible">'+ov+'</svg>';}}
-    else{s+='<rect x="'+(mx+4).toFixed(1)+'" y="'+(yy+4).toFixed(1)+'" width="'+(mw-8).toFixed(1)+'" height="'+(mh-8).toFixed(1)+'" rx="10" fill="#ffffff" fill-opacity=".06" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="14 10"/>'+T(mx+mw/2,yy+mh*0.46,a.abbr,{size:Math.max(18,mw*0.14),fam:F_SANS,w:700,fill:"#e5e7eb"})+T(mx+mw/2,yy+mh*0.53,"Medal photo",{size:Math.max(12,mw*0.07),fam:F_SANS,w:500,fill:"#cbd5e1"})+T(mx+mw/2,yy+mh*0.58,"needed",{size:Math.max(12,mw*0.07),fam:F_SANS,w:500,fill:"#cbd5e1"});}
+   row.forEach(it=>{const a=AW[it.id],m=medalOK(it)?ASSETS.medals[it.id]:null;const mw=MW*mSc,mh=mH(it)*mSc;const key=(MEDMODE==="split")?"medal-"+it.id:"aw-"+it.id;
+    if(m){s+=imgEl(m.src,mx,yy,mw,mh,"xMidYMid meet");}
+    else{s+='<rect x="'+(mx+4).toFixed(1)+'" y="'+(yy+4).toFixed(1)+'" width="'+(mw-8).toFixed(1)+'" height="'+(mh-8).toFixed(1)+'" rx="10" fill="#ffffff" fill-opacity=".06" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="14 10"/>'+T(mx+mw/2,yy+mh*0.46,a.abbr,{size:Math.max(18,mw*0.14),fam:F_SANS,w:700,fill:"#e5e7eb"})+T(mx+mw/2,yy+mh*0.53,"Medal photo",{size:Math.max(12,mw*0.07),fam:F_SANS,w:500,fill:"#cbd5e1"})+T(mx+mw/2,yy+mh*0.58,"needed",{size:Math.max(12,mw*0.07),fam:F_SANS,w:500,fill:"#cbd5e1"});if(ASSETS.medals[it.id])s+=T(mx+mw/2,yy+mh*0.63,"(devices differ)",{size:Math.max(12,mw*0.065),fam:F_SANS,w:500,fill:"#cbd5e1"});}
     reg(key,a.name,mx,yy,mw,mh,"center");mx+=st;});
    yy+=rh2+24*mSc;});
   yy-=24*mSc;}
@@ -607,8 +611,9 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  MEDAL_ALIAS=[];REGIONS.filter(r=>r.key.startsWith("medal-")).forEach(m=>{const a=REGIONS.find(q=>q.key==="aw-"+m.key.slice(6));if(a){m.num=a.num;MEDAL_ALIAS.push(m);}});
  REGIONS=REGIONS.filter(r=>!MEDAL_ALIAS.includes(r));
  $("plateLinks").innerHTML=REGIONS.concat(MEDAL_ALIAS).map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
- {const ri=$("ribbonSizeInfo");if(ri){const rr=REGIONS.find(r=>r.key.startsWith("aw-")&&r.h<r.w);ri.textContent=rr?("Printed: "+(rr.w/300).toFixed(3)+" × "+(rr.h/300).toFixed(3)+" in"+(Math.abs(rr.w/412.5-1)<0.005?" (actual size)":" ("+(rr.w/412.5).toFixed(2)+"× actual)")):"Printed: — (no ribbons)";ri.style.color=(RACKNOTE||PINNOTE)?"#fbbf24":"";ri.title=[RACKNOTE,PINNOTE].filter(Boolean).join(" ");if(RACKNOTE)ri.textContent+=" ⚠ "+RACKNOTE;if(PINNOTE)ri.textContent+=" ⚠ "+PINNOTE;if(MEDNOTE){ri.textContent+=" ⚠ "+MEDNOTE;ri.style.color="#fbbf24";}if(MISSINGMEDALS.length){ri.textContent+=" ⚠ Medal photo not in the repository, placeholder shown: "+MISSINGMEDALS.join(", ")+".";ri.style.color="#fbbf24";}}}
- {const sl2=$("stageHSlider");if(sl2&&STAGE_FULL){const mn=STAGE_MIN/300,mx=STAGE_FULL/300;sl2.min=mn.toFixed(2);sl2.max=mx.toFixed(2);sl2.disabled=(S.stageHMode||"full")!=="manual";let v=parseFloat(S.stageHIn);if(!(v>0))v=mx;sl2.value=Math.max(mn,Math.min(mx,v)).toFixed(2);const inf=$("stageHInfo");if(inf)inf.textContent=" "+(+sl2.value).toFixed(2)+" in (min "+mn.toFixed(2)+" · max "+mx.toFixed(2)+")";}}
+ {const ri=$("ribbonSizeInfo");if(ri){const rr=REGIONS.find(r=>r.key.startsWith("aw-")&&r.h<r.w);ri.textContent=rr?("Printed: "+(rr.w/300).toFixed(3)+" × "+(rr.h/300).toFixed(3)+" in"+(Math.abs(rr.w/412.5-1)<0.005?" (actual size)":" ("+(rr.w/412.5).toFixed(2)+"× actual)")):"Printed: — (no ribbons)";ri.style.color=(RACKNOTE||PINNOTE)?"#fbbf24":"";ri.title=[RACKNOTE,PINNOTE].filter(Boolean).join(" ");if(RACKNOTE)ri.textContent+=" ⚠ "+RACKNOTE;if(PINNOTE)ri.textContent+=" ⚠ "+PINNOTE;if(MEDNOTE){ri.textContent+=" ⚠ "+MEDNOTE;ri.style.color="#fbbf24";}if(MISSINGMEDALS.length){ri.textContent+=" ⚠ Medal photo not in the repository, placeholder shown: "+MISSINGMEDALS.join(", ")+".";ri.style.color="#fbbf24";}
+ if(MISMATCHMEDALS.length){ri.textContent+=" ⚠ Medal photo exists but its devices do not match this veteran's record, placeholder shown: "+MISMATCHMEDALS.join("; ")+".";ri.style.color="#fbbf24";}}}
+ {const sl2=$("stageHSlider");if(sl2&&STAGE_FULL){const mn=STAGE_MIN/300,mx=STAGE_FULL/300;sl2.min=mn.toFixed(2);sl2.max=mx.toFixed(2);sl2.disabled=(S.stageHMode||"auto")!=="manual";let v=parseFloat(S.stageHIn);if(!(v>0))v=mx;sl2.value=Math.max(mn,Math.min(mx,v)).toFixed(2);const inf=$("stageHInfo");if(inf)inf.textContent=" "+(+sl2.value).toFixed(2)+" in (min "+mn.toFixed(2)+" · max "+mx.toFixed(2)+")";}}
  $("status").textContent=S.rack.length?("Rack: "+S.rack.length+" ribbons · "+(sc||0).toFixed(2)+"× actual size"):"";}
 /* ---------- explanations ---------- */
 function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map(([k,v])=>(k==="battleE"&&v>=4?"1 wreathed":v)+" "+DEVMEAN[k]);return parts.length?"Devices: "+parts.join("; ")+".":"";}

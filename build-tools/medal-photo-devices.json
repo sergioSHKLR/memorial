@@ -1,0 +1,18 @@
+{
+ "_note": "Devices visible on each repo medal photo (public/medals/photo/<id>-front.webp), inspected 2026-12-13. Keys match award entry device keys (starB, starS, starG, oakB, battleE, expertE). {} = clean photo, no attachment devices. A photo is used only when these exactly equal the veteran's entry devices.",
+ "jscm": {"oakB": 1},
+ "ncm": {},
+ "arcom": {"oakB": 1},
+ "jsam": {},
+ "nam": {"starG": 4},
+ "aam": {},
+ "ngcm": {"starS": 1},
+ "ndsm": {},
+ "acm": {"starB": 2},
+ "icm": {"starB": 2},
+ "gwotsm": {},
+ "hsm": {},
+ "nato": {},
+ "pistol": {},
+ "rifle": {}
+}
