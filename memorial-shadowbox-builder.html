@@ -579,7 +579,10 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   medalBlockH=medalRowsH(mSc);}
  const MEDDEV=(typeof ASSETS!=="undefined"&&ASSETS.medalDevs)||{};
  const normDev=d=>Object.entries(d||{}).filter(([k,v])=>+v>0).map(([k,v])=>k+":"+(+v)).sort().join(",");
- const medalOK=it=>!!ASSETS.medals[it.id]&&normDev(MEDDEV[it.id])===normDev(it.dev);
+ // Navy Expert Rifleman / Expert Pistol Shot medals are the expert award: the "E" sits on the ribbon bar, not on the medal drape,
+ // so an entry whose only device is the Expert E matches the clean expert-medal photo. Any other device still has to match exactly.
+ const EXPERT_MEDALS=["rifle","pistol"];
+ const medalOK=it=>{if(!ASSETS.medals[it.id])return false;const e=normDev(it.dev);if(EXPERT_MEDALS.includes(it.id)&&e==="expertE:1"&&normDev(MEDDEV[it.id])==="")return true;return normDev(MEDDEV[it.id])===e;};
  const devLabel=d=>{const n=Object.entries(d||{}).filter(([k,v])=>+v>0);return n.length?n.map(([k,v])=>{const t=DEVTYPES.find(x=>x[0]===k);return v+" "+(t?t[1].replace(/[“”]/g,""):k);}).join(", "):"no devices";};
  if(MEDMODE){MISSINGMEDALS=mItems.filter(it=>!ASSETS.medals[it.id]).map(it=>AW[it.id].name);
   MISMATCHMEDALS=mItems.filter(it=>ASSETS.medals[it.id]&&!medalOK(it)).map(it=>AW[it.id].name+" (photo shows "+devLabel(MEDDEV[it.id])+"; record has "+devLabel(it.dev)+")");}
