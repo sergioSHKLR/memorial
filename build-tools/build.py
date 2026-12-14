@@ -65,6 +65,40 @@ def embed_png(name,width=None,box=None,quality=92):
 seals={}
 for key,fn in {'DOW':'seal-dept-of-war.png','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
     seals[key]=embed_png(fn,box=600)
+# ---- crest treatments (v2.1.0): navy single tone, grayscale and a traced outline, all made from the real seal art.
+# Line art supplied by Sergio can be dropped into assets/crest-line/<KEY>.svg|png (KEY = DOW, NAVY, ARMY, USMC, USAF, USSF, USCG) and is embedded as 'sealLine'.
+import numpy as np
+from PIL import Image as _CI, ImageFilter as _CF
+def _webp_uri(im,q=90):
+    b=io.BytesIO();im.save(b,'WEBP',quality=q,method=6);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+def crest_variants(fn,box=600):
+    im=_CI.open(os.path.join(ASSET_DIR,fn)).convert('RGBA');bb=im.getchannel('A').getbbox()
+    if bb: im=im.crop(bb)
+    sc=box/max(im.size);im=im.resize((max(1,round(im.width*sc)),max(1,round(im.height*sc))),_CI.LANCZOS)
+    arr=np.asarray(im).astype(float);al=arr[...,3]/255;lum=0.299*arr[...,0]+0.587*arr[...,1]+0.114*arr[...,2]
+    ink=np.array([0x1f,0x2f,0x48]);paper=np.array([0xf6,0xf0,0xe2]);out={}
+    g=lum*0.62+128*0.38;out['gray']={'src':_webp_uri(_CI.fromarray(np.dstack([g,g,g,al*255*0.72]).clip(0,255).astype('uint8'))),'ar':im.width/im.height}
+    L=np.asarray(_CI.fromarray(lum.astype('uint8')).filter(_CF.MedianFilter(3))).astype(float)/255;L=np.clip((L-0.08)/0.84,0,1)**0.9
+    col=ink[None,None,:]*(1-L[...,None])+paper[None,None,:]*L[...,None]
+    out['navy']={'src':_webp_uri(_CI.fromarray(np.dstack([col,al*255*0.85]).clip(0,255).astype('uint8'))),'ar':im.width/im.height}
+    Ls=_CI.fromarray((lum*al+246*(1-al)).astype('uint8')).filter(_CF.GaussianBlur(1.2));e=np.asarray(Ls.filter(_CF.FIND_EDGES)).astype(float)
+    am=_CI.fromarray((al*255).astype('uint8'));se=np.asarray(am.filter(_CF.FIND_EDGES)).astype(float);E=np.clip((np.maximum(e,se)-18)/60,0,1)
+    inner=np.asarray(am.filter(_CF.MinFilter(5))).astype(float)/255;E=E*np.maximum(inner,(se>40))
+    out['outline']={'src':_webp_uri(_CI.fromarray(np.dstack([np.full_like(E,ink[0]),np.full_like(E,ink[1]),np.full_like(E,ink[2]),E*255]).clip(0,255).astype('uint8')),q=92),'ar':im.width/im.height}
+    return out
+sealTone={}
+for key,fn in {'DOW':'seal-dept-of-war.png','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
+    sealTone[key]=crest_variants(fn)
+sealLine={}
+_LD=os.path.join(ASSET_DIR,'crest-line')
+if os.path.isdir(_LD):
+    for key in ['DOW','NAVY','ARMY','USMC','USAF','USSF','USCG']:
+        for ext in ('svg','png','webp'):
+            fp=os.path.join(_LD,key+'.'+ext)
+            if os.path.exists(fp):
+                if ext=='svg': ar=ar_svg(fp)
+                else: _i=_CI.open(fp);ar=_i.width/_i.height
+                sealLine[key]={'src':uri(fp),'ar':ar};break
 medals={}
 MJ={m['id']:m for m in json.load(open('/workspace/shadowbox-practice/repo/src/data/medals.json'))}
 from PIL import Image as _I
@@ -110,7 +144,7 @@ _rp=os.path.join(FIN_DIR,'rating-strong.png')
 if os.path.exists(_rp):
     _m=json.load(open(os.path.join(FIN_DIR,'rating-strong.json')));_im=_PI.open(_rp).convert('RGBA');_b=io.BytesIO();_im.save(_b,'WEBP',lossless=True,quality=100,method=6)
     finished['rating']={'src':'data:image/webp;base64,'+base64.b64encode(_b.getvalue()).decode(),'aw':_m['art_w'],'ah':_m['art_h'],'pad':_m['pad'],'w':_m['w'],'h':_m['h']}
-assets={'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'preset':{'awards':pres}}
+assets={'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres}}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'memorial-shadowbox-builder.html'),'w').write(out)

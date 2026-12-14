@@ -81,6 +81,11 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 #page-1-plate{height:11in;position:relative;overflow:hidden}
 #page-1-plate svg{display:block;width:8.5in;height:11in}
 .plate-links a{position:absolute;display:block;text-decoration:none}
+#photoDrag{position:absolute;z-index:6;display:none;cursor:grab;touch-action:none;box-sizing:border-box}
+#photoDrag:hover,#photoDrag.on,#photoDrag.dragging{outline:2px dashed rgba(201,162,63,.95);outline-offset:3px}
+#photoDrag.dragging{cursor:grabbing}
+#photoDrag::after{content:"Drag to pan · wheel to zoom";position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);white-space:nowrap;font:600 11px Montserrat,Arial,sans-serif;color:#7a5c14;background:#fff8e1;border:1px solid #c9a23f;border-radius:4px;padding:2px 6px;opacity:0;pointer-events:none}
+#photoDrag:hover::after,#photoDrag.on::after,#photoDrag.dragging::after{opacity:1}
 #page-2{padding:.5in;min-height:11in;font-family:'EB Garamond',Georgia,serif}
 .p2head{text-align:center;border-bottom:2px solid #b8933e;padding-bottom:8px;margin-bottom:12px}
 .p2head h2{font-family:Cinzel,Georgia,serif;font-size:17pt;letter-spacing:1.5px;color:#1b2432}
@@ -116,6 +121,7 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
  @bottom-right{content:"v/*__APP_VERSION__*/";font-family:Montserrat,Arial,sans-serif;font-size:7pt;font-weight:600;letter-spacing:1.2px;color:#475569;vertical-align:top;padding-top:.12in}
 }
 @media print{
+ #photoDrag{display:none!important}
  html,body{background:#fff;display:block;height:auto;overflow:visible}
  .sidebar,.toolbar{display:none!important}
  main,.preview{display:block;padding:0;overflow:visible;background:#fff}
@@ -138,8 +144,14 @@ details.group[hidden]{display:none!important}
 <label>Service branch preset<select id="branch"><option value="NAVY">U.S. Navy</option><option value="ARMY">U.S. Army</option><option value="USMC">U.S. Marine Corps</option><option value="USAF">U.S. Air Force</option><option value="USSF">U.S. Space Force</option><option value="USCG">U.S. Coast Guard</option></select></label>
 <label>Branch heading<input type="text" data-k="branchTitle"></label>
 <label>Motto (blank hides)<input type="text" data-k="motto"></label>
-<label class="chk"><input type="checkbox" data-k="titleOn"> Title line above the branch name</label>
-<label>Title (reads into the branch name)<input type="text" data-k="title" placeholder="In Honor of Faithful Service in the"></label>
+<label class="chk"><input type="checkbox" data-k="titleOn"> Header opening line above the branch name</label>
+<label>Header opening line (editable)<input type="text" data-k="title" id="titleIn" placeholder="Proudly Served in the"></label>
+<div class="row2"><label>Wording presets<select id="titlePreset"><option value="">Choose a wording…</option><optgroup label="In Memoriam"><option>In Memoriam</option></optgroup><optgroup label="Living"><option>Proudly Served in the</option><option>A Tribute to a Veteran of the</option><option>Veteran of the</option></optgroup></select></label><button id="btnTitleAuto" style="align-self:end">Auto</button></div>
+<label>Header layout<select data-k="hdrLayout"><option value="auto">Auto (In Memoriam: large opening line)</option><option value="big">Opening line large, branch name below</option><option value="small">Opening line small, branch name large</option></select></label>
+<div class="hint" id="titleNote"></div>
+<label>Crest style<select data-k="crestStyle"><option value="color">Full color</option><option value="navy">Navy tone</option><option value="gray">Grayscale</option><option value="outline">Outline</option></select></label>
+<div class="row2"><label>Outline art, left crest<input type="file" id="crestLineL" accept="image/*"></label><label>Outline art, right crest<input type="file" id="crestLineR" accept="image/*"></label></div>
+<div class="hint" id="crestNote"></div>
 <div hidden><label>Backing Style<select id="backingStyle"><option value="dress">Dress Uniform (Default)</option><option value="heritage">Branch Heritage Suede</option></select></label>
 <label id="coatRow" hidden>Dress coat<select id="dressCoat"></select></label>
 <div class="hint" id="backingCaption"></div>
@@ -157,6 +169,9 @@ details.group[hidden]{display:none!important}
 <div class="hint" id="borderInfo"></div>
 <div class="row2"><div class="lbl">Outer line color<div class="cp" data-cp="bOutC"></div></div><div class="lbl">Inner line color<div class="cp" data-cp="bInC"></div></div></div>
 <div class="row2"><label>Outer line width <b id="bOutWV"></b><input type="range" min="2" max="14" step="0.5" data-k="bOutW"></label><label>Inner line width <b id="bInWV"></b><input type="range" min="1" max="8" step="0.5" data-k="bInW"></label></div>
+<div class="row2"><label>Photo zoom <b id="photoZoomV"></b><input type="range" min="1" max="4" step="0.01" data-k="photoZoom"></label><button id="btnPhotoReset" style="align-self:end">Reset / Fit</button></div>
+<label>Oval rule width (In Memoriam) <b id="ovalRuleV"></b><input type="range" min="0.5" max="3" step="0.25" data-k="ovalRule"></label>
+<div class="hint">Drag the photo on the page preview to pan it; the mouse wheel over the photo zooms. Works in the oval and in the 2 × 3 in rectangle, and is saved with the file. Builder only, never printed.</div>
 <label>Decorations show<select data-k="decoMode"><option value="mini">Miniature medals, unit ribbons &amp; warfare pins</option><option value="rack">Ribbon rack &amp; warfare pins</option></select></label>
 <div class="row2"><label>Decorations scale <b id="decoScaleV"></b><input type="range" id="decoScale" min="0.15" max="1" step="0.005"></label><button id="btnDecoAuto" style="align-self:end">Auto</button></div>
 <div class="row2"><label>Narrative / decorations split <b id="splitV"></b><input type="range" id="splitSlider" min="0" max="3" step="0.01"></label><button id="btnSplitAuto" style="align-self:end">Auto</button></div>
@@ -198,7 +213,7 @@ details.group[hidden]{display:none!important}
 <div class="row2"><label>Date Joined (DD-214 Block 12a)<input type="text" data-k="joined" placeholder="30 JUN 1997"></label><label>Date Retired (DD-214 Block 12b)<input type="text" data-k="retired" placeholder="28 FEB 2018"></label></div>
 <label>Pay grade (DD-214 Block 4b)<input type="text" data-k="payGrade" placeholder="E7"></label>
 <div class="row2"><label>Specialty codes in Block 11 (count)<input type="number" min="0" data-k="specCount" placeholder="6"></label><label>Military schools / courses in Block 14 (count)<input type="number" min="0" data-k="schools" placeholder="7"></label></div>
-<label class="chk"><input type="checkbox" data-k="memoriam"> “In Memoriam” corner band on the photo (also picks the All-black border)</label>
+<label class="chk"><input type="checkbox" data-k="memoriam"> “In Memoriam” (oval portrait with a black rule, In Memoriam header, All-black border)</label>
 </div></details>
 
 <details class="group" open><summary>3 · Service Counters (Blocks 12c/12d, 12f, 12g)</summary><div class="gbody">
@@ -279,7 +294,7 @@ details.group[hidden]{display:none!important}
 <main>
 <div class="toolbar"><b style="font-size:.72rem;color:#94a3b8">PREVIEW</b><button class="tab" data-view="p1">Page 1</button><button class="tab" data-view="p2">Page 2+</button><button class="tab on" data-view="both">Both</button><span class="zoombar" id="zoomBar" role="group" aria-label="Preview zoom"><button type="button" id="zOut" title="Zoom out">−</button><span id="zPct" title="Preview zoom (preview only, never affects the PDF)">100%</span><button type="button" id="zIn" title="Zoom in">+</button><button type="button" id="zFit" title="Fit to window (double-click the preview)">Fit</button><button type="button" id="z100" title="Actual size">100%</button><span class="zpan" title="Pan"><button type="button" data-pan="l" aria-label="Pan left">◀</button><button type="button" data-pan="u" aria-label="Pan up">▲</button><button type="button" data-pan="d" aria-label="Pan down">▼</button><button type="button" data-pan="r" aria-label="Pan right">▶</button></span></span><span id="status" class="hint" style="margin-left:auto"></span></div>
 <div class="preview" id="previewArea"><div class="pages" id="pages">
-<div class="sheet" id="page-1-plate"><svg id="plate" viewBox="0 0 2550 3300" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg><div class="plate-links" id="plateLinks"></div></div>
+<div class="sheet" id="page-1-plate"><svg id="plate" viewBox="0 0 2550 3300" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg><div class="plate-links" id="plateLinks"></div><div id="photoDrag" title="Drag to pan the photo; mouse wheel to zoom"></div></div>
 <div class="sheet" id="page-2"></div>
 </div></div>
 </main>
@@ -346,13 +361,13 @@ function builtinSeal(k){if(k==="leftSeal")return BUILTIN_SEALS.DOW||null;if(k===
 function applyBuiltinSeal(k){const g=S.slots[k];if(!g||g.custom)return;const b=builtinSeal(k);if(!b)return;g.src=b.src;g.builtin=true;g.ar=b.ar;fitDefault(k);}
 function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("rightSeal");}
 /* Opening dedication line above the branch name. Change the wording here; it is also editable per plate in the builder. */
-const DEFAULT_TITLE="In Honor of Faithful Service in the";
+const DEFAULT_TITLE="Proudly Served in the",TITLE_OLD="In Honor of Faithful Service in the",TITLE_MEM="In Memoriam";
 const TRIBUTE_OLD="On behalf of a grateful community, we honor your selfless service to our nation.",TRIBUTE_DEF="On behalf of a grateful community, we honor his/her selfless service to our country.";
 const APP_VERSION="/*__APP_VERSION__*/";
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",felt:"#121824",matchSuede:true,doubleMat:true,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
- tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"Scan with Smartphone for Digital Copy",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"auto",bOutW:7,bInW:3.5,bOutC:"",bInC:"",decoMode:"mini",decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true};}
+ tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"Scan with Smartphone for Digital Copy",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"auto",bOutW:7,bInW:3.5,bOutC:"",bInC:"",decoMode:"mini",titleAuto:true,hdrLayout:"auto",crestStyle:"navy",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -614,30 +629,48 @@ function borderSVG(){const b=borderEff();const k=v=>(v*KK).toFixed(2);const r=22
 function narrParas(){if(S.narrOn===false||S.summaryOn===false)return [];const ov=(S.summaryText||"").trim();return ov?ov.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean):headerSummaryParas();}
 function isMedalId(id){return MEDAL_IDS.includes(id)||(!!AW[id]&&!/ribbon|unit (award|citation|commendation)|unit award|excellence award|citation/i.test(AW[id].name));}
 function dashBox(x,y,w,h,l1,l2){return '<rect x="'+(x+3).toFixed(1)+'" y="'+(y+3).toFixed(1)+'" width="'+(w-6).toFixed(1)+'" height="'+(h-6).toFixed(1)+'" rx="12" fill="none" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="14 10"/>'+T(x+w/2,y+h/2-(l2?8:-8),l1,{size:26,fam:F_SANS,w:600,fill:"#7b8794",max:w-24})+(l2?T(x+w/2,y+h/2+28,l2,{size:21,fam:F_SANS,w:500,fill:"#8b95a1",max:w-24}):"");}
+function autoTitle(){return S.memoriam?TITLE_MEM:DEFAULT_TITLE;}
+function hdrBig(){const l=S.hdrLayout||"auto";return l==="big"||(l==="auto"&&!!S.memoriam);}
+/* crest treatments: tone variants are built into the page by build.py from the real seal art; line art can be dropped into assets/crest-line/<KEY>.svg|png or uploaded per side */
+function crestKey(key){const bs=BUILTIN_SEALS;return key==="leftSeal"?"DOW":(bs[S.branch]?S.branch:"NAVY");}
+function crestInfo(key,g){const own=g.src||((builtinSeal(key)||{}).src||"");if(g.custom)return {src:own,how:"custom"};const st=S.crestStyle||"navy";if(st==="color")return {src:own,how:"color"};
+ const bk=crestKey(key),side=key==="leftSeal"?"L":"R";
+ if(st==="outline"){const u=(S.crestLine||{})[side];if(u)return {src:u,how:"uploaded"};const l=(ASSETS.sealLine||{})[bk];if(l)return {src:l.src,how:"repo"};}
+ const tv=((ASSETS.sealTone||{})[bk]||{})[st];return tv?{src:tv.src,how:st==="outline"?"traced":st}:{src:own,how:"color"};}
+function crestSrc(key,g){return crestInfo(key,g).src;}
+let PHOTOFRAME=null;
+function photoLayout(fw,fh,ar){const z=Math.max(1,Math.min(5,parseFloat(S.photoZoom)||1));const H=Math.max(fw/ar,fh)*z,Wd=H*ar;const mx=(Wd-fw)/2,my=(H-fh)/2;
+ const ox=Math.max(-mx,Math.min(mx,(parseFloat(S.photoOx)||0)*fw)),oy=Math.max(-my,Math.min(my,(parseFloat(S.photoOy)||0)*fh));return {w:Wd,h:H,dx:ox,dy:oy,mx,my,z};}
+function photoApply(){const im=$("photoImg"),F=PHOTOFRAME;if(!im||!F||!F.has)return;const L=photoLayout(F.w,F.h,F.ar);
+ im.setAttribute("x",(F.x+F.w/2-L.w/2+L.dx).toFixed(1));im.setAttribute("y",(F.y+F.h/2-L.h/2+L.dy).toFixed(1));im.setAttribute("width",L.w.toFixed(1));im.setAttribute("height",L.h.toFixed(1));
+ const z=document.querySelector('[data-k="photoZoom"]');if(z)z.value=L.z;const zv=$("photoZoomV");if(zv)zv.textContent=L.z.toFixed(2)+"×";}
+function photoOverlay(){const o=$("photoDrag"),F=PHOTOFRAME;if(!o)return;if(!F||!F.has){o.style.display="none";return;}
+ o.style.display="block";o.style.left=(F.x/2550*100).toFixed(3)+"%";o.style.top=(F.y/3300*100).toFixed(3)+"%";o.style.width=(F.w/2550*100).toFixed(3)+"%";o.style.height=(F.h/3300*100).toFixed(3)+"%";o.style.borderRadius=F.oval?"50%":"0";}
 function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
  const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});const sl=S.slots;const notes=[];
  let s=defs();s+='<rect width="'+W+'" height="'+H+'" fill="'+PAPER+'"/>'+borderSVG();
  // header: DOW seal | dedication, branch, motto | branch seal (1.15 in circles)
  const SD=k(110.39),scY=k(101.942);
- [["leftSeal",k(100.543),"DEPT. OF WAR"],["rightSeal",k(715.457),"BRANCH"]].forEach(([key,scx,lab])=>{const g=sl[key];const src=g.src||((builtinSeal(key)||{}).src||"");const ccx=scx,ccy=scY;
+ [["leftSeal",k(100.543),"DEPT. OF WAR"],["rightSeal",k(715.457),"BRANCH"]].forEach(([key,scx,lab])=>{const g=sl[key];const src=crestSrc(key,g);const ccx=scx,ccy=scY;
   if(src)s+=imgEl(src,ccx-SD/2,ccy-SD/2,SD,SD,"xMidYMid meet");else if(S.guides)s+='<circle cx="'+ccx+'" cy="'+ccy+'" r="'+(SD/2-4)+'" fill="none" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="12 9"/>'+T(ccx,ccy+8,lab,{size:24,fam:F_SANS,w:600,fill:"#7b8794"});
   if(src||S.guides)reg(key,key==="leftSeal"?"Department of War seal":"Branch seal",ccx-SD/2,ccy-SD/2,SD,SD);});
- const hMax=W-2*(k(100.543)+SD/2+55);const TON=S.titleOn!==false&&(S.title||"").trim();
- if(TON)s+=T(cx,k(88),S.title.trim().toUpperCase(),{size:k(21),fam:F_SERIF,w:700,ls:2,max:hMax});
- s+=T(cx,TON?k(116):k(106),(S.branchTitle||"").toUpperCase(),{size:k(27),fam:F_SERIF,w:700,ls:2,max:hMax});
- if((S.motto||"").trim())s+=T(cx,TON?k(134):k(126),S.motto.trim(),{size:k(13),fam:F_SERIF,st:"italic",fill:"#334155",max:hMax});
+ const hMax=W-2*(k(100.543)+SD/2+55);const TON=S.titleOn!==false&&(S.title||"").trim();const BIG=TON&&hdrBig();const BR=(S.branchTitle||"").toUpperCase();
+ if(BIG){s+=T(cx,k(99),S.title.trim().toUpperCase(),{size:k(31),fam:F_SERIF,w:700,ls:8,max:hMax});
+  s+=T(cx,k(128),BR,{size:k(19),fam:F_SERIF,w:700,ls:3,max:hMax});
+  if((S.motto||"").trim())s+=T(cx,k(146),S.motto.trim(),{size:k(12.5),fam:F_SERIF,st:"italic",fill:"#334155",max:hMax});}
+ else{if(TON)s+=T(cx,k(88),S.title.trim().toUpperCase(),{size:k(21),fam:F_SERIF,w:700,ls:2,max:hMax});
+  s+=T(cx,TON?k(116):k(106),BR,{size:k(27),fam:F_SERIF,w:700,ls:2,max:hMax});
+  if((S.motto||"").trim())s+=T(cx,TON?k(134):k(126),S.motto.trim(),{size:k(13),fam:F_SERIF,st:"italic",fill:"#334155",max:hMax});}
  reg("heading","Branch heading & motto",cx-hMax/2,k(66),hMax,k(74));
  // row: rank flank | 2 x 3 in photo | specialty flank (flanks 1.6 x 2.4 in, vertically centred, 0.25 in gaps)
- const PW=600,PH=900,ptop=k(176),FW=480,FH=720,GAP=k(24),px=cx-PW/2,lx=px-GAP-FW,rx=px+PW+GAP,fy=ptop+(PH-FH)/2,bE=borderEff();
- clips+='<clipPath id="cPhoto"><rect x="'+px+'" y="'+ptop+'" width="'+PW+'" height="'+PH+'"/></clipPath>';
- if(sl.photo.src)s+=imgEl(sl.photo.src,px,ptop,PW,PH,"xMidYMid slice","cPhoto");
- else if(S.guides)s+='<rect x="'+px+'" y="'+ptop+'" width="'+PW+'" height="'+PH+'" fill="#ebe3cf"/>'+T(cx,ptop+PH/2-8,"Veteran Photo",{size:30,fam:F_SANS,w:600,fill:"#7b8794"})+T(cx,ptop+PH/2+34,"2.00 × 3.00 in",{size:24,fam:F_SANS,w:500,fill:"#8b95a1"});
- if(sl.photo.src||S.guides)reg("photo","Portrait",px,ptop,PW,PH);
- if(S.memoriam){/* short diagonal band across the top-left corner, clipped to the photo opening */
-  const a=PW*0.35,t=PW*0.16;
-  s+='<g clip-path="url(#cPhoto)"><g transform="translate('+(px+a/2).toFixed(1)+' '+(ptop+a/2).toFixed(1)+') rotate(-45)"><rect x="'+(-PW)+'" y="'+(-t/2)+'" width="'+(2*PW)+'" height="'+t+'" fill="#2b2b2b"/>'+T(0,t*0.2,"In Memoriam",{size:t*0.40,fam:F_SERIF,w:500,fill:"#f4efe3"})+'</g></g>';
-  reg("memoriam","In Memoriam band",px,ptop,a*0.9,a*0.9);}
- s+='<rect x="'+px+'" y="'+ptop+'" width="'+PW+'" height="'+PH+'" fill="none" stroke="'+bE.o+'" stroke-width="2.5"/>';
+ const OV=!!S.memoriam,RH0=900,PW=OV?780:600,PH=OV?930:900,FW=480,FH=720,GAP=k(24),ptop=k(176)+RH0-PH,px=cx-PW/2,lx=px-GAP-FW,rx=px+PW+GAP,fy=ptop+(PH-FH)/2,bE=borderEff();
+ const g0=sl.photo,par=g0.ar||(640/625),hasP=!!g0.src;PHOTOFRAME={x:px,y:ptop,w:PW,h:PH,oval:OV,has:hasP,ar:par};
+ const rule=Math.max(0.5,Math.min(4,parseFloat(S.ovalRule)||1.25))*300/72;
+ clips+=OV?'<clipPath id="cPhoto"><ellipse cx="'+cx+'" cy="'+(ptop+PH/2)+'" rx="'+PW/2+'" ry="'+PH/2+'"/></clipPath>':'<clipPath id="cPhoto"><rect x="'+px+'" y="'+ptop+'" width="'+PW+'" height="'+PH+'"/></clipPath>';
+ if(hasP){const L=photoLayout(PW,PH,par);s+='<image id="photoImg" href="'+g0.src+'" x="'+(px+PW/2-L.w/2+L.dx).toFixed(1)+'" y="'+(ptop+PH/2-L.h/2+L.dy).toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';}
+ else if(S.guides)s+=(OV?'<ellipse cx="'+cx+'" cy="'+(ptop+PH/2)+'" rx="'+PW/2+'" ry="'+PH/2+'" fill="#ebe3cf"/>':'<rect x="'+px+'" y="'+ptop+'" width="'+PW+'" height="'+PH+'" fill="#ebe3cf"/>')+T(cx,ptop+PH/2-8,"Veteran Photo",{size:30,fam:F_SANS,w:600,fill:"#7b8794"})+T(cx,ptop+PH/2+34,OV?"oval 2.60 × 3.10 in":"2.00 × 3.00 in",{size:24,fam:F_SANS,w:500,fill:"#8b95a1"});
+ if(hasP||S.guides)reg("photo",OV?"Oval portrait":"Portrait",px,ptop,PW,PH);
+ s+=OV?'<ellipse cx="'+cx+'" cy="'+(ptop+PH/2)+'" rx="'+(PW/2-rule/2).toFixed(2)+'" ry="'+(PH/2-rule/2).toFixed(2)+'" fill="none" stroke="#111111" stroke-width="'+rule.toFixed(2)+'"/>':'<rect x="'+px+'" y="'+ptop+'" width="'+PW+'" height="'+PH+'" fill="none" stroke="'+bE.o+'" stroke-width="2.5"/>';
  const place=(key,cxx,cyy,th,maxW,maxH)=>{const g=sl[key];const f=finFor(key);const ar=f?f.aw/f.ah:(g.ar||g.w/g.h);let h=th,w=h*ar,sc=1;if(w>maxW)sc=maxW/w;if(h*sc>maxH)sc=Math.min(sc,maxH/h);w*=sc;h*=sc;s+=slotImgEl(key,cxx-w/2,cyy-h/2,w,h);return {x:cxx-w/2,y:cyy-h/2,w,h,sc};};
  const V=voc(),MW0=FW-60,MH0=FH-60;
  {const g=sl.collar,c1=lx+FW/2,c2=fy+FH/2;
@@ -734,14 +767,14 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
   notes.push("Decorations: "+(mode==="mini"?(m.mRows.length?"miniature medals in "+m.mRows.length+" row"+(m.mRows.length>1?"s":"")+" ("+m.mRows.map(r=>r.length).join(" / ")+"), "+pct+"% of true miniature size (rows "+(m.rowH/300).toFixed(2)+" in from the top of the ribbon to the bottom of the medal; true miniature is 2.25 in)":"no medal awards")+(m.rRows.length?", "+ribs.length+" unit / ribbon-only award"+(ribs.length>1?"s":"")+" as "+(m.rw/300).toFixed(2)+" in ribbons":""):"ribbon rack at "+(kk).toFixed(2)+"× actual size")+(pinA.length+pinB.length?", warfare pins "+(pinA.concat(pinB).map(q=>(sl[q].w*m.psc/300).toFixed(2)).join(" / "))+" in wide":"")+(manual?" (manual scale)":" (auto: largest that fits)")+".");
   if(!b.k)notes.push("Decorations are at the minimum scale and still tight; consider ribbon rack mode or fewer items.");}
  else if(S.guides){s+=T(cx,dTop+availH/2,"Decorations — add awards in the Ribbon Rack Builder",{size:30,fam:F_SANS,w:600,fill:"#94a3b8"});}
- s=s.replace("</defs>",clips+"</defs>");$("plate").innerHTML=s;
+ s=s.replace("</defs>",clips+"</defs>");$("plate").innerHTML=s;photoOverlay();
  // numbering: reading order of the plate
  const ord={leftSeal:1,heading:2,rightSeal:3,collar:4,photo:5,memoriam:5.5,rating:6,name:7,svcdates:8,counters:9,warfare1:10,tribute:60,sponsor:61};
  REGIONS.forEach((r,i)=>r._i=i);REGIONS.sort((a,b)=>{const p=r=>r.below?50:r.key.startsWith("aw-")?20:(ord[r.key]??55);return p(a)-p(b)||a._i-b._i;});
  REGIONS.forEach((r,i)=>{r.num=i+1;delete r._i;});MEDAL_ALIAS=[];
  $("plateLinks").innerHTML=REGIONS.map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
  {const ri=$("ribbonSizeInfo");if(ri){ri.textContent=MISSINGMEDALS.length?("Medal art missing (labeled placeholder shown): "+MISSINGMEDALS.join("; ")+"."):"";if(MISMATCHMEDALS.length)ri.textContent+=" ⚠ Medal photo exists but its devices do not match this veteran's record, placeholder shown: "+MISMATCHMEDALS.join("; ")+".";ri.style.color=(MISSINGMEDALS.length||MISMATCHMEDALS.length)?"#fbbf24":"";}}
- const bi=borderEff();notes.unshift("Border: "+({black:"All black",branch:"Branch colors ("+bi.brName+" outer, "+bi.secName+" inner)",custom:"Custom"}[bi.eff])+(bi.pre==="auto"?" (auto: "+(S.memoriam?"In Memoriam":"living")+")":"")+", outer "+bi.ow+" px / inner "+bi.iw+" px at 300 dpi.");
+ const bi=borderEff();notes.unshift("Portrait: "+(OV?"oval 2.60 × 3.10 in with a "+(rule*72/300).toFixed(2)+" pt black rule":"2.00 × 3.00 in rectangle")+(hasP?", zoom "+photoLayout(PW,PH,par).z.toFixed(2)+"×":"")+".");notes.unshift("Border: "+({black:"All black",branch:"Branch colors ("+bi.brName+" outer, "+bi.secName+" inner)",custom:"Custom"}[bi.eff])+(bi.pre==="auto"?" (auto: "+(S.memoriam?"In Memoriam":"living")+")":"")+", outer "+bi.ow+" px / inner "+bi.iw+" px at 300 dpi.");
  if(SPLITINFO)notes.push("Narrative: "+SPLITINFO.pt+" pt, "+SPLITINFO.lines+" lines, "+SPLITINFO.val.toFixed(2)+" in block"+(SPLITINFO.auto?" (auto)":" (manual split)")+".");
  CERTNOTE=notes.join(" ");LAYNOTE=CERTNOTE;RIGHTNOTE="";PHOTONOTE="";MODENOTE="";RIGHTMODE="cert";HDRNOTE=SPLITINFO?"Page 1 narrative: "+SPLITINFO.pt+" pt.":"";P1SUMNOTE="";
  $("status").textContent=S.rack.length?("Decorations: "+S.rack.length+" awards"+(DECOINFO?" · "+Math.round(DECOINFO.k*100)+"% "+(DECOINFO.mode==="mini"?"of miniature":"of actual"):"")):"";}
@@ -750,7 +783,12 @@ function updateCertUI(){const b=borderEff();const pt=v=>(v*72/300).toFixed(2)+" 
  const o=$("bOutWV"),i=$("bInWV");if(o)o.textContent=b.ow+" px · "+pt(b.ow);if(i)i.textContent=b.iw+" px · "+pt(b.iw);
  const ds=$("decoScale"),dv=$("decoScaleV");if(ds){if(DECOINFO){ds.disabled=false;ds.min=DECOINFO.kmin.toFixed(2);ds.max=DECOINFO.kmax.toFixed(2);ds.value=DECOINFO.k.toFixed(3);dv.textContent=Math.round(DECOINFO.k*100)+"% "+(DECOINFO.mode==="mini"?"of miniature (rows "+DECOINFO.rowIn.toFixed(2)+" in)":"of actual size")+(DECOINFO.auto?" · Auto":" · max "+Math.round(DECOINFO.kmax*100)+"%");}else{ds.disabled=true;dv.textContent="—";}}
  const sp=$("splitSlider"),sv=$("splitV");if(sp){if(SPLITINFO){sp.disabled=false;sp.min=SPLITINFO.min.toFixed(2);sp.max=SPLITINFO.max.toFixed(2);sp.value=SPLITINFO.val.toFixed(3);sv.textContent="narrative "+SPLITINFO.val.toFixed(2)+" in · "+SPLITINFO.pt+" pt"+(SPLITINFO.auto?" · Auto":"");}else{sp.disabled=true;sv.textContent="— (no narrative)";}}
- const cn=$("certNote");if(cn)cn.textContent=CERTNOTE;document.querySelectorAll('.cp[data-cp="bOutC"],.cp[data-cp="bInC"]').forEach(buildPicker);}
+ const cn=$("certNote");if(cn)cn.textContent=CERTNOTE;
+ {const zv=$("photoZoomV");if(zv)zv.textContent=(parseFloat(S.photoZoom)||1).toFixed(2)+"×";const rv=$("ovalRuleV");if(rv)rv.textContent=(parseFloat(S.ovalRule)||1.25)+" pt";
+  const tn=$("titleNote");if(tn)tn.textContent=S.titleAuto!==false?"Opening line is automatic: “"+autoTitle()+"” (picked by the In Memoriam switch). Type or choose a wording to override; Auto restores it. Keep it free of “honor”, “service” and “grateful”, which the closing line already uses.":"Opening line set by you. Auto restores the default for the In Memoriam switch.";
+  const tp=$("titlePreset");if(tp)tp.value="";
+  const cnote=$("crestNote");if(cnote){const a=crestInfo("leftSeal",S.slots.leftSeal),b=crestInfo("rightSeal",S.slots.rightSeal);const w={color:"Full color.",navy:"Navy single-tone version of the real seals.",gray:"Grayscale, reduced contrast and opacity.",traced:"Outline traced from the full-color seals (edge detection). This is a stand-in until line art is supplied.",uploaded:"Supplied line art in use.",repo:"Line art from assets/crest-line in use.",custom:"Custom uploaded seal, drawn as supplied (tone styles apply to the built-in seals only)."};
+   cnote.textContent="Left: "+w[a.how]+" Right: "+w[b.how]+" Line art: drop NAVY.svg / DOW.svg (or .png) into assets/crest-line/ and rebuild, or upload it above.";}}document.querySelectorAll('.cp[data-cp="bOutC"],.cp[data-cp="bInC"]').forEach(buildPicker);}
 /* ---------- service summary (page 2; optional page-1 version in words) ---------- */
 const AWC=(typeof ASSETS!=="undefined"&&ASSETS.awardCats)||{awards:{},categories:{}};
 /* Good Conduct Medal: every branch awards it for 3 years of qualifying service per award (Navy: SECNAVINST 1650.1;
@@ -872,8 +910,8 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="title")return "Opening dedication line: “"+S.title.trim()+"”. It leads into the branch name directly beneath it, so the two read as one phrase: “"+S.title.trim()+" "+S.branchTitle+"”.";
  if(k==="leftSeal")return sl.leftSeal.note||((sl.leftSeal.src||builtinSeal("leftSeal"))?"Seal of the Department of War, the cabinet department that oversees every branch of the U.S. armed forces.":"Reserved for the Department of War seal — the cabinet department that oversees every branch. Artwork not yet supplied.");
  if(k==="rightSeal")return sl.rightSeal.note||((sl.rightSeal.src||builtinSeal("rightSeal"))?b.seal:"Reserved for the branch seal. Artwork not yet supplied.");
- if(k==="heading")return "The branch "+who+" served in: "+S.branchTitle+(S.motto.trim()?", with its motto “"+S.motto.trim()+"”"+(b.meaning&&S.motto===b.motto?" — "+b.meaning:""):"")+". From DD-214 Block 2.";
- if(k==="photo")return sl.photo.note||(sl.photo.src?"Portrait of "+(displayName()||who)+".":"Space for a 2:3 portrait photograph. Photo not yet supplied.");
+ if(k==="heading")return (S.titleOn!==false&&(S.title||"").trim()?"Opening line: “"+S.title.trim()+"”. ":"")+"The branch "+who+" served in: "+S.branchTitle+(S.motto.trim()?", with its motto “"+S.motto.trim()+"”"+(b.meaning&&S.motto===b.motto?" — "+b.meaning:""):"")+". From DD-214 Block 2.";
+ if(k==="photo")return sl.photo.note||(sl.photo.src?(S.memoriam?"Oval portrait of ":"Portrait of ")+(displayName()||who)+".":"Space for a 2:3 portrait photograph. Photo not yet supplied.");
  if(k==="memoriam")return "Marks this plate as a memorial tribute.";
  if(k==="name"){let t="Name and grade as recorded on the DD-214 (Block 1, Blocks 4a/4b): "+(displayName()||"not yet entered")+".";if(S.callsign.trim())t+=" Known to "+({ARMY:"fellow soldiers",USMC:"fellow Marines",USAF:"fellow Airmen",USSF:"fellow Guardians"}[S.branch]||"shipmates")+" and friends as "+S.callsign.trim()+".";if(S.born.trim()||S.died.trim())t+=" "+[S.born.trim()&&"Born "+S.born.trim(),S.died.trim()&&"died "+S.died.trim()].filter(Boolean).join(", ")+".";return t;}
  if(k==="counters"&&HDRON_LAST)return "Plain-language summary of the service record (the narrative on the plate). "+summaryParas(false).join(" ");
@@ -1024,7 +1062,7 @@ function updateStripeUI(){const sp=bevSpec(),pt=v=>(v*72/300).toFixed(2)+" pt";c
  if(e1)e1.textContent=sp.w1+" px · "+pt(sp.w1);if(e2)e2.textContent=sp.w2+" px · "+pt(sp.w2);if(bc)bc.hidden=S.bevelStyle==="classic";if(tr)tr.hidden=sp.n===1;if(tw)tw.hidden=sp.n===1;
  const m=S.matStyle||"solid";const a=$("stripeCtl"),b=$("stripe2Row");if(a)a.hidden=m==="solid";if(b)b.hidden=m!=="stripe2";}
 /* ---------- sidebar UI ---------- */
-function bindInputs(){document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;const ev=el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input";el.addEventListener(ev,()=>{S[k]=el.type==="checkbox"?el.checked:el.value;if(k==="stageMode")S.stageModeSet=true;if(k==="memoriam"&&S.borderPreset!=="custom")S.borderPreset="auto";if(k==="perspective"&&!S.manualOrder)sortRack();render();});});}
+function bindInputs(){document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;const ev=el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input";el.addEventListener(ev,()=>{S[k]=el.type==="checkbox"?el.checked:el.value;if(k==="stageMode")S.stageModeSet=true;if(k==="title")S.titleAuto=false;if(k==="memoriam"&&S.borderPreset!=="custom")S.borderPreset="auto";if(k==="perspective"&&!S.manualOrder)sortRack();render();});});}
 function syncInputs(){updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});$("branch").value=S.branch;const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();buildCounters();buildSlots();buildRack();buildPickers();updateStripeUI();}
 function buildCounters(){const L=[["active","Active (12c)"],["prior","Prior active (12d)"],["foreign","Foreign (12f)"],["sea","Sea (12g)"]];
  $("counterUI").innerHTML=L.map(([k,l])=>'<div class="row4" style="align-items:end"><span class="hint" style="align-self:center">'+l+'</span>'+["y","m","d"].map(f=>'<label>'+{y:"Years",m:"Months",d:"Days"}[f]+'<input type="number" min="0" data-c="'+k+'.'+f+'" value="'+esc(S.counters[k][f])+'"></label>').join("")+'</div>').join("");
@@ -1061,7 +1099,7 @@ let PINOVR="",RACKSCALED=false,GAPMIN=54;
 // Above & below needs ~0.9 in more stage height than a single row. If the page cannot carry it (ribbons would have to shrink, or the
 // page is still short at the minimum cutout size), fall back to Side by side above automatically, and keep it only if that fits.
 function render(notesOnly){renderCore(!!notesOnly);}
-function renderCore(notesOnly){updateStripeUI();if(!notesOnly){PINOVR="";renderPlate();}renderPage2();buildNotes();updateSummaryUI();updateLayoutNote();updateCertUI();}
+function renderCore(notesOnly){updateStripeUI();if(S.titleAuto!==false){S.title=autoTitle();const ti=$("titleIn");if(ti&&document.activeElement!==ti)ti.value=S.title;}if(!notesOnly){PINOVR="";renderPlate();}renderPage2();buildNotes();updateSummaryUI();updateLayoutNote();updateCertUI();}
 function PHONOTE_RESET(){PHOTONOTE="";}
 function updateLayoutNote(){const n=$("layoutNote");if(n)n.textContent=[PHOTONOTE,LAYNOTE,RIGHTNOTE,MODENOTE,PINOVR?"Pin layout: Above & below does not fit this page (ribbons would shrink or the page would run short), so the pins were placed side by side above the ribbons.":"",RIGHTMODE==="stack"?collarSizeNote():""].filter(Boolean).join(" ");const v=$("photoSizeV");if(v)v.textContent=((+S.photoSizeIn||3)).toFixed(3).replace(/0$/,"")+" in tall";const sl=document.querySelector('[data-k="photoSizeIn"]');if(sl)sl.disabled=S.photoSizeMode!=="manual";
  const rc=$("rightCut");if(rc){const B=badgeInfo();const o=[...rc.options].find(x=>x.value==="badge");if(o){o.disabled=!B.ok;o.title=B.ok?"":B.why;}rc.value=(S.rightCut!=="collar"&&B.ok)?"badge":"collar";const w=$("rightCutWhy");if(w)w.textContent=B.ok?B.why:("Rating badge unavailable: "+B.why);}}
@@ -1101,7 +1139,7 @@ async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S
  ["collar","rating","warfare1","warfare2","rightSeal"].forEach(k=>{S.slots[k].autoNote=!!S.slots[k].note;});S.slots.collar.w=S.slots.collar.h=305.2;S.slots.rating.h=276;S.slots.rating.w=276*S.slots.rating.ar;S.pronoun="his";S.slots.warfare1.w=S.slots.warfare2.w=690;S.slots.warfare1.h=690/S.slots.warfare1.ar;S.slots.warfare2.h=690/S.slots.warfare2.ar;
  S.rack=P.awards.map(a=>({id:a.id,dev:a.dev}));S.notes={};P.awards.forEach(a=>{S.notes["aw-"+a.id]=a.note;});sortRack();selRack=null;noteSig="";syncInputs();buildChart();render();window.__presetLoaded=true;}
 function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox-builder",v:2,state:S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((S.name||"shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_shadowbox.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);delete S.qrMark;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
+function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);delete S.qrMark;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
  if(st.rackScale===undefined||st.rackScale==="fit"||st.rackScale==="true")S.rackScale="actual";
  S.slots=Object.assign(blankSlots(),st.slots||{});
  ["leftSeal","rightSeal"].forEach(k=>{const g=S.slots[k];if(g.custom===undefined){const b=builtinSeal(k);g.custom=!!g.src&&!(b&&g.src===b.src)&&!(k==="rightSeal"&&g.src===(ASSETS.images.navySeal||{}).src);}if(k==="rightSeal"&&!g.custom&&g.src===(ASSETS.images.navySeal||{}).src)g.src="";});
@@ -1184,6 +1222,17 @@ $("dressCoat").onchange=e=>{S.dressCoat=e.target.value;applyLook();syncInputs();
 $("borderPreset").onchange=e=>{S.borderPreset=e.target.value;if(S.borderPreset==="custom"){const b=borderEff();S.bOutC=S.bOutC||b.o;S.bInC=S.bInC||b.i;}render();};
 $("decoScale").oninput=e=>{S.decoAuto=false;S.decoScale=parseFloat(e.target.value);render();};$("btnDecoAuto").onclick=()=>{S.decoAuto=true;render();};
 $("splitSlider").oninput=e=>{S.splitAuto=false;S.splitIn=parseFloat(e.target.value);render();};$("btnSplitAuto").onclick=()=>{S.splitAuto=true;render();};
+$("titlePreset").onchange=e=>{if(!e.target.value)return;S.title=e.target.value;S.titleAuto=false;syncInputs();render();};
+$("btnTitleAuto").onclick=()=>{S.titleAuto=true;render();syncInputs();};
+$("btnPhotoReset").onclick=()=>{S.photoZoom=1;S.photoOx=0;S.photoOy=0;syncInputs();render();};
+[["crestLineL","L"],["crestLineR","R"]].forEach(([id,sd])=>$(id).addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{S.crestLine=Object.assign({L:"",R:""},S.crestLine);S.crestLine[sd]=ev.target.result;S.crestStyle="outline";syncInputs();render();};rd.readAsDataURL(f);}));
+(function(){const o=$("photoDrag");if(!o)return;let drag=null,tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(render,200);};
+ const clampO=()=>{const F=PHOTOFRAME;const L=photoLayout(F.w,F.h,F.ar);S.photoOx=Math.max(-L.mx/F.w,Math.min(L.mx/F.w,S.photoOx));S.photoOy=Math.max(-L.my/F.h,Math.min(L.my/F.h,S.photoOy));};
+ o.addEventListener("pointerdown",e=>{if(!PHOTOFRAME||!PHOTOFRAME.has)return;if(e.pointerType==="mouse"&&e.button!==0)return;e.stopPropagation();e.preventDefault();try{o.setPointerCapture(e.pointerId);}catch(_){}drag={x:e.clientX,y:e.clientY,ox:+S.photoOx||0,oy:+S.photoOy||0};o.classList.add("dragging");});
+ o.addEventListener("pointermove",e=>{if(!drag)return;e.stopPropagation();const F=PHOTOFRAME,r=o.getBoundingClientRect(),sc=F.w/r.width;S.photoOx=drag.ox+(e.clientX-drag.x)*sc/F.w;S.photoOy=drag.oy+(e.clientY-drag.y)*sc/F.h;clampO();photoApply();});
+ const end=e=>{if(!drag)return;drag=null;o.classList.remove("dragging");e.stopPropagation();render();};o.addEventListener("pointerup",end);o.addEventListener("pointercancel",end);
+ o.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();});o.addEventListener("dblclick",e=>{e.stopPropagation();S.photoZoom=1;S.photoOx=0;S.photoOy=0;render();syncInputs();});
+ o.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey||!PHOTOFRAME||!PHOTOFRAME.has)return;e.preventDefault();let d=e.deltaY;if(e.deltaMode===1)d*=16;S.photoZoom=Math.max(1,Math.min(4,(parseFloat(S.photoZoom)||1)*Math.exp(-d*0.0015)));clampO();photoApply();later();},{passive:false});})();
 $("btnPreset").onclick=loadPreset;$("btnSave").onclick=saveJSON;$("btnLoadJson").onclick=()=>$("jsonFile").click();
 $("jsonFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadJSONText(t);}catch(err){alert("Could not read JSON: "+err.message);}});};
 $("btnBlank").onclick=()=>{S=blankState();applyBuiltinSeals();selRack=null;noteSig="";syncInputs();buildChart();render();};

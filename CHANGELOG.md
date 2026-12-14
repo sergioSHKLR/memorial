@@ -2,6 +2,17 @@
 
 Versioning (semantic): bump the **patch** number for fixes, the **minor** number for new features, and the **major** number for layout changes that alter existing plates. The single source of truth is `APP_VERSION` in `build-tools/version.py`; `build-tools/build.py` injects it into the builder (sidebar header, `generator` meta tag, print/PDF title) and `build-tools/make_sw.py` puts it in the service-worker cache name. The version is never printed on the plate; from 1.0.1 it also appears in the footer of page 2 and later pages. Update this file, rebuild (`build.py`, then `make_sw.py`), commit, and tag `vX.Y.Z`.
 
+## 2.1.0 — 2026-12-14
+
+Minor: new portrait and header options, crest styles. (Builds on the unreleased 2.0.0 certificate.)
+
+- **In Memoriam portrait:** with In Memoriam on, the portrait is a 2.6 x 3.1 in oval with a thin black rule (width control, default 1.25 pt, 0.5 to 3 pt). The satin band is removed. With In Memoriam off the portrait stays the 2 x 3 in rectangle. The flanking rank and specialty boxes stay at real size and follow the portrait edges.
+- **Photo position:** in both shapes, drag the photo on the page-1 preview to pan, use the mouse wheel or the Photo zoom slider (1 to 4x) to zoom, double-click or Reset / Fit to refit. The photo always covers the frame (no empty edges). Zoom and offset are saved in the JSON file, and print, PDF and the 300 dpi PNG use the same crop. The drag overlay and its hint are builder-only and never printed.
+- **Header wording:** the opening line is now an editable field with wording presets. Default is chosen by the In Memoriam switch: "In Memoriam" (on) or "Proudly Served in the" (off); other presets "A Tribute to a Veteran of the" and "Veteran of the". The Auto button returns to the switch default. None of the presets uses "honor", "service" or "grateful", so the closing line is not repeated. Old files with "In Honor of Faithful Service in the" move to the new default.
+- **Header layout:** Auto (In Memoriam: opening line large over the branch name; living: opening line small over a large branch name), or force either layout.
+- **Crest style:** Full color, Navy tone (new default), Grayscale, or Outline. Variants of the real seals are made at build time. Outline uses line art when supplied: drop DOW.svg, NAVY.svg (also ARMY, USMC, USAF, USSF, USCG; .png/.webp) into assets/crest-line/ and rebuild, or upload art per side in the builder. Until then Outline is an edge trace of the real seal. Custom uploaded seals are shown as-is.
+- Border default unchanged (Auto: black for In Memoriam, branch colors for living).
+
 ## 2.0.0 — 2026-12-14
 
 Major: page 1 is redesigned, so existing plates render differently.
