@@ -602,7 +602,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  }
  if(tributeText()){const ty=(SIG?SIGTOP-34:spY-50)-(SIG?0:0);const tyy=SIG?SIGTOP-40:(sponsor?spY-50:spY);s+=T(cx,tyy,tributeText(),{size:35,fam:F_SERIF,st:"italic",max:Math.min(2150,tm)});footTop=tyy-32;reg("tribute","Closing tribute line",cx-900,tyy-30,1800,40);}
  // condensed summary between the photo row and the awards stage (header placement)
- let MIDSUM=0;
+ let MIDSUM=0,MID=null;
  if(HDRON){
   const PT=300/72;const rowBot=py+p.h;
   let wide=S.hdrWidthAuto!==false?tm:(+S.hdrWidth||7)*300;wide=Math.max(2*300,Math.min(tm,wide));
@@ -620,11 +620,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   if(!manual){pick=tryAt(12);for(let pt=11.5;pt>=10-1e-6&&false;pt-=0.5){}}
   else pick=tryAt(manPt);
   if(manual&&manPt<10)note.push("Manual size is under 10 pt; print legibility suffers.");
-  const hTop=rowBot+gapTop;
-  pick.L.lines.forEach(l=>{s+=T(cx,l.y,l.t,{size:pick.pt*PT,fam:F_SERIF,w:500,fill:"#1b2432"});});
-  if(pick.L.lines.length){reg("counters","Service summary",cx-wide/2,hTop,wide,pick.L.bot-hTop+6);MIDSUM=(pick.L.bot+gapBot)-(rowBot+(COMPACT?24:50));}
-  HDRINFO={sizePt:pick.pt,widthIn:wide/300,lines:pick.L.lines.length,auto:!manual,text:paras.join(" "),gapTop:gapTop/300,gapBot:gapBot/300};
-  HDRNOTE="Summary between photo and awards (condensed): "+pick.pt.toFixed(1)+" pt"+(manual?" (manual)":" (Auto)")+", width "+(wide/300).toFixed(2)+" in"+(S.hdrWidthAuto!==false?" (Auto, full inner width)":" (manual)")+", "+pick.L.lines.length+" lines."+(note.length?" "+note.join(" "):"");
+  MID={layout,manual,manPt,wide,rowBot,note,PT};
  }
  // suede-wrapped awards stage
  const fx=fxS,fyFull=Math.max(py+p.h,cy0+CH)+(COMPACT?24:50)+MIDSUM,fwid=W-2*fx,fhFull=footTop-38-fyFull;let fy=fyFull,fh=fhFull;
@@ -682,7 +678,29 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   if(shm==="auto")fh=minFh;else if(shm==="manual"){let v=parseFloat(S.stageHIn);if(!(v>0))v=fhFull/300;fh=Math.max(minFh,Math.min(fhFull,v*300));}
   fy=fyFull+(fhFull-fh)/2;
   if(S.summaryP1&&S.summaryP1Place!=="header"&&shm==="auto")fy=fyFull;
-  if(HDRON&&shm==="auto"){const spare=Math.max(0,fhFull-fh);fy=fyFull+Math.min(spare/2,Math.max(0,spare-150));}}
+  if(HDRON&&MID){
+   // choose size: Auto 12 pt down to 10 pt floor (then below only if needed); fit = summary + stage content + 3 gaps of 0.25 in
+   const tribTop=tributeText()?footTop+32-27:footTop+30;const MIN=75;const stageH=shm==="auto"?fh:fh;
+   const room=(pt)=>tribTop-MID.rowBot-(MID.layout(pt*MID.PT,0,MID.wide).bot)-stageH;
+   let pt,note=MID.note;
+   if(!MID.manual){pt=null;for(let q=12;q>=10-1e-6;q-=0.5){if(room(q)>=3*MIN){pt=q;break;}}
+    if(pt===null){for(let q=9.5;q>=8-1e-6;q-=0.5){if(room(q)>=3*MIN){pt=q;break;}}if(pt!==null)note.push("Auto had to go below 10 pt to fit; print legibility suffers.");}
+    if(pt===null){pt=8;note.push("The summary does not fit even at 8 pt with the minimum gaps.");}}
+   else{pt=MID.manPt;if(pt<10)note.push("Manual size is under 10 pt; print legibility suffers.");if(room(pt)<3*MIN)note.push("The manual size leaves less than the 0.25 in minimum gaps.");}
+   let L=MID.layout(pt*MID.PT,0,MID.wide);const sumH=L.bot;
+   const free=tribTop-MID.rowBot-sumH-fh;
+   let g1,gs,gb;
+   if(shm!=="auto"){g1=66;gs=46;gb=null;}
+   else if(free/3>225){ // light record: keep the summary just under the photo row and center the stage in the remaining space
+    g1=66;gs=null;}
+   else{g1=gs=Math.max(MIN,free/3);}
+   const hTop=MID.rowBot+g1;L=MID.layout(pt*MID.PT,hTop,MID.wide);
+   if(gs!==null)fy=L.bot+gs;else fy=L.bot+46+Math.max(0,(tribTop-(L.bot+46)-fh)/2);
+   L.lines.forEach(l=>{s+=T(cx,l.y,l.t,{size:pt*MID.PT,fam:F_SERIF,w:500,fill:"#1b2432"});});
+   if(L.lines.length)reg("counters","Service summary",cx-MID.wide/2,hTop,MID.wide,L.bot-hTop+6);
+   HDRINFO={sizePt:pt,widthIn:MID.wide/300,lines:L.lines.length,auto:!MID.manual,freeIn:free/300};
+   HDRNOTE="Summary between photo and awards (condensed): "+pt.toFixed(1)+" pt"+(MID.manual?" (manual)":" (Auto)")+", width "+(MID.wide/300).toFixed(2)+" in"+(S.hdrWidthAuto!==false?" (Auto, full inner width)":" (manual)")+", "+L.lines.length+" lines."+(note.length?" "+note.join(" "):"");
+  }}
  s+=suedeWindow("stage",fx,fy,fwid,fh,"suede");ah=fh-2*pad;
  // fit medals: scale medals down first if the content does not fit the stage height at true size
  if(medalRows.length){const base=devH()+(useRack?rackH+(medalRows.length?vg:0):0)+roBlock();const avail=ah-base;const nat=medalRowsH(1);
