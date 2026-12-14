@@ -71,7 +71,16 @@ for mid in MJ:
     fp=f'{R}/medals/photo/{mid}-front.webp'
     if os.path.exists(fp):
         im=_I.open(fp); medals[mid]={'src':uri(fp),'ar':im.width/im.height,'w':MJ[mid]['w'],'h':MJ[mid]['h'],'pw':im.width,'ph':im.height}
-assets={'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'foldedFlag':folded,'preset':{'awards':pres}}
+badges={}
+import cairosvg,io
+from PIL import Image as _PI
+for k in ['e4-red','e5-red','e6-red','e6-gold','e7-gold']:
+    fp=R+'/incoming/patch-'+k+'.svg'
+    if os.path.exists(fp):
+        png=cairosvg.svg2png(url=fp,output_height=1300)
+        im=_PI.open(io.BytesIO(png)).convert('RGBA'); bio=io.BytesIO(); im.save(bio,'WEBP',lossless=True,quality=100,method=6)
+        badges[k]={'src':'data:image/webp;base64,'+base64.b64encode(bio.getvalue()).decode(),'ar':im.width/im.height,'pw':im.width,'ph':im.height}
+assets={'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'foldedFlag':folded,'preset':{'awards':pres}}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'memorial-shadowbox-builder.html'),'w').write(out)
