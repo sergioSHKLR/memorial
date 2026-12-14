@@ -105,6 +105,11 @@ for nm,rel,kind,kw in [('collar','insignia/collar-chief.svg','metal',dict(metal=
         ('exw','insignia/exw.svg','metal',dict(metal='silver',width_in=2.3))]+[('badge-'+k,'incoming/patch-'+k+'.svg','embroidery',dict(height_in=3.2)) for k in ['e4-red','e5-red','e6-red','e6-gold','e7-gold']]:
     f=finished_asset(nm,R+'/'+rel,kind,**kw)
     if f:finished[nm]=f
+# v2.0.0: higher-contrast finished ET rating mark (cached raster, see finished/rating-strong.json)
+_rp=os.path.join(FIN_DIR,'rating-strong.png')
+if os.path.exists(_rp):
+    _m=json.load(open(os.path.join(FIN_DIR,'rating-strong.json')));_im=_PI.open(_rp).convert('RGBA');_b=io.BytesIO();_im.save(_b,'WEBP',lossless=True,quality=100,method=6)
+    finished['rating']={'src':'data:image/webp;base64,'+base64.b64encode(_b.getvalue()).decode(),'aw':_m['art_w'],'ah':_m['art_h'],'pad':_m['pad'],'w':_m['w'],'h':_m['h']}
 assets={'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'preset':{'awards':pres}}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
