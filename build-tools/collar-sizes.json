@@ -1,0 +1,22 @@
+{
+ "_doc": "Official collar-device dimensions used by the shadowbox builder. A rule is only listed when an official figure was found; otherwise the builder keeps the size set under Imported Graphics and says so.",
+ "rules": [
+  {
+   "branch": "NAVY",
+   "corps": "enlisted",
+   "grades": [
+    "E7",
+    "E8",
+    "E9"
+   ],
+   "in": 1,
+   "src": "NAVPERS 15665J Uniform Regulations, Art. 4321 (Size of CPO devices: collar device 1 in) and Art. 4212 (CPO collar device approx. 1 in)"
+  }
+ ],
+ "notFound": [
+  "Navy rating specialty mark (standalone) - no official size published; badge chevrons are 3-1/4 in wide (men) / 2-1/2 in (women), Art. 4211",
+  "Navy officer collar rank insignia - Art. 4104 size only in a figure that could not be read",
+  "Army (DA PAM 670-1) pin-on collar rank - size not stated in the text found; sleeve chevrons 3 in (men) / 2-1/2 in (women)",
+  "USMC and USAF collar rank devices - no collar dimension found (USAF general-officer stars 1 in)"
+ ]
+}
