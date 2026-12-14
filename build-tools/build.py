@@ -71,7 +71,7 @@ for mid in MJ:
     fp=f'{R}/medals/photo/{mid}-front.webp'
     if os.path.exists(fp):
         im=_I.open(fp); medals[mid]={'src':uri(fp),'ar':im.width/im.height,'w':MJ[mid]['w'],'h':MJ[mid]['h'],'pw':im.width,'ph':im.height}
-assets={'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'foldedFlag':folded,'preset':{'awards':pres}}
+assets={'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'foldedFlag':folded,'preset':{'awards':pres}}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'memorial-shadowbox-builder.html'),'w').write(out)

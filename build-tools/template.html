@@ -90,6 +90,7 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 .key a{display:flex;gap:4px;color:#1b2432;text-decoration:none;break-inside:avoid;margin-bottom:1.5px}
 .key b,.num{display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;border-radius:8px;background:#1b2432;color:#f3dc8d;font-size:6.6pt;font-weight:700;padding:0 3px;flex:0 0 auto;font-family:Montserrat,Arial,sans-serif}
 .keytitle{font-family:Cinzel,Georgia,serif;font-size:9pt;color:#7a5d1f;margin-bottom:4px;column-span:all}
+.summary{margin:.05in 0 .2in;padding:.12in .2in;border-top:1px solid #d8cdb4;border-bottom:1px solid #d8cdb4;font-family:'EB Garamond',Georgia,serif;font-size:11.5pt;line-height:1.45;color:#1b2432}.summary h3{font-family:Cinzel,Georgia,serif;font-size:11pt;letter-spacing:1.5px;text-align:center;margin:0 0 6px;color:#5c4415}.summary p{margin:0 0 6px;text-align:justify}.summary p:last-child{margin:0}
 .exps{display:flex;flex-direction:column;gap:7px}
 .exp{border:1px solid #e3d8bd;border-left:4px solid #b8933e;border-radius:4px;padding:6px 9px;break-inside:avoid;page-break-inside:avoid;background:#fffdf8}
 .exp h3{font-size:11.5pt;display:flex;align-items:center;gap:7px;color:#1b2432}
@@ -164,6 +165,8 @@ details.group[hidden]{display:none!important}
 <label>Nickname / callsign (optional)<input type="text" data-k="callsign"></label>
 <div class="row2"><label>Born (optional)<input type="text" data-k="born" placeholder="18 MAY 1968"></label><label>Died (optional)<input type="text" data-k="died" placeholder="04 NOV 2026"></label></div>
 <div class="row2"><label>Date Joined (DD-214 Block 12a)<input type="text" data-k="joined" placeholder="30 JUN 1997"></label><label>Date Retired (DD-214 Block 12b)<input type="text" data-k="retired" placeholder="28 FEB 2018"></label></div>
+<div class="row2"><label>Pay grade (DD-214 Block 4b)<input type="text" data-k="payGrade" placeholder="E7"></label><label>Character of service (Block 24)<input type="text" data-k="character" placeholder="Honorable"></label></div>
+<div class="row2"><label>Specialty codes in Block 11 (count)<input type="number" min="0" data-k="specCount" placeholder="6"></label><label>Military schools / courses in Block 14 (count)<input type="number" min="0" data-k="schools" placeholder="7"></label></div>
 <label class="chk"><input type="checkbox" data-k="memoriam"> “In Memoriam” corner ribbon</label>
 </div></details>
 
@@ -200,6 +203,11 @@ details.group[hidden]{display:none!important}
 
 <details class="group"><summary>7 · Page 2+ Explanations</summary><div class="gbody">
 <label>Page 2 heading<input type="text" data-k="p2title"></label>
+<label class="chk"><input type="checkbox" data-k="summaryOn"> Service summary (top of page 2)</label>
+<label>Summary text override (blank = generated; blank line = new paragraph)<textarea data-k="summaryText" rows="5" id="summaryBox"></textarea></label>
+<div class="hint" id="summaryAuto"></div>
+<label class="chk"><input type="checkbox" data-k="summaryP1"> Trial: also show summary on page 1 when it fits</label>
+<div class="hint" id="summaryP1Note"></div>
 <div class="hint">Each text box starts blank = auto-generated text (shown as placeholder). Type to override.</div>
 <div id="noteUI"></div></div></details>
 
@@ -293,7 +301,7 @@ function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("righ
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",felt:"#121824",matchSuede:true,doubleMat:true,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageHMode:"auto",stageHIn:0,
- tribute:"",sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},qrUrl:"",qrCaption:"Digital Archive & Interactive Copy",qrMark:"star",qrStyle:"rounded",qrFrame:"flagcap",frame:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:""};}
+ tribute:"",sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},summaryOn:true,summaryText:"",summaryP1:false,payGrade:"",character:"",specCount:"",schools:"",qrUrl:"",qrCaption:"Digital Archive & Interactive Copy",qrMark:"star",qrStyle:"rounded",qrFrame:"flagcap",frame:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:""};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -572,7 +580,8 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  {const shm=S.stageHMode||"auto";const cH=devH()+Math.max(rackH,useCustom?Math.min(cu.h,ah-extra):0)+ (medalRows.length||ribOnlyRows.length ? (medalsH()+(MEDMODE==="split"&&useRack&&medalRows.length?vg:0)+roBlock()) : 0);
   const minFh=Math.min(fhFull,cH+2*pad+(COMPACT?20:40));STAGE_MIN=minFh;STAGE_FULL=fhFull;
   if(shm==="auto")fh=minFh;else if(shm==="manual"){let v=parseFloat(S.stageHIn);if(!(v>0))v=fhFull/300;fh=Math.max(minFh,Math.min(fhFull,v*300));}
-  fy=fyFull+(fhFull-fh)/2;}
+  fy=fyFull+(fhFull-fh)/2;
+  if(S.summaryP1&&shm==="auto")fy=fyFull;}
  s+=suedeWindow("stage",fx,fy,fwid,fh,"suede");ah=fh-2*pad;
  // fit medals: scale medals down first if the content does not fit the stage height at true size
  if(medalRows.length){const base=devH()+(useRack?rackH+(medalRows.length?vg:0):0)+roBlock();const avail=ah-base;const nat=medalRowsH(1);
@@ -612,6 +621,17 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
    yy+=rh2+24*mSc;});
   yy-=24*mSc;}
  if(!useRack&&!useCustom&&!pins.length&&!ribOnlyRows.length&&!medalRows.length&&S.guides)s+=T(cx,fy+fh/2,"Suede stage — click ribbons in the builder to add them",{size:30,fam:F_SANS,w:600,fill:"#cbd5e1"});
+ P1SUMNOTE="";
+ if(S.summaryP1){const paras=(S.summaryOn===false)?[]:summaryParas(true);const txt=paras.join(" ");
+  const stageBot=fy+fh+bevelInset();const availTop=stageBot+34,availBot=footTop-26;const avail=availBot-availTop;
+  if(S.stageHMode!=="auto"&&S.stageHMode!==undefined)P1SUMNOTE="Page 1 summary not shown: it needs Auto stage height.";
+  else if(!txt)P1SUMNOTE="Page 1 summary not shown: the service summary is off or empty.";
+  else{const size=30,lh=42,maxW=Math.min(1950,fwid-160);const lines=[];let cur="";
+   txt.split(/\s+/).forEach(wd=>{const t=cur?cur+" "+wd:wd;if(tw(t,size,F_SERIF,500,"")<=maxW)cur=t;else{if(cur)lines.push(cur);cur=wd;}});if(cur)lines.push(cur);
+   const need=lines.length*lh+10;
+   if(need<=avail){let y=availTop+(avail-need)/2+size;lines.forEach(l=>{s+=T(cx,y,l,{size,fam:F_SERIF,w:500,fill:"#1b2432"});y+=lh;});P1SUMNOTE="Page 1 summary shown: "+lines.length+" lines, "+(need/300).toFixed(2)+" in of "+(avail/300).toFixed(2)+" in free.";}
+   else P1SUMNOTE="Page 1 summary not shown: it needs "+(need/300).toFixed(2)+" in but only "+(Math.max(0,avail)/300).toFixed(2)+" in is free between the awards stage and the sponsor line.";
+   P1SUMNOTE+=" Free height available: "+(Math.max(0,avail)/300).toFixed(2)+" in.";}}
  s=s.replace("</defs>",clips+"</defs>");$("plate").innerHTML=s;
  // numbering
  const order=["leftSeal","heading","rightSeal","name","svcdates","counters","collar","photo","memoriam","rating","warfare1","warfare2"];REGIONS.sort((a,b)=>{const ia=a.key.startsWith("aw-")?50:order.indexOf(a.key),ib=b.key.startsWith("aw-")?50:order.indexOf(b.key);const fa=ia<0?(false?60:a.key==="custom"?55:a.key==="tribute"?70:80):ia,fb=ib<0?(false?60:b.key==="custom"?55:b.key==="tribute"?70:80):ib;return fa-fb;});
@@ -623,6 +643,84 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  if(MISMATCHMEDALS.length){ri.textContent+=" ⚠ Medal photo exists but its devices do not match this veteran's record, placeholder shown: "+MISMATCHMEDALS.join("; ")+".";ri.style.color="#fbbf24";}}}
  {const sl2=$("stageHSlider");if(sl2&&STAGE_FULL){const mn=STAGE_MIN/300,mx=STAGE_FULL/300;sl2.min=mn.toFixed(2);sl2.max=mx.toFixed(2);sl2.disabled=(S.stageHMode||"auto")!=="manual";let v=parseFloat(S.stageHIn);if(!(v>0))v=mx;sl2.value=Math.max(mn,Math.min(mx,v)).toFixed(2);const inf=$("stageHInfo");if(inf)inf.textContent=" "+(+sl2.value).toFixed(2)+" in (min "+mn.toFixed(2)+" · max "+mx.toFixed(2)+")";}}
  $("status").textContent=S.rack.length?("Rack: "+S.rack.length+" ribbons · "+(sc||0).toFixed(2)+"× actual size"):"";}
+/* ---------- service summary (page 2; optional page-1 version in words) ---------- */
+const AWC=(typeof ASSETS!=="undefined"&&ASSETS.awardCats)||{awards:{},categories:{}};
+/* Good Conduct Medal: every branch awards it for 3 years of qualifying service per award (Navy: SECNAVINST 1650.1;
+   Army: AR 600-8-22; Air/Space Force: DAFI 36-2803; Marine Corps: SECNAVINST 1650.1; Coast Guard: COMDTINST M1650.25).
+   Differences: the period is shortened when service ends honorably (e.g. on retirement) and for some first enlistments,
+   and earlier eras used other periods, so the years below are an estimate from the award count (3 x awards). */
+const GCM_YEARS={NAVY:3,USMC:3,USCG:3,ARMY:3,USAF:3,USSF:3};
+const GCM_IDS=["agcm","ngcm","mcgcm","afgcm","cggcm"];
+const SPEC_TERM={NAVY:"Navy Enlisted Classification (NEC)",USCG:"Coast Guard specialty",ARMY:"Military Occupational Specialty (MOS)",USMC:"Military Occupational Specialty (MOS)",USAF:"Air Force Specialty Code (AFSC)",USSF:"Space Force Specialty Code (SFSC)"};
+const SPEC_PLAIN={NAVY:["Navy Enlisted Classification","Navy Enlisted Classifications"],USCG:["Coast Guard specialty qualification","Coast Guard specialty qualifications"],ARMY:["Military Occupational Specialty","Military Occupational Specialties"],USMC:["Military Occupational Specialty","Military Occupational Specialties"],USAF:["Air Force Specialty Code","Air Force Specialty Codes"],USSF:["Space Force Specialty Code","Space Force Specialty Codes"]};
+function specPlural(br,n){const p=SPEC_PLAIN[br]||["specialty code","specialty codes"];return p[n===1?0:1];}
+const MEMBER={NAVY:"Sailor",ARMY:"Soldier",USMC:"Marine",USAF:"Airman",USSF:"Guardian",USCG:"Coast Guardsman"};
+const SPEC_SHORT={NAVY:"NEC",USCG:"specialty",ARMY:"MOS",USMC:"MOS",USAF:"AFSC",USSF:"SFSC"};
+const BRANCH_NAME={NAVY:"U.S. Navy",ARMY:"U.S. Army",USMC:"U.S. Marine Corps",USAF:"U.S. Air Force",USSF:"U.S. Space Force",USCG:"U.S. Coast Guard"};
+function nWord(n,W){return W?words(n):String(n);}
+function joinAnd(a){a=a.filter(Boolean);if(a.length<=1)return a.join("");if(a.length===2)return a[0]+" and "+a[1];return a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+function durPhrase(v,W){const u=[["year","years"],["month","months"],["day","days"]];const p=[];v.forEach((n,i)=>{if(n>0)p.push(nWord(n,W)+" "+u[i][n===1?0:1]);});return joinAnd(p);}
+function repCount(id,d){d=d||{};const m=AWC.awards[id]||{};if(m.stars!=="repeat")return 1;
+ let n=1+(+d.starB||0)+5*(+d.starS||0)+(+d.starG||0)+(+d.oakB||0)+5*(+d.oakS||0);
+ if(id==="navy-e"||id==="cge")n=Math.max(1,+d.battleE||1);
+ return n;}
+function campStars(d){d=d||{};return (+d.starB||0)+5*(+d.starS||0)+(+d.starG||0);}
+function summaryParas(W){const out=[];const br=S.branch;const bname=BRANCH_NAME[br]||"U.S. armed forces";
+ const named=!!(S.name||"").trim();const who=named?[S.rankTitle,S.name].filter(x=>(x||"").trim()).join(" "):"This "+(MEMBER[br]||"service member");
+ // --- opening: rank, branch, dates
+ const rank=(S.rankTitle||"").trim();let open=who;
+ const j=(S.joined||"").trim(),rt=(S.retired||"").trim();
+ const dj=W?dateWords(j):j,dr=W?dateWords(rt):rt;
+ if(j||rt){open+=" served in the "+bname+(j?" from "+dj:"")+(rt?(j?" to ":" until ")+dr:"")+".";}
+ else open+=" served in the "+bname+".";
+ // --- service time
+ const c=S.counters;let tot=ymd(c.active);if(S.addPrior){const p=ymd(c.prior);tot=[tot[0]+p[0],tot[1]+p[1],tot[2]+p[2]];tot[1]+=Math.floor(tot[2]/30);tot[2]%=30;tot[0]+=Math.floor(tot[1]/12);tot[1]%=12;}
+ const fo=ymd(c.foreign),sea=ymd(c.sea);const has=v=>v.some(n=>n>0);
+ let svc="";if(has(tot)){svc="That service totals "+durPhrase(tot,W);const inc=[];if(has(fo))inc.push(durPhrase(fo,W)+" of foreign service");if(has(sea))inc.push(durPhrase(sea,W)+" at sea");if(inc.length)svc+=", including "+joinAnd(inc);svc+=".";}
+ else{const inc=[];if(has(fo))inc.push(durPhrase(fo,W)+" of foreign service");if(has(sea))inc.push(durPhrase(sea,W)+" at sea");if(inc.length)svc="The record shows "+joinAnd(inc)+".";}
+ const p1=[open,svc].filter(Boolean);
+ // --- awards by category
+ const rack=S.rack.filter(it=>AW[it.id]);const cats={};let total=0;
+ rack.forEach(it=>{const m=AWC.awards[it.id]||{cat:"campaign"};const n=repCount(it.id,it.dev);cats[m.cat]=(cats[m.cat]||0)+n;total+=n;});
+ if(rack.length){const order=["personal","unit","campaign","conduct","marksman","foreign"];
+  const lab=k=>{const base={personal:"personal decoration",unit:"unit award",campaign:"campaign and service medal",conduct:"good conduct award",marksman:"marksmanship and qualification award",foreign:"foreign or international award"}[k];return nWord(cats[k],W)+" "+base+(cats[k]===1?"":"s");};
+  const ps=order.filter(k=>cats[k]).map(lab);
+  p1.push("The record lists "+nWord(total,W)+(total===1?" award":" awards")+": "+joinAnd(ps)+".");}
+ // --- foreign war campaigns
+ const fw=rack.filter(it=>(AWC.awards[it.id]||{}).foreignWar);
+ if(fw.length){const items=fw.map(it=>{const st=(AWC.awards[it.id]||{}).stars==="campaign"?campStars(it.dev):0;return "the "+AW[it.id].name.replace(/\s*\(.*\)$/,"")+(st?" with "+nWord(st,W)+" campaign "+(st===1?"star":"stars"):"");});
+  p1.push((fw.length===1?"The campaign medal for service in foreign wars and operations is ":"Campaign medals for service in foreign wars and operations include ")+joinAnd(items)+".");}
+ out.push(p1.join(" "));
+ // --- paragraph 2
+ const p2=[];
+ const nc=parseInt(S.specCount)||0;if(nc>0){const t=SPEC_TERM[br]||"specialty";p2.push("They held "+nWord(nc,W)+" "+specPlural(br,nc)+".");}
+ const gc=rack.filter(it=>GCM_IDS.includes(it.id));
+ if(gc.length){const n=gc.reduce((a,it)=>a+repCount(it.id,it.dev),0);const yrs=n*(GCM_YEARS[br]||3);
+  p2.push("The "+AW[gc[0].id].name+(n>1?", awarded "+nWord(n,W)+" times,":"")+" reflects "+nWord(yrs,W)+" years of honorable, faithful service.");}
+ // valor / combat
+ const vz=[];rack.forEach(it=>{const d=it.dev||{};if(it.id==="ph")vz.push("the Purple Heart");if(["car","cam","cgcar"].includes(it.id))vz.push("the "+AW[it.id].name);if(+d.v>0)vz.push("the “V” device for valor on the "+AW[it.id].name);if(+d.c>0)vz.push("the “C” device for combat on the "+AW[it.id].name);if(["moh","dsc","nc","afc","cgc","ss"].includes(it.id))vz.push("the "+AW[it.id].name);});
+ if(vz.length)p2.push("Combat and valor are recognized by "+joinAnd(vz)+".");
+ // rank, character, schools
+ const pg=(S.payGrade||"").trim();const rk=[];
+ if(rank)rk.push("The highest rank held was "+rank+(pg&&!W?" ("+pg+")":"")+".");
+ else if(pg&&!W)rk.push("The highest pay grade held was "+(W?spellGrade(pg):pg)+".");
+ p2.push(...rk);
+ const ch=(S.character||"").trim();if(ch)p2.push("The character of service is recorded as "+ch.charAt(0).toUpperCase()+ch.slice(1).toLowerCase()+".");
+ const sc=parseInt(S.schools)||0;if(sc>0)p2.push("The record lists "+nWord(sc,W)+" military "+(sc===1?"school or course":"schools and courses")+" completed.");
+ if(p2.length)out.push(p2.join(" "));
+ return out;}
+function spellGrade(pg){return String(pg).trim().replace(/-/g," ").replace(/\d+/g,m=>" "+words(+m)).replace(/\s+/g," ").trim();}
+const MONTHS={JAN:"January",FEB:"February",MAR:"March",APR:"April",MAY:"May",JUN:"June",JUL:"July",AUG:"August",SEP:"September",SEPT:"September",OCT:"October",NOV:"November",DEC:"December"};
+function ordWord(n){const o={1:"first",2:"second",3:"third",5:"fifth",8:"eighth",9:"ninth",12:"twelfth"};if(o[n])return o[n];if(n>20&&o[n%10])return words(n-n%10)+"-"+o[n%10];if(n<20)return words(n)+"th";const t=words(n);if(n%10===0)return /y$/.test(t)?t.slice(0,-1)+"ieth":t+"th";const last=t.split(/[\s-]/).pop();return t.slice(0,t.length-last.length)+ordWord(n%10);}
+function yearWords(y){y=+y;if(y>=2000&&y<2100){const lo=y-2000;return lo===0?"two thousand":"two thousand "+words(lo);}const hi=Math.floor(y/100),lo=y%100;return words(hi)+" hundred"+(lo?" "+words(lo):"");}
+function dateWords(d){d=(d||"").trim();if(!d)return d;let m;
+ if((m=d.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(\d{4})$/))){const mo=MONTHS[m[2].slice(0,3).toUpperCase()];if(mo)return "the "+ordWord(+m[1])+" of "+mo+", "+yearWords(m[3]);}
+ if((m=d.match(/^([A-Za-z]{3,9})\.?\s+(\d{4})$/))){const mo=MONTHS[m[1].slice(0,3).toUpperCase()];if(mo)return mo+" "+yearWords(m[2]);}
+ if((m=d.match(/^(\d{4})$/)))return yearWords(m[1]);
+ return d.replace(/\d+/g,x=>words(+x));}
+function summaryText(){if(S.summaryOn===false)return [];const ov=(S.summaryText||"").trim();if(ov)return ov.split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);return summaryParas(false);}
+let P1SUMNOTE="";
+
 /* ---------- explanations ---------- */
 function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map(([k,v])=>(k==="battleE"&&v>=4?"1 wreathed":v)+" "+DEVMEAN[k]);return parts.length?"Devices: "+parts.join("; ")+".":"";}
 function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.key;const who=S.name.trim()||"the service member";
@@ -766,6 +864,7 @@ function qrColophonSVG(){const url=(S.qrUrl||"").trim();if(!url)return "";
 function renderPage2(){const p2=$("page-2");const back=document.body.classList.contains("exp-p2")?'<a class="back" href="#page-2-top">↑ Map</a>':'<a class="back" href="#page-1-plate">← Back</a>';
  let h='<div id="page-2-top" class="p2head"><h2>'+esc(S.p2title||"Understanding This Shadowbox")+'</h2><div>'+esc(displayName()||"Service member")+(S.branchTitle?" · "+esc(S.branchTitle):"")+'</div></div>';
  h+='<div class="mapwrap"><div class="mapbox" id="mapbox"></div><div class="key"><div class="keytitle">Key to the plate</div>'+REGIONS.map(r=>'<a href="#exp-'+r.num+'"><b>'+r.num+'</b><span>'+esc(r.title)+'</span></a>').join("")+'</div></div>';
+ {const sp=summaryText();if(sp.length)h+='<div class="summary" id="service-summary"><h3>Service Summary</h3>'+sp.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';}
  h+='<div class="exps">'+REGIONS.map(r=>'<div class="exp" id="exp-'+r.num+'">'+back+'<h3><span class="num">'+r.num+'</span>'+esc(r.title)+'</h3><p>'+esc(noteFor(r))+'</p></div>').join("")+'</div>';
  h+=qrColophonSVG();
  h+='<div class="p2foot">Explanations are drawn from the member\'s DD-214 entries. Numbers refer to the map above; tap ← Back to return to the plate.</div>';
@@ -838,9 +937,10 @@ let noteSig="";
 function buildNotes(){const sig=REGIONS.map(r=>r.key).join(",");if(sig===noteSig){REGIONS.forEach(r=>{const ta=$("noteUI").querySelector('[data-n="'+r.key+'"]');if(ta){ta.placeholder=autoText(r);const lb=ta.previousElementSibling;if(lb)lb.textContent=r.num+". "+r.title;}});return;}noteSig=sig;
  $("noteUI").innerHTML=REGIONS.map(r=>'<label><span>'+r.num+'. '+esc(r.title)+'</span><textarea data-n="'+r.key+'" placeholder="'+esc(autoText(r))+'">'+esc(S.notes[r.key]||"")+'</textarea></label>').join("");
  $("noteUI").querySelectorAll("[data-n]").forEach(t=>t.oninput=()=>{S.notes[t.dataset.n]=t.value;render(true);});}
-function render(notesOnly){updateStripeUI();if(!notesOnly){COMPACT=false;renderPlate();if(NEEDCOMPACT){COMPACT=true;renderPlate();COMPACT=false;}}renderPage2();buildNotes();}
+function updateSummaryUI(){const a=$("summaryAuto");if(a)a.textContent="Generated: "+(summaryParas(false).join(" ")||"(no data yet)");const n=$("summaryP1Note");if(n){n.textContent=S.summaryP1?(P1SUMNOTE||""):"Off: page 1 stays unchanged.";n.style.color=/not shown/.test(n.textContent)?"#fbbf24":"";}}
+function render(notesOnly){updateStripeUI();if(!notesOnly){COMPACT=false;renderPlate();if(NEEDCOMPACT){COMPACT=true;renderPlate();COMPACT=false;}}renderPage2();buildNotes();updateSummaryUI();}
 /* ---------- preset / json ---------- */
-async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",memoriam:false,
+async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",memoriam:false,payGrade:"E7",character:"Honorable",specCount:"6",schools:"7",
  counters:{active:{y:"20",m:"8",d:"1"},prior:{y:"",m:"",d:""},foreign:{y:"6",m:"4",d:"24"},sea:{y:"3",m:"1",d:"18"}}});
  const imgs=ASSETS.images;const load=(k,key,note)=>imgs[key]?loadSlotImage(k,imgs[key].src,imgs[key].ar).then(()=>{if(note)S.slots[k].note=note;}):null;
  await Promise.all([load("photo","portrait","Portrait of Chief Electronics Technician Sergio Schickler."),
