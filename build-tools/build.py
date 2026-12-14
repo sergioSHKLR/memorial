@@ -48,7 +48,7 @@ for a in A:
         elif k=='letter': key='battleE' if dv.get('style')=='battle' else 'expertE'
         d[key]=d.get(key,0)+n
     pres.append({'id':a['id'],'dev':d,'count':a['count'],'note':(a['name']+(' — %d awards'%a['count'] if a['count']>1 else '')+'. '+a['explanation']+' '+a.get('deviceExplanation','')).strip()})
-# Built-in seals + folded flag: crisp resized copies (with alpha) of the full-res originals in ../assets
+# Built-in seals: crisp resized copies (with alpha) of the full-res originals in ../assets
 import io
 ASSET_DIR=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'assets')
 def embed_png(name,width=None,box=None,quality=92):
@@ -65,7 +65,6 @@ def embed_png(name,width=None,box=None,quality=92):
 seals={}
 for key,fn in {'DOW':'seal-dept-of-war.png','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
     seals[key]=embed_png(fn,box=600)
-folded=embed_png('folded-flag.png',width=600)
 medals={}
 MJ={m['id']:m for m in json.load(open('/workspace/shadowbox-practice/repo/src/data/medals.json'))}
 from PIL import Image as _I
@@ -106,7 +105,7 @@ for nm,rel,kind,kw in [('collar','insignia/collar-chief.svg','metal',dict(metal=
         ('exw','insignia/exw.svg','metal',dict(metal='silver',width_in=2.3))]+[('badge-'+k,'incoming/patch-'+k+'.svg','embroidery',dict(height_in=3.2)) for k in ['e4-red','e5-red','e6-red','e6-gold','e7-gold']]:
     f=finished_asset(nm,R+'/'+rel,kind,**kw)
     if f:finished[nm]=f
-assets={'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'foldedFlag':folded,'preset':{'awards':pres}}
+assets={'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'preset':{'awards':pres}}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'memorial-shadowbox-builder.html'),'w').write(out)

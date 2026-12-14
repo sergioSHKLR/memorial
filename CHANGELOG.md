@@ -2,6 +2,14 @@
 
 Versioning (semantic): bump the **patch** number for fixes, the **minor** number for new features, and the **major** number for layout changes that alter existing plates. The single source of truth is `APP_VERSION` in `build-tools/version.py`; `build-tools/build.py` injects it into the builder (sidebar header, `generator` meta tag, print/PDF title) and `build-tools/make_sw.py` puts it in the service-worker cache name. The version is never printed on the plate; from 1.0.1 it also appears in the footer of page 2 and later pages. Update this file, rebuild (`build.py`, then `make_sw.py`), commit, and tag `vX.Y.Z`.
 
+## 1.1.0 — 2026-12-14
+
+- **Two-stripe mat bevel (default):** every cutout (portrait, right badge/collar cutout, awards stage and both round seal windows) now has one 21 px beveled mat edge lit from the top left: four plain mat-colour faces with mitered seams and a thin black outline, two stripes painted into the mat in the branch accent colours (main stripe about a third in from the outer edge, thin stripe near the inner edge, 3 px of mat between), then a per-face shade mask drawn over the stripes (top white 10%, left white 7%, bottom black 14%, right black 28%). Circles use the same order with a radial mask lit from the top left. The bevel width is unchanged, so the 2 x 3 in layout does not move.
+- New **Bevel style** control (Two-stripe / Classic gold), stripe on/off for the thin stripe, color pickers with "Use branch colors", and width sliders (main 4 to 8 px, thin 2.5 to 5 px; never below 1 pt / 0.6 pt). The bevel only widens beyond 21 px if the widths ever need it. Classic gold keeps the earlier rendering.
+- **QR (page 2):** Center Mark, Module Style and Frame Style dropdowns removed. The QR is always Classic Crisp modules, no center mark, Archival Colophon frame. Older saved files with other QR options load cleanly and fall back to this. The folded-flag artwork is no longer embedded.
+- **QR caption:** the default is now "Scan with Smartphone for Digital Copy" (still editable). A saved file with the old default gets the new one; a custom caption stays.
+- **In Memoriam sash:** clipped to the photo opening (inside the bevel), re-centred on the clipped corner, and made thicker (76 px) with a larger label so it fits with padding.
+
 ## 1.0.1 — 2026-12-14
 
 - **Form 214V:** page 2 and every later explanation page now carry a small form identifier in the bottom margin, "FORM 214V" at the left and the version (v1.0.1) at the right. Page 1 (the plate) stays clean. The footer is drawn with CSS page margin boxes, so it never collides with the explanations or the pagination.

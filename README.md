@@ -15,7 +15,7 @@ Just open **`memorial-shadowbox-builder.html`** in any modern browser (double-cl
 
 - `seal-dept-of-war.png` — Department of War seal, the default **left** seal on the plate.
 - `seal-navy.png`, `seal-army.png`, `seal-usmc.png`, `seal-usaf.png`, `seal-ussf.png`, `seal-uscg.png` — branch seals. The default **right** seal follows the Branch selector; uploading a file in the Right seal slot overrides it, and Clear restores the built-in seal.
-- `folded-flag.png` — folded memorial flag (apex up, blue star field), used in the Flag-Capped Colophon and Triangular Flag-Case QR treatments.
+- `folded-flag.png` — folded memorial flag (apex up, blue star field). Kept in the repository but no longer embedded since v1.1.0 (the QR uses a single Archival Colophon frame).
 
 `build.py` embeds crisp resized copies (600 px, WebP with alpha) of these files into the single-file builder, so the originals stay untouched and the builder remains standalone.
 

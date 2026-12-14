@@ -100,8 +100,6 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 .exp .back{float:right;font-family:Montserrat,Arial,sans-serif;font-size:7.5pt;font-weight:700;color:#7a5d1f;text-decoration:none;border:1px solid #d6c7a1;border-radius:9px;padding:1px 7px;margin-left:8px}
 .qrcolo{display:flex;flex-direction:column;align-items:center;gap:5px;break-inside:avoid;page-break-inside:avoid;margin:14px auto 2px;width:fit-content}
 .qrcolo svg{display:block}
-.qrcolo.case{margin-top:2px}
-.qrcolo.case + .p2foot{margin-top:2px}
 .qrtext{text-align:center;font-family:Montserrat,Arial,sans-serif}
 .qrcap{font-size:7.4pt;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#7a5d1f}
 .qrurl{font-size:8.6pt;color:#1b2432;letter-spacing:.4px;margin-top:1px}
@@ -154,7 +152,18 @@ details.group[hidden]{display:none!important}
 <div class="hint">Perspective decides which service's equal-level awards are worn first (e.g. Navy wearers put NAM before AAM).</div>
 </div></details>
 
-<details class="group" open><summary>1b · Mat Border (Solid or Lines)</summary><div class="gbody">
+<details class="group" open><summary>1a · Cutout Bevel Style</summary><div class="gbody">
+<label>Bevel style<select data-k="bevelStyle"><option value="two">Two-stripe</option><option value="classic">Classic gold</option></select></label>
+<div id="bevCtl" class="gbody" style="margin-top:0">
+<label>Stripes<select data-k="bevStripes"><option value="2">Two stripes</option><option value="1">Main stripe only</option></select></label>
+<div class="row2"><div class="lbl">Main stripe color<div class="cp" data-cp="stripe1"></div></div><div class="lbl" id="bevThinRow">Thin stripe color<div class="cp" data-cp="stripe2"></div></div></div>
+<label>Main stripe width <b id="bevMainV"></b><input type="range" min="4" max="8" step="0.5" data-k="bevMain"></label>
+<label id="bevThinW">Thin stripe width <b id="bevThinV"></b><input type="range" min="2.5" max="5" step="0.5" data-k="bevThin"></label>
+<button id="btnBevReset">Use branch colors</button>
+<div class="hint">Two-stripe: a mitered, beveled mat edge lit from the top left. Both stripes are painted into the mat in the branch accent colors and then shaded with the face they sit on. Widths are in px at 300 dpi (shown in pt) and never go below 4 px (main) and 2.5 px (thin) with 3 px of mat between them. The bevel is 21 px wide and widens only if the stripes ask for more room. Needs the Double-Mat Accent Bevel on; Classic gold keeps the earlier gold rim.</div>
+</div></div></details>
+
+<details class="group" open><summary>1b · Classic Gold Mat Border (Solid or Lines)</summary><div class="gbody">
 <div class="lbl">Mat color<div class="cp" data-cp="matColor"></div></div>
 <label>Mat style<select data-k="matStyle"><option value="solid">Solid</option><option value="stripe1">1 Line</option><option value="stripe2">2 Lines</option></select></label>
 <div id="stripeCtl" class="gbody" style="margin-top:0">
@@ -235,9 +244,7 @@ details.group[hidden]{display:none!important}
 <details class="group" open><summary>7b · Digital Archive QR (Page 2)</summary><div class="gbody">
 <label>Archive URL (leave blank to hide)<input type="text" data-k="qrUrl" placeholder="United as 1 archive URL (https://…)"></label>
 <label>Caption<input type="text" data-k="qrCaption"></label>
-<div class="row2"><label>Center Mark<select data-k="qrMark"><option value="star">Five-Pointed Star</option><option value="diamond">Gold Diamond</option><option value="none">None</option></select></label>
-<label>Module Style<select data-k="qrStyle"><option value="rounded">Rounded Archival</option><option value="classic">Classic Crisp</option></select></label></div>
-<label>QR Frame Style<select data-k="qrFrame"><option value="archival">Archival Colophon</option><option value="flagcap">Flag-Capped Colophon</option><option value="case">Triangular Flag-Case Silhouette</option></select></label>
+<div class="hint">Fixed style: Classic Crisp modules, no center mark, Archival Colophon frame.</div>
 <div class="hint">Level H (30% error correction), drawn as vector SVG inside the file. The QR and address are plain graphics/text — no external links in the PDF.</div>
 </div></details>
 
@@ -327,7 +334,7 @@ const APP_VERSION="/*__APP_VERSION__*/";
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",felt:"#121824",matchSuede:true,doubleMat:true,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
- tribute:"On behalf of a grateful community, we honor your selfless service to our nation.",tributeOn:true,sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"Digital Archive & Interactive Copy",qrMark:"star",qrStyle:"rounded",qrFrame:"flagcap",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:""};}
+ tribute:"On behalf of a grateful community, we honor your selfless service to our nation.",tributeOn:true,sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"Scan with Smartphone for Digital Copy",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -405,7 +412,36 @@ function shadeHex(hex,pct){const n=parseInt(String(hex||"#c9a23f").replace("#","
 const BEV1=8,BEV2BASE=13;
 // the colour band widens just enough to hold the accent line(s) at their set width (+2 px colour each side)
 function bev2(){const g=accentGeom();return (g.n&&S.doubleMat)?Math.max(BEV2BASE,Math.ceil(g.n*g.w+4)):BEV2BASE;}
-function bevelInset(){return BEV1+(S.doubleMat?bev2():0);}
+/* Two-stripe bevel (v1.1.0): one 21 px bevel (same total as the old 8 + 13 px double mat) of four plain mat-colour faces, two painted stripes, then a per-face shade mask over everything */
+const BEVT0=21,BEVGAP=3,BEVMIN=2.5;
+const BSH={t:["#ffffff",.10],r:["#000000",.28],b:["#000000",.14],l:["#ffffff",.07]};
+function twoOn(){return !!S.doubleMat&&S.bevelStyle!=="classic";}
+function bevSpec(){const n=String(S.bevStripes)==="1"?1:2;
+ let w1=parseFloat(S.bevMain);if(!(w1>0))w1=5.5;w1=Math.max(4,Math.min(8,w1));
+ let w2=parseFloat(S.bevThin);if(!(w2>0))w2=3;w2=Math.max(2.5,Math.min(5,w2));
+ const used=w1+(n===2?BEVGAP+w2:0);const T=Math.max(BEVT0,Math.ceil(used+2*BEVMIN));const free=T-used;
+ const mo=Math.min(free-BEVMIN,Math.max(BEVMIN,free*0.62));
+ return {n:n,w1:w1,w2:w2,gap:BEVGAP,T:T,mo:mo};}
+function bevelInset(){return twoOn()?bevSpec().T:BEV1+(S.doubleMat?bev2():0);}
+function bevelRect(x,y,w,h){const sp=bevSpec(),T=sp.T,ix=x+T,iy=y+T,iw=w-2*T,ih=h-2*T,mat=S.matColor||"#faf8f5";
+ const P=a=>a.map(q=>q.join(",")).join(" ");
+ const F=[[[x,y],[x+w,y],[ix+iw,iy],[ix,iy]],[[x+w,y],[x+w,y+h],[ix+iw,iy+ih],[ix+iw,iy]],[[x+w,y+h],[x,y+h],[ix,iy+ih],[ix+iw,iy+ih]],[[x,y+h],[x,y],[ix,iy],[ix,iy+ih]]];
+ const SH=[BSH.t,BSH.r,BSH.b,BSH.l];
+ const rc=(off,lw,c)=>'<rect x="'+(x+off+lw/2).toFixed(2)+'" y="'+(y+off+lw/2).toFixed(2)+'" width="'+(w-2*off-lw).toFixed(2)+'" height="'+(h-2*off-lw).toFixed(2)+'" fill="none" stroke="'+c+'" stroke-width="'+lw.toFixed(2)+'" stroke-linejoin="miter"/>';
+ let o='<g class="bevTwo">'+F.map(f=>'<polygon points="'+P(f)+'" fill="'+mat+'"/>').join("");
+ o+='<g class="cutAccent">'+rc(sp.mo,sp.w1,cpGet("stripe1"));if(sp.n===2)o+=rc(sp.mo+sp.w1+sp.gap,sp.w2,cpGet("stripe2"));o+='</g>';
+ o+=F.map((f,i)=>'<polygon points="'+P(f)+'" fill="'+SH[i][0]+'" fill-opacity="'+SH[i][1]+'"/>').join("");
+ o+='<g stroke="#000" stroke-opacity=".38" stroke-width="0.9">'+[[x,y,ix,iy],[x+w,y,ix+iw,iy],[x,y+h,ix,iy+ih],[x+w,y+h,ix+iw,iy+ih]].map(l=>'<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"/>').join("")+'</g>';
+ o+='<rect x="'+(ix-.5)+'" y="'+(iy-.5)+'" width="'+(iw+1)+'" height="'+(ih+1)+'" fill="none" stroke="#1d1d1d" stroke-width="1" stroke-opacity=".8"/>';
+ o+='<rect x="'+(x+.7)+'" y="'+(y+.7)+'" width="'+(w-1.4)+'" height="'+(h-1.4)+'" fill="none" stroke="#111" stroke-width="1.4" stroke-opacity=".85"/>';
+ return o+'</g>';}
+function bevelCircle(k,cx,cy,R){const sp=bevSpec(),ro=R+sp.T,mat=S.matColor||"#faf8f5";
+ let o='<defs><radialGradient id="bvS'+k+'" cx="30%" cy="30%" fx="26%" fy="26%" r="92%"><stop offset="0" stop-color="#fff" stop-opacity="'+BSH.t[1]+'"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="'+BSH.r[1]+'"/></radialGradient></defs>';
+ const cc=(r,lw,c)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+r.toFixed(2)+'" fill="none" stroke="'+c+'" stroke-width="'+lw.toFixed(2)+'"/>';
+ o+='<g class="bevTwo"><circle cx="'+cx+'" cy="'+cy+'" r="'+ro+'" fill="'+mat+'"/><g class="cutAccent">'+cc(ro-sp.mo-sp.w1/2,sp.w1,cpGet("stripe1"));
+ if(sp.n===2)o+=cc(ro-sp.mo-sp.w1-sp.gap-sp.w2/2,sp.w2,cpGet("stripe2"));
+ o+='</g><circle cx="'+cx+'" cy="'+cy+'" r="'+ro+'" fill="url(#bvS'+k+')"/>'+cc(ro-.7,1.4,"#111").replace('fill="none"','fill="none" stroke-opacity=".85"')+'</g>';
+ return o;}
 // 4 trapezoids (top, right, bottom, left) between outer rect and inner rect, 45° miter seams
 function trapRing(ox,oy,ow,oh,t,cols){const ix=ox+t,iy=oy+t,iw=ow-2*t,ih=oh-2*t;const P=(a)=>a.map(p=>p.join(",")).join(" ");
  return '<polygon points="'+P([[ox,oy],[ox+ow,oy],[ix+iw,iy],[ix,iy]])+'" fill="'+cols[0]+'"/>'+
@@ -424,7 +460,7 @@ function accentCircle(k,cx,cy,R){const g=accentGeom(),acc=!!S.doubleMat;if(!g.n|
  const cc=(inset,c)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+t1+t2-inset-lw/2).toFixed(2)+'" fill="none" stroke="'+c+'" stroke-width="'+lw.toFixed(2)+'"/>';
  let o='<g class="cutAccent">'+cc(start,cpGet("stripe1"));if(g.n===2)o+=cc(start+lw,cpGet("stripe2"));return o+'</g>';}
 function suedeWindow(k,x,y,w,h,backing){const acc=!!S.doubleMat,sec=S.secondary||"#c9a23f";
- const t1=BEV1,t2=acc?bev2():0;const ix=x+t1+t2,iy=y+t1+t2,iw=w-2*(t1+t2),ih=h-2*(t1+t2);
+ const two=twoOn();const t1=two?bevSpec().T:BEV1,t2=two?0:(acc?bev2():0);const ix=x+t1+t2,iy=y+t1+t2,iw=w-2*(t1+t2),ih=h-2*(t1+t2);
  let o='<g filter="url(#matShadow)"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#f6f2ea"/></g>';
  // backing
  clips+='<clipPath id="cw'+k+'"><rect x="'+ix+'" y="'+iy+'" width="'+iw+'" height="'+ih+'"/></clipPath>';
@@ -435,7 +471,7 @@ function suedeWindow(k,x,y,w,h,backing){const acc=!!S.doubleMat,sec=S.secondary|
  // recessed inner shadow cast by the innermost mat onto the backing
  const d=acc?10:8;o+='<rect x="'+ix+'" y="'+iy+'" width="'+iw+'" height="'+d+'" fill="url(#inTop)"/><rect x="'+ix+'" y="'+iy+'" width="'+(d*0.7)+'" height="'+ih+'" fill="url(#inLeft)"/>';
  o+='</g>';
- if(acc){
+ if(acc&&!two){
   // Layer 2: secondary colored mat, flat reveal + mitered bevel face
   const sx=x+t1,sy=y+t1,sw=w-2*t1,sh=h-2*t1;
   o+='<path d="'+ring(ix,iy,iw,ih,t2)+'" fill="'+sec+'" fill-rule="evenodd"/>';
@@ -445,6 +481,7 @@ function suedeWindow(k,x,y,w,h,backing){const acc=!!S.doubleMat,sec=S.secondary|
   // top mat casts a faint shadow onto the secondary mat
   o+='<path d="M'+sx+' '+sy+'H'+(sx+sw)+'L'+(sx+sw-4)+' '+(sy+4)+'H'+(sx+4)+'Z" fill="#000" fill-opacity=".16"/><path d="M'+sx+' '+sy+'V'+(sy+sh)+'L'+(sx+4)+' '+(sy+sh-4)+'V'+(sy+4)+'Z" fill="#000" fill-opacity=".10"/>';
  }
+ if(two)return o+bevelRect(x,y,w,h);
  // Layer 1: outer ivory top-mat 45° paper-core bevel
  o+=trapRing(x,y,w,h,t1,["#cfc7b8","#dfd8ca","#ede8dd","#faf8f3"]);
  o+=miterSeams(x,y,w,h,t1,"#8c8474",.45);
@@ -453,7 +490,11 @@ function suedeWindow(k,x,y,w,h,backing){const acc=!!S.doubleMat,sec=S.secondary|
  o+=accentRect(k,x,y,w,h);
  return o;}
 // Circular double-mat cutout for the round seals
-function sealWindow(k,cx,cy,R){const acc=!!S.doubleMat,sec=S.secondary||"#c9a23f";const t1=BEV1,t2=acc?bev2():0;const ro=R+t1+t2;
+function sealWindow(k,cx,cy,R){const acc=!!S.doubleMat,sec=S.secondary||"#c9a23f";const two=twoOn();const t1=two?bevSpec().T:BEV1,t2=two?0:(acc?bev2():0);const ro=R+t1+t2;
+ if(two){let q='<defs><radialGradient id="sgB'+k+'" cx="50%" cy="50%" r="50%"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs>';
+  q+='<circle cx="'+cx+'" cy="'+(cy+3)+'" r="'+(ro+1)+'" fill="#2a2212" fill-opacity=".18"/>'+bevelCircle(k,cx,cy,R);
+  q+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#fbf9f4"/><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="url(#sgB'+k+')"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(R-.5)+'" fill="none" stroke="#1d1d1d" stroke-width="1" stroke-opacity=".8"/>';
+  return q;}
  let o='<defs><radialGradient id="sgI'+k+'" cx="58%" cy="82%" fx="58%" fy="88%" r="90%"><stop offset="0" stop-color="#fdfbf6"/><stop offset=".45" stop-color="#ece6da"/><stop offset="1" stop-color="#c9c1b1"/></radialGradient>';
  if(acc)o+='<radialGradient id="sgS'+k+'" cx="58%" cy="82%" fx="58%" fy="88%" r="90%"><stop offset="0" stop-color="'+shadeHex(sec,26)+'"/><stop offset=".5" stop-color="'+sec+'"/><stop offset="1" stop-color="'+shadeHex(sec,-26)+'"/></radialGradient>';
  o+='<radialGradient id="sgB'+k+'" cx="50%" cy="50%" r="50%"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs>';
@@ -633,7 +674,10 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  if(sp.src){clips+='<clipPath id="cPhotoIn"><rect x="'+(px+pm)+'" y="'+(py+pm)+'" width="'+(cw-2*pm)+'" height="'+(ch-2*pm)+'"/></clipPath>';s+=imgEl(sp.src,px+pm,py+pm,cw-2*pm,ch-2*pm,"xMidYMid slice","cPhotoIn");}
  else if(S.guides)s+=T(px+cw/2,py+ch/2-6,"Veteran Photo",{size:26,fam:F_SANS,w:600,fill:lc})+T(px+cw/2,py+ch/2+32,(cw/300).toFixed(2)+" × "+(ch/300).toFixed(2)+" in (2:3)",{size:22,fam:F_SANS,w:500,fill:lc2});
  reg("photo","Portrait",px,py,cw,ch);
- if(S.memoriam){clips+='<clipPath id="cRib"><rect x="'+px+'" y="'+py+'" width="260" height="260"/></clipPath>';s+='<g clip-path="url(#cRib)"><g transform="translate('+(px+95)+' '+(py+95)+') rotate(-45)"><rect x="-220" y="-28" width="440" height="56" fill="#111827" stroke="#b8933e" stroke-width="3"/>'+T(0,9,"In Memoriam",{size:24,fam:F_SANS,w:700,fill:"#f8fafc",ls:1.5})+'</g></g>';reg("memoriam","“In Memoriam” ribbon",px,py,200,200);}
+ if(S.memoriam){/* sash is clipped to the photo opening (inside the bevel), band centred on the clipped corner */
+  const ox=px+pm,oy=py+pm,ow=cw-2*pm,oh=ch-2*pm,a=Math.min(110,Math.min(ow,oh)*0.2);
+  clips+='<clipPath id="cRib"><rect x="'+ox+'" y="'+oy+'" width="'+ow+'" height="'+oh+'"/></clipPath>';
+  s+='<g clip-path="url(#cRib)"><g transform="translate('+(ox+a)+' '+(oy+a)+') rotate(-45)"><rect x="-320" y="-38" width="640" height="76" fill="#111827" stroke="#b8933e" stroke-width="3"/>'+T(0,9,"In Memoriam",{size:26,fam:F_SANS,w:700,fill:"#f8fafc",ls:1.6})+'</g></g>';reg("memoriam","“In Memoriam” ribbon",ox,oy,Math.min(ow,2*a+80),Math.min(oh,2*a+80));}
  // right cutout: the rating badge (sleeve patch) or the collar device stacked over the rating / specialty mark
  {const B=badgeInfo();const useB=S.rightCut!=="collar"&&B.ok;RIGHTMODE=useB?"badge":"stack";
   s+=suedeWindow("rcut",rx0,py,cw,ch,bk);
@@ -1023,58 +1067,27 @@ return {encode};})();
 /* ---------- QR colophon (Page 2) ---------- */
 function lum(hex){const n=parseInt(String(hex||"#000000").replace("#",""),16);if(isNaN(n))return 0;return 0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255);}
 function finderSet(n){const s=new Set();[[0,0],[0,n-7],[n-7,0]].forEach(([r,c])=>{for(let i=0;i<7;i++)for(let j=0;j<7;j++)s.add((r+i)+","+(c+j));});return s;}
-function qrModulesSVG(q,ox,oy,ms,rounded,accent){const m=q.modules,n=m.length;const fs=finderSet(n);let o="";const dark=(r,c)=>r>=0&&c>=0&&r<n&&c<n&&m[r][c]&&!fs.has(r+","+c);
+function qrModulesSVG(q,ox,oy,ms){const m=q.modules,n=m.length;const fs=finderSet(n);let o="";const dark=(r,c)=>r>=0&&c>=0&&r<n&&c<n&&m[r][c]&&!fs.has(r+","+c);
  for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(!dark(r,c))continue;const x=ox+c*ms,y=oy+r*ms;
-  if(!rounded){o+='<rect x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+(ms+0.15).toFixed(2)+'" height="'+(ms+0.15).toFixed(2)+'" fill="#1b2432"/>';continue;}
-  const up=dark(r-1,c),dn=dark(r+1,c),lf=dark(r,c-1),rt=dark(r,c+1);const rad=ms*0.42;
-  // rounded only on exposed corners
-  const tl=(!up&&!lf)?rad:0,tr=(!up&&!rt)?rad:0,br=(!dn&&!rt)?rad:0,bl=(!dn&&!lf)?rad:0;
-  o+='<path d="M'+(x+tl)+' '+y+'H'+(x+ms-tr)+(tr?'A'+tr+' '+tr+' 0 0 1 '+(x+ms)+' '+(y+tr):'')+'V'+(y+ms-br)+(br?'A'+br+' '+br+' 0 0 1 '+(x+ms-br)+' '+(y+ms):'')+'H'+(x+bl)+(bl?'A'+bl+' '+bl+' 0 0 1 '+x+' '+(y+ms-bl):'')+'V'+(y+tl)+(tl?'A'+tl+' '+tl+' 0 0 1 '+(x+tl)+' '+y:'')+'Z" fill="#1b2432"/>';}
+  o+='<rect x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+(ms+0.15).toFixed(2)+'" height="'+(ms+0.15).toFixed(2)+'" fill="#1b2432"/>';}
  [[0,0],[0,n-7],[n-7,0]].forEach(([r,c])=>{const x=ox+c*ms,y=oy+r*ms;
-  if(rounded){o+='<rect x="'+(x+ms*0.5)+'" y="'+(y+ms*0.5)+'" width="'+(ms*6)+'" height="'+(ms*6)+'" rx="'+(ms*1.6)+'" fill="none" stroke="#1b2432" stroke-width="'+ms+'"/>';
-   o+='<rect x="'+(x+ms*2)+'" y="'+(y+ms*2)+'" width="'+(ms*3)+'" height="'+(ms*3)+'" rx="'+(ms*0.9)+'" fill="'+accent+'"/>';}
-  else{o+='<path d="M'+x+' '+y+'h'+(ms*7)+'v'+(ms*7)+'h'+(-ms*7)+'Z M'+(x+ms)+' '+(y+ms)+'v'+(ms*5)+'h'+(ms*5)+'v'+(-ms*5)+'Z" fill="#1b2432" fill-rule="evenodd"/>';
-   o+='<rect x="'+(x+ms*2)+'" y="'+(y+ms*2)+'" width="'+(ms*3)+'" height="'+(ms*3)+'" fill="#1b2432"/>';}});
+  o+='<path d="M'+x+' '+y+'h'+(ms*7)+'v'+(ms*7)+'h'+(-ms*7)+'Z M'+(x+ms)+' '+(y+ms)+'v'+(ms*5)+'h'+(ms*5)+'v'+(-ms*5)+'Z" fill="#1b2432" fill-rule="evenodd"/>';
+   o+='<rect x="'+(x+ms*2)+'" y="'+(y+ms*2)+'" width="'+(ms*3)+'" height="'+(ms*3)+'" fill="#1b2432"/>';});
  return o;}
-function starPts(cx,cy,R,r){let p=[];for(let i=0;i<10;i++){const rr=i%2?r:R;const a=-Math.PI/2+i*Math.PI/5;p.push((cx+rr*Math.cos(a)).toFixed(2)+","+(cy+rr*Math.sin(a)).toFixed(2));}return p.join(" ");}
-function centerMark(kind,cx,cy,box){if(kind==="none")return "";let o='<rect x="'+(cx-box/2)+'" y="'+(cy-box/2)+'" width="'+box+'" height="'+box+'" rx="'+(box*0.12)+'" fill="#faf8f5"/>';
- if(kind==="diamond"){const d=box*0.36;o+='<polygon points="'+cx+','+(cy-d)+' '+(cx+d)+','+cy+' '+cx+','+(cy+d)+' '+(cx-d)+','+cy+'" fill="#b08d3c" stroke="#6e541e" stroke-width="'+(box*0.03)+'"/><polygon points="'+cx+','+(cy-d*0.55)+' '+(cx+d*0.55)+','+cy+' '+cx+','+(cy+d*0.55)+' '+(cx-d*0.55)+','+cy+'" fill="none" stroke="#f3dc8d" stroke-width="'+(box*0.025)+'"/>';}
- else{o+='<polygon points="'+starPts(cx,cy,box*0.40,box*0.16)+'" fill="#b08d3c" stroke="#5b4614" stroke-width="'+(box*0.03)+'" stroke-linejoin="round"/>';}
- return o;}
-function foldedFlagAspect(){const f=(typeof ASSETS!=="undefined")&&ASSETS.foldedFlag;return f&&f.ar?f.ar:1.955;}
-function foldedFlag(cx,top,w){// real 13-fold U.S. memorial flag photo (assets/folded-flag.png), apex UP, transparent background
- const f=(typeof ASSETS!=="undefined")&&ASSETS.foldedFlag;const h=w/foldedFlagAspect();
- if(f&&f.src)return '<image href="'+f.src+'" x="'+(cx-w/2).toFixed(2)+'" y="'+top.toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" preserveAspectRatio="xMidYMid meet"/>';
- return '<polygon points="'+cx+','+top+' '+(cx+w/2)+','+(top+h)+' '+(cx-w/2)+','+(top+h)+'" fill="#13294b"/>';}
+
 function qrColophonSVG(){const url=(S.qrUrl||"").trim();if(!url)return "";
  let q;try{q=QR.encode(url);}catch(e){return '<div class="qrcolo"><div class="qrcap">QR unavailable: '+esc(e.message)+'</div></div>';}
  const n=q.modules.length,quiet=4,total=n+2*quiet;const Q=92;const ms=Q/total;
- const rounded=S.qrStyle!=="classic";let accent=S.secondary||"#9a7b3e";if(lum(accent)>150)accent="#4a5568";if(lum(accent)>120)accent=shadeHex(accent,-35);
- const frame=S.qrFrame||"flagcap";
- // layout in px at 96dpi: QR symbol area Q includes quiet zone
- const pad=7;let W,H,qx,qy,flagH=0,extra="";
- const capLines=[];
- if(frame==="case"){W=380;H=172;qx=(W-Q)/2;qy=54;}
- else if(frame==="flagcap"){W=Q+2*pad+8;flagH=Math.round((Q*0.62)/foldedFlagAspect());H=flagH+16+Q+2*pad;qx=(W-Q)/2;qy=flagH+16+pad;}
- else{W=Q+2*pad;H=Q+2*pad;qx=pad;qy=pad;}
+  // layout in px at 96dpi: QR symbol area Q includes quiet zone
+ const pad=7,W=Q+2*pad,H=Q+2*pad,qx=pad,qy=pad;
  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+(W/96).toFixed(3)+'in" height="'+(H/96).toFixed(3)+'in" shape-rendering="geometricPrecision">';
- if(frame==="case"){
-  const apex=6;s+='<defs><linearGradient id="mahog" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b3a24"/><stop offset=".5" stop-color="#4a2517"/><stop offset="1" stop-color="#6a3922"/></linearGradient></defs>';
-  s+='<polygon points="'+(W/2)+','+apex+' '+(W-6)+','+(H-6)+' 6,'+(H-6)+'" fill="url(#mahog)" stroke="#2a140b" stroke-width="2" stroke-linejoin="round"/>';
-  s+='<polygon points="'+(W/2)+','+(apex+9)+' '+(W-18)+','+(H-13)+' 18,'+(H-13)+'" fill="none" stroke="#c9a23f" stroke-width="2"/>';
-  s+='<polygon points="'+(W/2)+','+(apex+14)+' '+(W-24)+','+(H-18)+' 24,'+(H-18)+'" fill="none" stroke="#c9a23f" stroke-opacity=".55" stroke-width="0.8"/>';
-  s+=foldedFlag(W/2,19,58);
- } else {
-  s+='<rect x="1" y="1" width="'+(W-2)+'" height="'+(H-2)+'" fill="#faf8f5" stroke="#9a7b3e" stroke-width="1.6"/>';
-  s+='<rect x="5" y="5" width="'+(W-10)+'" height="'+(H-10)+'" fill="none" stroke="#9a7b3e" stroke-width="0.7" stroke-opacity=".8"/>';
-  if(frame==="flagcap"){const fw=Q*0.62;s+=foldedFlag(W/2,pad+2,fw);s+='<line x1="'+(pad+10)+'" y1="'+(qy-pad/2-2)+'" x2="'+(W-pad-10)+'" y2="'+(qy-pad/2-2)+'" stroke="#9a7b3e" stroke-width="0.6" stroke-opacity=".7"/>';}
- }
+ s+='<rect x="1" y="1" width="'+(W-2)+'" height="'+(H-2)+'" fill="#faf8f5" stroke="#9a7b3e" stroke-width="1.6"/>';
+ s+='<rect x="5" y="5" width="'+(W-10)+'" height="'+(H-10)+'" fill="none" stroke="#9a7b3e" stroke-width="0.7" stroke-opacity=".8"/>';
  s+='<rect x="'+qx+'" y="'+qy+'" width="'+Q+'" height="'+Q+'" fill="#faf8f5"/>';
- s+=qrModulesSVG(q,qx+quiet*ms,qy+quiet*ms,ms,rounded,rounded?accent:"#1b2432");
- const box=Q*0.165;s+=centerMark(S.qrMark||"star",qx+Q/2,qy+Q/2,box);
+ s+=qrModulesSVG(q,qx+quiet*ms,qy+quiet*ms,ms);
  s+='</svg>';
  const shown=url.replace(/^https?:\/\//,"").replace(/\/$/,"");
- return '<div class="qrcolo'+(frame==="case"?' case':'')+'">'+s+'<div class="qrtext"><div class="qrcap">'+esc(S.qrCaption||"Digital Archive & Interactive Copy")+'</div><div class="qrurl">'+esc(shown)+'</div><div class="qrscan">Scan or type the address</div></div></div>';}
+ return '<div class="qrcolo">'+s+'<div class="qrtext"><div class="qrcap">'+esc(S.qrCaption||"Scan with Smartphone for Digital Copy")+'</div><div class="qrurl">'+esc(shown)+'</div><div class="qrscan">Scan or type the address</div></div></div>';}
 function renderPage2(){const p2=$("page-2");const back=document.body.classList.contains("exp-p2")?'<a class="back" href="#page-2-top">↑ Map</a>':'<a class="back" href="#page-1-plate">← Back</a>';
  let h='<div id="page-2-top" class="p2head"><h2>'+esc(S.p2title||"Understanding This Shadowbox")+'</h2><div>'+esc(displayName()||"Service member")+(S.branchTitle?" · "+esc(S.branchTitle):"")+'</div></div>';
  h+='<div class="mapwrap"><div class="mapbox" id="mapbox"></div><div class="key"><div class="keytitle">Key to the plate</div>'+REGIONS.map(r=>'<a href="#exp-'+r.num+'"><b>'+r.num+'</b><span>'+esc(r.title)+'</span></a>').join("")+'</div></div>';
@@ -1100,7 +1113,7 @@ const CUSTOMS=[];
 function gpFind(hex){hex=String(hex||"").toLowerCase();return GP_FLAT.find(c=>c.hex===hex)||null;}
 function branchStripe(i){const L=LOOKS[S.branch]||LOOKS.NAVY;return i===1?L.heritage.felt:L.heritage.sec;}
 function cpGet(k){if(k==="stripe1")return S.stripe1||branchStripe(1);if(k==="stripe2")return S.stripe2||branchStripe(2);return S[k]||"#000000";}
-function cpSet(k,hex){S[k]=String(hex).toLowerCase();if(k==="felt"||k==="secondary")updateBackingUI();render();}
+function cpSet(k,hex){S[k]=String(hex).toLowerCase();if(k==="felt"||k==="secondary")updateBackingUI();render();if(k==="stripe1"||k==="stripe2")buildPickers();}
 function buildPicker(host){const key=host.dataset.cp;const cur=String(cpGet(key)||"#000000").toLowerCase();const pre=gpFind(cur);const open=host.querySelector(".cppop")&&!host.querySelector(".cppop").hidden;
  const sw=(hex,name,sel)=>'<button type="button" class="s'+(sel?' on':'')+(isLight(hex)?' lt':'')+'" data-hex="'+hex+'" style="background:'+hex+'" title="'+esc(name)+' · '+hex+'" aria-label="'+esc(name)+'" aria-pressed="'+(sel?"true":"false")+'"></button>';
  let h='<button type="button" class="cpbtn" aria-haspopup="true"><span class="sw" style="background:'+cur+'"></span><span class="cpname">'+esc(pre?pre.name:"Custom")+'</span><span class="cphex">'+cur+'</span></button><div class="cppop" hidden>';
@@ -1117,7 +1130,9 @@ function buildPicker(host){const key=host.dataset.cp;const cur=String(cpGet(key)
 function buildPickers(){document.querySelectorAll(".cp[data-cp]").forEach(buildPicker);}
 document.addEventListener("click",()=>document.querySelectorAll(".cppop").forEach(p=>p.hidden=true));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".cppop").forEach(p=>p.hidden=true);});
-function updateStripeUI(){const m=S.matStyle||"solid";const a=$("stripeCtl"),b=$("stripe2Row");if(a)a.hidden=m==="solid";if(b)b.hidden=m!=="stripe2";}
+function updateStripeUI(){const sp=bevSpec(),pt=v=>(v*72/300).toFixed(2)+" pt";const e1=$("bevMainV"),e2=$("bevThinV"),bc=$("bevCtl"),tr=$("bevThinRow"),tw=$("bevThinW");
+ if(e1)e1.textContent=sp.w1+" px · "+pt(sp.w1);if(e2)e2.textContent=sp.w2+" px · "+pt(sp.w2);if(bc)bc.hidden=S.bevelStyle==="classic";if(tr)tr.hidden=sp.n===1;if(tw)tw.hidden=sp.n===1;
+ const m=S.matStyle||"solid";const a=$("stripeCtl"),b=$("stripe2Row");if(a)a.hidden=m==="solid";if(b)b.hidden=m!=="stripe2";}
 /* ---------- sidebar UI ---------- */
 function bindInputs(){document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;const ev=el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input";el.addEventListener(ev,()=>{S[k]=el.type==="checkbox"?el.checked:el.value;if(k==="stageMode")S.stageModeSet=true;if(k==="perspective"&&!S.manualOrder)sortRack();render();});});}
 function syncInputs(){updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});$("branch").value=S.branch;const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();buildCounters();buildSlots();buildRack();buildPickers();updateStripeUI();}
@@ -1228,7 +1243,7 @@ async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S
  ["collar","rating","warfare1","warfare2","rightSeal"].forEach(k=>{S.slots[k].autoNote=!!S.slots[k].note;});S.slots.collar.w=S.slots.collar.h=305.2;S.slots.rating.h=333;S.slots.rating.w=333*S.slots.rating.ar;S.slots.warfare1.w=S.slots.warfare2.w=690;S.slots.warfare1.h=690/S.slots.warfare1.ar;S.slots.warfare2.h=690/S.slots.warfare2.ar;
  S.rack=P.awards.map(a=>({id:a.id,dev:a.dev}));S.notes={};P.awards.forEach(a=>{S.notes["aw-"+a.id]=a.note;});sortRack();selRack=null;noteSig="";syncInputs();buildChart();render();window.__presetLoaded=true;}
 function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox-builder",v:2,state:S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((S.name||"shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_shadowbox.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
+function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);delete S.qrMark;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
  if(st.rackScale===undefined||st.rackScale==="fit"||st.rackScale==="true")S.rackScale="actual";
  S.slots=Object.assign(blankSlots(),st.slots||{});
  ["leftSeal","rightSeal"].forEach(k=>{const g=S.slots[k];if(g.custom===undefined){const b=builtinSeal(k);g.custom=!!g.src&&!(b&&g.src===b.src)&&!(k==="rightSeal"&&g.src===(ASSETS.images.navySeal||{}).src);}if(k==="rightSeal"&&!g.custom&&g.src===(ASSETS.images.navySeal||{}).src)g.src="";});
@@ -1305,6 +1320,7 @@ function setBranch(code){const b=BRANCHES[code];if(!b)return;S.branch=code;S.bra
 $("branch").onchange=e=>setBranch(e.target.value);
 $("corps").addEventListener("change",()=>{buildSlots();const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();});
 $("btnStripeReset").onclick=()=>{S.stripe1="";S.stripe2="";buildPickers();render();};
+$("btnBevReset").onclick=()=>{S.stripe1="";S.stripe2="";buildPickers();render();};
 $("backingStyle").onchange=e=>{S.backingStyle=e.target.value;applyLook();syncInputs();render();};
 $("dressCoat").onchange=e=>{S.dressCoat=e.target.value;applyLook();syncInputs();render();};
 $("btnPreset").onclick=loadPreset;$("btnSave").onclick=saveJSON;$("btnLoadJson").onclick=()=>$("jsonFile").click();
