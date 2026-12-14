@@ -210,9 +210,9 @@ details.group[hidden]{display:none!important}
 <label class="chk"><input type="checkbox" data-k="summaryP1"> Trial: also show summary on page 1 when it fits</label>
 <label>Page 1 placement<select data-k="summaryP1Place"><option value="below">Below the awards stage</option><option value="header">In header (replaces counters)</option></select></label>
 <div class="hint" id="summaryP1Note"></div>
-<div id="hdrCtl"><div class="row2"><label class="chk"><input type="checkbox" data-k="hdrSizeAuto"> Header summary size: Auto</label><label>Size (pt, 8–12)<input type="range" data-k="hdrSize" min="8" max="12" step="0.5"><span id="hdrSizeV" class="hint"></span></label></div>
-<div class="row2"><label class="chk"><input type="checkbox" data-k="hdrWidthAuto"> Header summary width: Auto</label><label>Width below the seals (in)<input type="range" data-k="hdrWidth" min="3" max="8" step="0.05"><span id="hdrWidthV" class="hint"></span></label></div>
-<div class="hint">Header placement only. Auto picks the largest size (up to 12 pt) that fits the full summary, and uses the full inner width below the seals. Lines beside the seals always stay within the column between them. Condensing is used only when even 8 pt does not fit.</div></div>
+<div id="hdrCtl"><div class="row2"><label class="chk"><input type="checkbox" data-k="hdrSizeAuto"> Header summary size: Auto</label><label>Size (pt, 8–14)<input type="range" data-k="hdrSize" min="8" max="14" step="0.5"><span id="hdrSizeV" class="hint"></span></label></div>
+<div class="row2"><label class="chk"><input type="checkbox" data-k="hdrWidthAuto"> Header summary width: Auto</label><label>Width (in)<input type="range" data-k="hdrWidth" min="3" max="8" step="0.05"><span id="hdrWidthV" class="hint"></span></label></div>
+<div class="hint">Header placement only. The header uses a condensed summary in words. Auto starts at 12 pt and steps down to 10 pt; below 10 pt print legibility suffers. The block uses one consistent width, placed below the seals when that fits, otherwise between them.</div></div>
 <div class="hint">Each text box starts blank = auto-generated text (shown as placeholder). Type to override.</div>
 <div id="noteUI"></div></div></details>
 
@@ -520,19 +520,16 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  if(svcTop){const sdW=Math.min(1250,titleMax);reg("svcdates","Service dates",cx-sdW/2,svcTop,sdW,y-svcTop+12);}
  HDRON_LAST=false;const HDRON=!!(S.summaryP1&&S.summaryP1Place==="header"&&S.summaryOn!==false&&(summaryParas(true).join(" ").trim()||(S.summaryText||"").trim()));
  const cl=HDRON?[]:counterLines();if(cl.length){const ct=y+20;y+=12;cl.forEach((c,i)=>{y+=i===0?52:46;s+=T(cx,y,c.txt,{size:29,fam:F_SANS,w:500,max:lim(y,2100)});});const ctW=Math.min(1100,titleMax);reg("counters","Service counters",cx-ctW/2,ct,ctW,y-ct+12);}
- // header summary (replaces the service counters)
+ // header summary (replaces the service counters): condensed text, one consistent width
  HDRNOTE="";HDRON_LAST=HDRON;
  if(HDRON){
-  const PT=300/72,MINSZ=8*PT;
+  const PT=300/72;
   const sealsG=[["leftSeal",inset+(S.frame?60:95)+175],["rightSeal",W-inset-(S.frame?60:95)-175]].map(([k,scx])=>{const g=sl[k];return {cx:scx+g.dx,cy:top+150+g.dy,r:Math.max(g.w,g.h)/2+8+bevelInset()};});
   const sealBotO=Math.max(...sealsG.map(c=>c.cy+c.r));
-  const GAP=30; // clearance from seal circles
-  const narrowAt=(yt,yb)=>{let hw=1e9;sealsG.forEach(c=>{const dy=yt>c.cy?yt-c.cy:(yb<c.cy?c.cy-yb:0);if(dy<c.r+GAP){const dx=Math.sqrt((c.r+GAP)**2-dy*dy);hw=Math.min(hw,Math.abs(c.cx-cx)-dx);}});return 2*hw;};
+  const GAP=30;
   const innerW=tm;
-  const narrowW=Math.min(titleMax,narrowAt(sealBotO-1,sealBotO));
-  const wideAuto=innerW;
-  let wide=S.hdrWidthAuto!==false?wideAuto:(+S.hdrWidth||7)*300;wide=Math.max(Math.min(narrowW,innerW),Math.min(innerW,wide));
-  // vertical budget: keep the stage at its content minimum (estimated) and never overflow
+  const narrowW=Math.min(titleMax,2*Math.min(...sealsG.map(c=>Math.abs(c.cx-cx)-(c.r+GAP))));
+  let wide=S.hdrWidthAuto!==false?innerW:(+S.hdrWidth||7)*300;wide=Math.max(2*300,Math.min(innerW,wide));
   const spY0=H-inset-(S.frame?(COMPACT?44:62):(COMPACT?70:95));const sponsor0=[S.sponsorPrefix.trim(),S.sponsorName.trim()].filter(Boolean).join(" ");
   let footTop0=spY0-30;const sig0=S.sigOn!==false;if(sig0)footTop0=spY0+6-64-10;
   if(tributeText()){footTop0=(sig0?(spY0+6-64-40):(sponsor0?spY0-50:spY0))-32;}
@@ -542,37 +539,31 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   let medEst=0;if(S.stageMode==="split"||S.stageMode==="medals"){const ids=S.rack.map(it=>it.id);medEst=ids.length?Math.ceil(ids.length/5)*MW*2.2:0;}
   const pad0=COMPACT?14:40;const stageNeed=rackEst+pinEst+medEst+2*pad0+(COMPACT?20:40)+20;
   const ph=sl.photo.h;const rowGap=COMPACT?36:60,stageGap=COMPACT?24:50;
-  const topY=y+18;
   const maxBot=footTop0-38-stageGap-ph-rowGap-stageNeed;
-  const layout=(txt,size)=>{const lh=size*1.32;const lines=[];let yy=topY;const paras=txt;
-   paras.forEach((para,pi)=>{if(pi>0)yy+=lh*0.45;let cur="";const ws=para.split(/\s+/).filter(Boolean);
-    const wid=()=>{const yt=yy+ (cur?0:size*0.25) - size*0.95, yb=yy+size*0.3;const beside=yt<sealBotO+GAP;return Math.min(beside?narrowAt(yt,yb):1e9,beside?1e9:wide,innerW);};
-    ws.forEach(wd=>{const t=cur?cur+" "+wd:wd;if(!cur||tw(t,size,F_SERIF,500,"")<=wid())cur=t;else{lines.push({t:cur,y:yy+size,top:yy,bot:yy+size*1.05});yy+=lh;cur=wd;}});
-    if(cur){lines.push({t:cur,y:yy+size,top:yy,bot:yy+size*1.05});yy+=lh;}});
-   return {lines,bot:yy-lh+size*0.3};};
-  const variants=[{}, {schools:1}, {schools:1,rank:1}, {schools:1,rank:1,gc:1}, {schools:1,rank:1,gc:1,nec:1}];
-  const vnames=["full summary","without the schools sentence","without the schools and highest-rank sentences","without the schools, highest-rank and good conduct sentences","without the schools, highest-rank, good conduct and specialty sentences"];
   const ov=(S.summaryText||"").trim();
-  const textOf=d=>ov?ov.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean):summaryParas(true,d);
-  const fitsL=L=>L.bot<=maxBot;
-  let chosen=null,note=[];const manual=S.hdrSizeAuto===false;const manSize=Math.max(8,Math.min(12,+S.hdrSize||10))*PT;
-  const sizes=[];for(let p=12;p>=8-1e-6;p-=0.5)sizes.push(p*PT);
-  if(!manual){
-   for(const z of sizes){const L=layout(textOf({}),z);if(fitsL(L)){chosen={L,z,v:0};break;}}
-   if(!chosen){outer:for(let v=1;v<variants.length;v++){for(const z of sizes){const L=layout(textOf(variants[v]),z);if(fitsL(L)){chosen={L,z,v};break outer;}}}}
-  }else{
-   const L=layout(textOf({}),manSize);if(fitsL(L))chosen={L,z:manSize,v:0};
-   else{for(let v=1;v<variants.length;v++){const L2=layout(textOf(variants[v]),manSize);if(fitsL(L2)){chosen={L:L2,z:manSize,v};break;}}}
-   if(chosen&&chosen.v)note.push("The manual size of "+(manSize/PT).toFixed(1)+" pt forces condensing.");
-  }
+  const paras=ov?ov.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean):headerSummaryParas();
+  const layout=(size,startY,wid)=>{const lh=size*1.32;const lines=[];let yy=startY;
+   paras.forEach(para=>{let cur="";para.split(/\s+/).filter(Boolean).forEach(wd=>{const t=cur?cur+" "+wd:wd;if(!cur||tw(t,size,F_SERIF,500,"")<=wid)cur=t;else{lines.push({t:cur,y:yy+size,bot:yy+size*1.05});yy+=lh;cur=wd;}});
+    if(cur){lines.push({t:cur,y:yy+size,bot:yy+size*1.05});yy+=lh;}});
+   return {lines,bot:lines.length?yy-lh+size*0.3:startY};};
+  // two candidate placements, each a single rectangle: between the seals, or below the seals' bottom edge
+  const belowStart=Math.max(y+18,sealBotO+GAP+6);
+  const cands={between:{start:y+18,wid:Math.min(narrowW,wide),name:"between the seals"},below:{start:belowStart,wid:wide,name:"below the seals"}};
+  const manual=S.hdrSizeAuto===false;const manPt=Math.max(8,Math.min(14,+S.hdrSize||12));
+  const fits=(c,z)=>{const L=layout(z*PT,c.start,c.wid);return L.bot<=maxBot?L:null;};
+  const note=[];let pick=null;
+  const tryAt=(pt)=>{ // prefer below the seals at the larger width if it fits (fewer, wider lines); else between the seals
+   for(const k of ["below","between"]){const L=fits(cands[k],pt);if(L)return {k,L,pt};}return null;};
+  if(!manual){for(let pt=12;pt>=10-1e-6&&!pick;pt-=0.5)pick=tryAt(pt);
+   if(!pick){for(let pt=9.5;pt>=8-1e-6&&!pick;pt-=0.5)pick=tryAt(pt);if(pick)note.push("Auto had to go below 10 pt to fit; print legibility suffers.");}}
+  else{pick=tryAt(manPt);if(manPt<10)note.push("Manual size is under 10 pt; print legibility suffers.");}
   let clipped=false;
-  if(!chosen){ // nothing fits even condensed at 8 pt: use most condensed, clip lines that would not fit, never overflow
-   const L=layout(textOf(variants[variants.length-1]),manual?manSize:MINSZ);const keep=L.lines.filter(l=>l.bot<=maxBot);clipped=keep.length<L.lines.length;chosen={L:{lines:keep,bot:keep.length?keep[keep.length-1].bot:topY},z:manual?manSize:MINSZ,v:4};}
-  if(clipped)note.push("The header summary is clipped: even the most condensed version does not fit"+(manual?" at the manual size":" at 8 pt")+".");
-  const hTop=topY;chosen.L.lines.forEach(l=>{s+=T(cx,l.y,l.t,{size:chosen.z,fam:F_SERIF,w:500,fill:"#1b2432"});});
-  if(chosen.L.lines.length){y=chosen.L.bot+6;const wmax=Math.max(...chosen.L.lines.map(l=>tw(l.t,chosen.z,F_SERIF,500,"")));reg("counters","Service summary",cx-wmax/2,hTop,wmax,y-hTop);}
-  HDRINFO={sizePt:chosen.z/PT,widthIn:wide/300,narrowIn:narrowW/300,innerIn:innerW/300,variant:vnames[chosen.v],lines:chosen.L.lines.length,clipped,auto:!manual,widthAuto:S.hdrWidthAuto!==false,budgetIn:(maxBot-topY)/300,usedIn:(chosen.L.bot-topY)/300};
-  HDRNOTE="Header summary: "+vnames[chosen.v]+", "+(chosen.z/PT).toFixed(1)+" pt"+(manual?" (manual)":" (Auto)")+", width below the seals "+(wide/300).toFixed(2)+" in"+(S.hdrWidthAuto!==false?" (Auto, full inner width)":" (manual)")+"; column between seals "+(narrowW/300).toFixed(2)+" in; "+chosen.L.lines.length+" lines, "+((chosen.L.bot-topY)/300).toFixed(2)+" in of "+(Math.max(0,maxBot-topY)/300).toFixed(2)+" in available."+(note.length?" "+note.join(" "):"");
+  if(!pick){const k="below";const L=layout((manual?manPt:8)*PT,cands[k].start,cands[k].wid);const keep=L.lines.filter(l=>l.bot<=maxBot);clipped=keep.length<L.lines.length;pick={k,L:{lines:keep,bot:keep.length?keep[keep.length-1].bot:cands[k].start},pt:manual?manPt:8};note.push("The header summary is clipped: it does not fit even at "+(manual?manPt:8)+" pt.");}
+  const c=cands[pick.k];const hTop=c.start;
+  pick.L.lines.forEach(l=>{s+=T(cx,l.y,l.t,{size:pick.pt*PT,fam:F_SERIF,w:500,fill:"#1b2432"});});
+  if(pick.L.lines.length){y=pick.L.bot+6;reg("counters","Service summary",cx-c.wid/2,hTop,c.wid,y-hTop);}
+  HDRINFO={sizePt:pick.pt,widthIn:c.wid/300,placement:c.name,lines:pick.L.lines.length,clipped,auto:!manual,text:paras.join(" ")};
+  HDRNOTE="Header summary (condensed): "+pick.pt.toFixed(1)+" pt"+(manual?" (manual)":" (Auto)")+", "+c.name+", width "+(c.wid/300).toFixed(2)+" in"+(S.hdrWidthAuto!==false?" (Auto)":" (manual)")+", "+pick.L.lines.length+" lines."+(note.length?" "+note.join(" "):"");
  }
  // photo row: rank cutout | photo | specialty cutout
  const p=sl.photo;const rowY=y+(COMPACT?36:60);const px=cx-p.w/2+p.dx;let py=rowY+p.dy;const sealOuterBot=Math.max(...[sl.leftSeal,sl.rightSeal].map(g=>top+150+g.dy+Math.max(g.w,g.h)/2+8+bevelInset()));const rowTopMin=sealOuterBot+45,rowTopNow=Math.min(py,py+(p.h-Math.min(p.h,450))/2);if(rowTopNow<rowTopMin)py+=rowTopMin-rowTopNow;clips+='<clipPath id="cPhoto"><rect x="'+px+'" y="'+py+'" width="'+p.w+'" height="'+p.h+'"/></clipPath>';const pm=bevelInset();
@@ -819,6 +810,27 @@ function shortForm(){const m=(ADDR.branches||{})[S.branch];if(!m)return "";
  if(!title&&pg&&m.grades[pg])return m.grades[pg];
  return "";}
 function addressName(){const ln=lastNameOf(S.name);if(!ln)return "This "+(MEMBER[S.branch]||"service member");const f=shortForm();return f?f+" "+ln:ln;}
+function headerSummaryParas(){const W=true;const br=S.branch;const bname=BRANCH_NAME[br]||"U.S. armed forces";
+ const named=!!(S.name||"").trim();const who=named?[S.rankTitle,S.name].filter(x=>(x||"").trim()).join(" "):"This "+(MEMBER[br]||"service member");
+ const j=(S.joined||"").trim(),rt=(S.retired||"").trim();let open=who;
+ if(j||rt)open+=" served in the "+bname+(j?" from "+dateWords(j):"")+(rt?(j?" to ":" until ")+dateWords(rt):"")+".";else open+=" served in the "+bname+".";
+ const c=S.counters;let tot=ymd(c.active);if(S.addPrior){const p=ymd(c.prior);tot=[tot[0]+p[0],tot[1]+p[1],tot[2]+p[2]];tot[1]+=Math.floor(tot[2]/30);tot[2]%=30;tot[0]+=Math.floor(tot[1]/12);tot[1]%=12;}
+ const fo=ymd(c.foreign),sea=ymd(c.sea);const has=v=>v.some(n=>n>0);
+ let svc="";if(has(tot)){svc="That service totals "+durPhrase(tot,W);const inc=[];if(has(fo))inc.push(durPhrase(fo,W)+" of foreign service");if(has(sea))inc.push(durPhrase(sea,W)+" at sea");if(inc.length)svc+=", including "+joinAnd(inc);svc+=".";}
+ else{const inc=[];if(has(fo))inc.push(durPhrase(fo,W)+" of foreign service");if(has(sea))inc.push(durPhrase(sea,W)+" at sea");if(inc.length)svc="The record shows "+joinAnd(inc)+".";}
+ const out=[open,svc].filter(Boolean);
+ const rack=S.rack.filter(it=>AW[it.id]);const cats={};let total=0;
+ rack.forEach(it=>{const m=AWC.awards[it.id]||{cat:"campaign"};const n=repCount(it.id,it.dev);cats[m.cat]=(cats[m.cat]||0)+n;total+=n;});
+ if(rack.length){const order=["personal","unit","campaign","conduct","marksman","foreign"];
+  const lab=k=>{const base={personal:"personal decoration",unit:"unit award",campaign:"campaign and service medal",conduct:"good conduct award",marksman:"marksmanship and qualification award",foreign:"foreign or international award"}[k];return nWord(cats[k],W)+" "+base+(cats[k]===1?"":"s");};
+  // top categories by count (ties keep precedence order), at most three, at least the non-zero ones
+  const nz=order.filter(k=>cats[k]).sort((a,b)=>cats[b]-cats[a]||order.indexOf(a)-order.indexOf(b));
+  const top=nz.slice(0,3);
+  out.push("The record lists "+nWord(total,W)+(total===1?" award":" awards")+(top.length?(top.length<nz.length?", including ":", including ")+joinAnd(top.map(lab)):"")+".");}
+ const fw=rack.filter(it=>(AWC.awards[it.id]||{}).foreignWar);
+ if(fw.length){const items=fw.map(it=>{const st=(AWC.awards[it.id]||{}).stars==="campaign"?campStars(it.dev):0;return "the "+AW[it.id].name.replace(/\s*\(.*\)$/,"")+(st?" with "+nWord(st,W)+" campaign "+(st===1?"star":"stars"):"");});
+  out.push((fw.length===1?"The campaign medal for service in foreign wars and operations is ":"Campaign medals for service in foreign wars and operations include ")+joinAnd(items)+".");}
+ return [out.join(" ")];}
 function summaryText(){if(S.summaryOn===false)return [];const ov=(S.summaryText||"").trim();if(ov)return ov.split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);return summaryParas(false);}
 let P1SUMNOTE="",HDRNOTE="",HDRINFO=null,HDRON_LAST=false;
 
