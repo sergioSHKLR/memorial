@@ -2,7 +2,9 @@
 import json,re,base64,os
 R='/workspace/shadowbox-practice/repo/public'
 HERE=os.path.dirname(os.path.abspath(__file__))
-tpl=open(os.path.join(HERE,'template.html')).read()
+sys_path_added=__import__('sys').path.insert(0,HERE)
+from version import APP_VERSION
+tpl=open(os.path.join(HERE,'template.html')).read().replace('/*__APP_VERSION__*/',APP_VERSION)
 aw=open(os.path.join(HERE,'awards.txt')).read()
 def inner(p):
     s=open(p).read()
@@ -80,7 +82,31 @@ for k in ['e4-red','e5-red','e6-red','e6-gold','e7-gold']:
         png=cairosvg.svg2png(url=fp,output_height=1300)
         im=_PI.open(io.BytesIO(png)).convert('RGBA'); bio=io.BytesIO(); im.save(bio,'WEBP',lossless=True,quality=100,method=6)
         badges[k]={'src':'data:image/webp;base64,'+base64.b64encode(bio.getvalue()).decode(),'ar':im.width/im.height,'pw':im.width,'ph':im.height}
-assets={'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'foldedFlag':folded,'preset':{'awards':pres}}
+
+# ---- finished ("Realistic") insignia: finish_svg.py renders each flat SVG at 300 dpi with a metal / embroidery finish.
+# Results are cached in build-tools/finished/ (committed) and only regenerated when the SVG, finish_svg.py or the parameters change.
+import sys,hashlib
+sys.path.insert(0,HERE)
+FIN_DIR=os.path.join(HERE,'finished');os.makedirs(FIN_DIR,exist_ok=True)
+_FS=open(os.path.join(HERE,'finish_svg.py'),'rb').read()
+def finished_asset(name,svgpath,kind,**kw):
+    if not os.path.exists(svgpath):return None
+    key=hashlib.sha256(_FS+open(svgpath,'rb').read()+json.dumps([kind,kw],sort_keys=True).encode()).hexdigest()[:16]
+    png=os.path.join(FIN_DIR,name+'.png');meta=os.path.join(FIN_DIR,name+'.json');stamp=os.path.join(FIN_DIR,name+'.key')
+    if not(os.path.exists(png) and os.path.exists(meta) and os.path.exists(stamp) and open(stamp).read()==key):
+        import finish_svg
+        print('finishing',name,flush=True)
+        finish_svg.finish(svgpath,png,kind,kw.get('metal','auto'),kw.get('width_in'),kw.get('height_in'))
+        open(stamp,'w').write(key)
+    m=json.load(open(meta));im=_PI.open(png).convert('RGBA');bio=io.BytesIO();im.save(bio,'WEBP',lossless=True,quality=100,method=6)
+    return {'src':'data:image/webp;base64,'+base64.b64encode(bio.getvalue()).decode(),'aw':m['art_w'],'ah':m['art_h'],'pad':m['pad'],'w':m['w'],'h':m['h']}
+finished={}
+for nm,rel,kind,kw in [('collar','insignia/collar-chief.svg','metal',dict(metal='auto',height_in=1.017)),
+        ('esws','insignia/esws.svg','metal',dict(metal='silver',width_in=2.3)),
+        ('exw','insignia/exw.svg','metal',dict(metal='silver',width_in=2.3))]+[('badge-'+k,'incoming/patch-'+k+'.svg','embroidery',dict(height_in=3.2)) for k in ['e4-red','e5-red','e6-red','e6-gold','e7-gold']]:
+    f=finished_asset(nm,R+'/'+rel,kind,**kw)
+    if f:finished[nm]=f
+assets={'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'foldedFlag':folded,'preset':{'awards':pres}}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'memorial-shadowbox-builder.html'),'w').write(out)

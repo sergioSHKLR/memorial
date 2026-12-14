@@ -41,6 +41,8 @@ Ribbons default to **Actual size (1⅜ × ⅜ in)** on the printed Letter page, 
 | `build-tools/template.html` | The builder source with placeholders for embedded assets and the award list. |
 | `build-tools/awards.txt` | Award/ribbon catalog and plain-language descriptions. |
 | `build-tools/build.py` | Inlines the graphics and award data into the template and writes `memorial-shadowbox-builder.html`. |
+| `build-tools/version.py` | `APP_VERSION` (semantic version): shown in the builder header and print/PDF title, and in the service-worker cache name. Never printed on a plate. Patch = fixes, minor = features, major = layout changes that alter existing plates. Record every release in `CHANGELOG.md` and tag it. |
+| `build-tools/finish_svg.py` | Renders flat SVG insignia at 300 dpi with a metal or embroidery finish (the Realistic insignia finish). `build.py` calls it and caches the rasters in `build-tools/finished/`; they are regenerated only when the SVG, the script or its parameters change. Needs Pillow, numpy, scipy and cairosvg. |
 | `build-tools/check_links.py` | Checks an exported PDF for internal link annotations, named destinations, and the absence of external URIs: `python3 build-tools/check_links.py file.pdf`. |
 
 To rebuild:
