@@ -165,7 +165,7 @@ details.group[hidden]{display:none!important}
 <label>Nickname / callsign (optional)<input type="text" data-k="callsign"></label>
 <div class="row2"><label>Born (optional)<input type="text" data-k="born" placeholder="18 MAY 1968"></label><label>Died (optional)<input type="text" data-k="died" placeholder="04 NOV 2026"></label></div>
 <div class="row2"><label>Date Joined (DD-214 Block 12a)<input type="text" data-k="joined" placeholder="30 JUN 1997"></label><label>Date Retired (DD-214 Block 12b)<input type="text" data-k="retired" placeholder="28 FEB 2018"></label></div>
-<div class="row2"><label>Pay grade (DD-214 Block 4b)<input type="text" data-k="payGrade" placeholder="E7"></label><label>Character of service (Block 24)<input type="text" data-k="character" placeholder="Honorable"></label></div>
+<label>Pay grade (DD-214 Block 4b)<input type="text" data-k="payGrade" placeholder="E7"></label>
 <div class="row2"><label>Specialty codes in Block 11 (count)<input type="number" min="0" data-k="specCount" placeholder="6"></label><label>Military schools / courses in Block 14 (count)<input type="number" min="0" data-k="schools" placeholder="7"></label></div>
 <label class="chk"><input type="checkbox" data-k="memoriam"> “In Memoriam” corner ribbon</label>
 </div></details>
@@ -196,7 +196,8 @@ details.group[hidden]{display:none!important}
 </div></details>
 
 <details class="group"><summary>6 · Tribute &amp; Sponsor</summary><div class="gbody">
-<label>Tribute line (blank hides)<input type="text" data-k="tribute" placeholder="On behalf of a grateful community, we honor his selfless service."></label>
+<label class="chk"><input type="checkbox" data-k="tributeOn"> Closing tribute line (above the sponsor line)</label>
+<label>Tribute text<input type="text" data-k="tribute" placeholder="On behalf of a grateful community, we honor your selfless service to our nation."></label>
 <div class="row2"><label>Sponsor prefix<input type="text" data-k="sponsorPrefix"></label><label>Sponsor name<input type="text" data-k="sponsorName"></label></div>
 <div class="hint">Works for living veterans (retirement, VSO gift) and memorials alike.</div>
 </div></details>
@@ -207,7 +208,11 @@ details.group[hidden]{display:none!important}
 <label>Summary text override (blank = generated; blank line = new paragraph)<textarea data-k="summaryText" rows="5" id="summaryBox"></textarea></label>
 <div class="hint" id="summaryAuto"></div>
 <label class="chk"><input type="checkbox" data-k="summaryP1"> Trial: also show summary on page 1 when it fits</label>
+<label>Page 1 placement<select data-k="summaryP1Place"><option value="below">Below the awards stage</option><option value="header">In header (replaces counters)</option></select></label>
 <div class="hint" id="summaryP1Note"></div>
+<div id="hdrCtl"><div class="row2"><label class="chk"><input type="checkbox" data-k="hdrSizeAuto"> Header summary size: Auto</label><label>Size (pt, 8–12)<input type="range" data-k="hdrSize" min="8" max="12" step="0.5"><span id="hdrSizeV" class="hint"></span></label></div>
+<div class="row2"><label class="chk"><input type="checkbox" data-k="hdrWidthAuto"> Header summary width: Auto</label><label>Width below the seals (in)<input type="range" data-k="hdrWidth" min="3" max="8" step="0.05"><span id="hdrWidthV" class="hint"></span></label></div>
+<div class="hint">Header placement only. Auto picks the largest size (up to 12 pt) that fits the full summary, and uses the full inner width below the seals. Lines beside the seals always stay within the column between them. Condensing is used only when even 8 pt does not fit.</div></div>
 <div class="hint">Each text box starts blank = auto-generated text (shown as placeholder). Type to override.</div>
 <div id="noteUI"></div></div></details>
 
@@ -222,6 +227,7 @@ details.group[hidden]{display:none!important}
 
 <details class="group" open><summary>8 · Frame, Print &amp; Export</summary><div class="gbody">
 <label class="chk"><input type="checkbox" data-k="frame"> Gold museum frame (300 DPI vector)</label>
+<label class="chk"><input type="checkbox" data-k="pageOutline"> Page outline (thin gold line inside the margin)</label>
 <label class="chk"><input type="checkbox" data-k="safe"> Printer-safe margin (0.25 in)</label>
 <label class="chk"><input type="checkbox" data-k="guides"> Show placeholder guide labels</label>
 <label>Print / export mode<select id="exportMode"><option value="both">Combined PDF (Page 1 + Page 2+)</option><option value="p1">Page 1 Only (Portrait Plate)</option><option value="p2">Page 2+ Only (Explanations)</option></select></label>
@@ -301,7 +307,7 @@ function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("righ
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",felt:"#121824",matchSuede:true,doubleMat:true,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageHMode:"auto",stageHIn:0,
- tribute:"",sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},summaryOn:true,summaryText:"",summaryP1:false,payGrade:"",character:"",specCount:"",schools:"",qrUrl:"",qrCaption:"Digital Archive & Interactive Copy",qrMark:"star",qrStyle:"rounded",qrFrame:"flagcap",frame:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:""};}
+ tribute:"On behalf of a grateful community, we honor your selfless service to our nation.",tributeOn:true,sponsorPrefix:"Prepared by",sponsorName:"[Honor Guard / Funeral Home / VSO name]",p2title:"Understanding This Shadowbox",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"Digital Archive & Interactive Copy",qrMark:"star",qrStyle:"rounded",qrFrame:"flagcap",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:""};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -479,10 +485,17 @@ function imgEl(src,x,y,w,h,par,clip){return '<image href="'+src+'" x="'+x.toFixe
 function displayName(){return [S.rankTitle,S.name].filter(x=>x.trim()).join(" ")+(S.suffix.trim()?", "+S.suffix.trim():"");}
 const MEDAL_IDS=(typeof ASSETS!=="undefined"&&ASSETS.medalIds)||[];let MEDNOTE="",MISSINGMEDALS=[],MISMATCHMEDALS=[];let MEDAL_ALIAS=[],STAGE_MIN=0,STAGE_FULL=0,COMPACT=false,NEEDCOMPACT=false,CUTW=825,CUTH=450;
 const GFX_MARGIN=30,GFX_MAXH=333;
+let SIGTOP=0;
+function fmtSigDate(d){d=(d||"").trim();if(!d)return "";let m;const M=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+ if((m=d.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)))return String(+m[3]).padStart(2,"0")+" "+M[+m[2]-1]+" "+m[1];
+ if((m=d.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(\d{4})$/)))return String(+m[1]).padStart(2,"0")+" "+m[2].slice(0,3).toUpperCase()+" "+m[3];
+ if((m=d.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/)))return String(+m[2]).padStart(2,"0")+" "+M[+m[1]-1]+" "+m[3];
+ return d;}
+function tributeText(){return S.tributeOn===false?"":(S.tribute||"").trim();}
 function renderPlate(){const W=2550,H=3300,cx=1275;const safe=S.safe?75:0,fw=S.frame?112:0,inset=safe+fw,tm=W-2*(inset+48);MATDARK=lum(S.matColor||"#faf8f5")<120;REGIONS=[];const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});
  let s=defs();clips="";
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/><rect x="'+safe+'" y="'+safe+'" width="'+(W-2*safe)+'" height="'+(H-2*safe)+'" fill="'+(S.matColor||"#faf8f5")+'"/>';
- if(S.frame)s+=frameSVG(safe);else{const E=safe+44;s+='<rect x="'+E+'" y="'+E+'" width="'+(W-2*E)+'" height="'+(H-2*E)+'" fill="none" stroke="#b8933e" stroke-width="2.5"/><rect x="'+(E+10)+'" y="'+(E+10)+'" width="'+(W-2*E-20)+'" height="'+(H-2*E-20)+'" fill="none" stroke="#b8933e" stroke-opacity=".5" stroke-width="1.2"/>';}
+ if(S.frame)s+=frameSVG(safe);else if(S.pageOutline){const E=safe+44;s+='<rect x="'+E+'" y="'+E+'" width="'+(W-2*E)+'" height="'+(H-2*E)+'" fill="none" stroke="#b8933e" stroke-width="2.5"/><rect x="'+(E+10)+'" y="'+(E+10)+'" width="'+(W-2*E-20)+'" height="'+(H-2*E-20)+'" fill="none" stroke="#b8933e" stroke-opacity=".5" stroke-width="1.2"/>';}
 const top=inset+(S.frame?70:110);const sl=S.slots;
  // seals
  [["leftSeal",inset+(S.frame?60:95)+175,"DEPT. OF WAR"],["rightSeal",W-inset-(S.frame?60:95)-175,"BRANCH"]].forEach(([k,scx,lab])=>{const g=sl[k];const ccx=scx+g.dx,scy=top+150+g.dy;const x=ccx-g.w/2,y=scy-g.h/2;
@@ -505,7 +518,62 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  const nmW=Math.min(1250,titleMax);
  reg("name","Name & rank"+(S.callsign.trim()?" & callsign":"")+(dates[0]||dates[1]?" & dates":""),cx-nmW/2,nameTop,nmW,y-nameTop+12,"leftIn");
  if(svcTop){const sdW=Math.min(1250,titleMax);reg("svcdates","Service dates",cx-sdW/2,svcTop,sdW,y-svcTop+12);}
- const cl=counterLines();if(cl.length){const ct=y+20;y+=12;cl.forEach((c,i)=>{y+=i===0?52:46;s+=T(cx,y,c.txt,{size:29,fam:F_SANS,w:500,max:lim(y,2100)});});const ctW=Math.min(1100,titleMax);reg("counters","Service counters",cx-ctW/2,ct,ctW,y-ct+12);}
+ HDRON_LAST=false;const HDRON=!!(S.summaryP1&&S.summaryP1Place==="header"&&S.summaryOn!==false&&(summaryParas(true).join(" ").trim()||(S.summaryText||"").trim()));
+ const cl=HDRON?[]:counterLines();if(cl.length){const ct=y+20;y+=12;cl.forEach((c,i)=>{y+=i===0?52:46;s+=T(cx,y,c.txt,{size:29,fam:F_SANS,w:500,max:lim(y,2100)});});const ctW=Math.min(1100,titleMax);reg("counters","Service counters",cx-ctW/2,ct,ctW,y-ct+12);}
+ // header summary (replaces the service counters)
+ HDRNOTE="";HDRON_LAST=HDRON;
+ if(HDRON){
+  const PT=300/72,MINSZ=8*PT;
+  const sealsG=[["leftSeal",inset+(S.frame?60:95)+175],["rightSeal",W-inset-(S.frame?60:95)-175]].map(([k,scx])=>{const g=sl[k];return {cx:scx+g.dx,cy:top+150+g.dy,r:Math.max(g.w,g.h)/2+8+bevelInset()};});
+  const sealBotO=Math.max(...sealsG.map(c=>c.cy+c.r));
+  const GAP=30; // clearance from seal circles
+  const narrowAt=(yt,yb)=>{let hw=1e9;sealsG.forEach(c=>{const dy=yt>c.cy?yt-c.cy:(yb<c.cy?c.cy-yb:0);if(dy<c.r+GAP){const dx=Math.sqrt((c.r+GAP)**2-dy*dy);hw=Math.min(hw,Math.abs(c.cx-cx)-dx);}});return 2*hw;};
+  const innerW=tm;
+  const narrowW=Math.min(titleMax,narrowAt(sealBotO-1,sealBotO));
+  const wideAuto=innerW;
+  let wide=S.hdrWidthAuto!==false?wideAuto:(+S.hdrWidth||7)*300;wide=Math.max(Math.min(narrowW,innerW),Math.min(innerW,wide));
+  // vertical budget: keep the stage at its content minimum (estimated) and never overflow
+  const spY0=H-inset-(S.frame?(COMPACT?44:62):(COMPACT?70:95));const sponsor0=[S.sponsorPrefix.trim(),S.sponsorName.trim()].filter(Boolean).join(" ");
+  let footTop0=spY0-30;const sig0=S.sigOn!==false;if(sig0)footTop0=spY0+6-64-10;
+  if(tributeText()){footTop0=(sig0?(spY0+6-64-40):(sponsor0?spY0-50:spY0))-32;}
+  const per0=+S.perRow||3,nr=S.rack.length?Math.ceil(S.rack.length/per0):0;
+  const rackEst=nr?nr*112.5+(nr-1)*(COMPACT?4:((per0>=4)?4:14)):0;
+  const pins0=["warfare1","warfare2"].filter(k=>sl[k]&&sl[k].src);const pinEst=pins0.length?Math.max(...pins0.map(k=>sl[k].h))+(COMPACT?30:60):0;
+  let medEst=0;if(S.stageMode==="split"||S.stageMode==="medals"){const ids=S.rack.map(it=>it.id);medEst=ids.length?Math.ceil(ids.length/5)*MW*2.2:0;}
+  const pad0=COMPACT?14:40;const stageNeed=rackEst+pinEst+medEst+2*pad0+(COMPACT?20:40)+20;
+  const ph=sl.photo.h;const rowGap=COMPACT?36:60,stageGap=COMPACT?24:50;
+  const topY=y+18;
+  const maxBot=footTop0-38-stageGap-ph-rowGap-stageNeed;
+  const layout=(txt,size)=>{const lh=size*1.32;const lines=[];let yy=topY;const paras=txt;
+   paras.forEach((para,pi)=>{if(pi>0)yy+=lh*0.45;let cur="";const ws=para.split(/\s+/).filter(Boolean);
+    const wid=()=>{const yt=yy+ (cur?0:size*0.25) - size*0.95, yb=yy+size*0.3;const beside=yt<sealBotO+GAP;return Math.min(beside?narrowAt(yt,yb):1e9,beside?1e9:wide,innerW);};
+    ws.forEach(wd=>{const t=cur?cur+" "+wd:wd;if(!cur||tw(t,size,F_SERIF,500,"")<=wid())cur=t;else{lines.push({t:cur,y:yy+size,top:yy,bot:yy+size*1.05});yy+=lh;cur=wd;}});
+    if(cur){lines.push({t:cur,y:yy+size,top:yy,bot:yy+size*1.05});yy+=lh;}});
+   return {lines,bot:yy-lh+size*0.3};};
+  const variants=[{}, {schools:1}, {schools:1,rank:1}, {schools:1,rank:1,gc:1}, {schools:1,rank:1,gc:1,nec:1}];
+  const vnames=["full summary","without the schools sentence","without the schools and highest-rank sentences","without the schools, highest-rank and good conduct sentences","without the schools, highest-rank, good conduct and specialty sentences"];
+  const ov=(S.summaryText||"").trim();
+  const textOf=d=>ov?ov.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean):summaryParas(true,d);
+  const fitsL=L=>L.bot<=maxBot;
+  let chosen=null,note=[];const manual=S.hdrSizeAuto===false;const manSize=Math.max(8,Math.min(12,+S.hdrSize||10))*PT;
+  const sizes=[];for(let p=12;p>=8-1e-6;p-=0.5)sizes.push(p*PT);
+  if(!manual){
+   for(const z of sizes){const L=layout(textOf({}),z);if(fitsL(L)){chosen={L,z,v:0};break;}}
+   if(!chosen){outer:for(let v=1;v<variants.length;v++){for(const z of sizes){const L=layout(textOf(variants[v]),z);if(fitsL(L)){chosen={L,z,v};break outer;}}}}
+  }else{
+   const L=layout(textOf({}),manSize);if(fitsL(L))chosen={L,z:manSize,v:0};
+   else{for(let v=1;v<variants.length;v++){const L2=layout(textOf(variants[v]),manSize);if(fitsL(L2)){chosen={L:L2,z:manSize,v};break;}}}
+   if(chosen&&chosen.v)note.push("The manual size of "+(manSize/PT).toFixed(1)+" pt forces condensing.");
+  }
+  let clipped=false;
+  if(!chosen){ // nothing fits even condensed at 8 pt: use most condensed, clip lines that would not fit, never overflow
+   const L=layout(textOf(variants[variants.length-1]),manual?manSize:MINSZ);const keep=L.lines.filter(l=>l.bot<=maxBot);clipped=keep.length<L.lines.length;chosen={L:{lines:keep,bot:keep.length?keep[keep.length-1].bot:topY},z:manual?manSize:MINSZ,v:4};}
+  if(clipped)note.push("The header summary is clipped: even the most condensed version does not fit"+(manual?" at the manual size":" at 8 pt")+".");
+  const hTop=topY;chosen.L.lines.forEach(l=>{s+=T(cx,l.y,l.t,{size:chosen.z,fam:F_SERIF,w:500,fill:"#1b2432"});});
+  if(chosen.L.lines.length){y=chosen.L.bot+6;const wmax=Math.max(...chosen.L.lines.map(l=>tw(l.t,chosen.z,F_SERIF,500,"")));reg("counters","Service summary",cx-wmax/2,hTop,wmax,y-hTop);}
+  HDRINFO={sizePt:chosen.z/PT,widthIn:wide/300,narrowIn:narrowW/300,innerIn:innerW/300,variant:vnames[chosen.v],lines:chosen.L.lines.length,clipped,auto:!manual,widthAuto:S.hdrWidthAuto!==false,budgetIn:(maxBot-topY)/300,usedIn:(chosen.L.bot-topY)/300};
+  HDRNOTE="Header summary: "+vnames[chosen.v]+", "+(chosen.z/PT).toFixed(1)+" pt"+(manual?" (manual)":" (Auto)")+", width below the seals "+(wide/300).toFixed(2)+" in"+(S.hdrWidthAuto!==false?" (Auto, full inner width)":" (manual)")+"; column between seals "+(narrowW/300).toFixed(2)+" in; "+chosen.L.lines.length+" lines, "+((chosen.L.bot-topY)/300).toFixed(2)+" in of "+(Math.max(0,maxBot-topY)/300).toFixed(2)+" in available."+(note.length?" "+note.join(" "):"");
+ }
  // photo row: rank cutout | photo | specialty cutout
  const p=sl.photo;const rowY=y+(COMPACT?36:60);const px=cx-p.w/2+p.dx;let py=rowY+p.dy;const sealOuterBot=Math.max(...[sl.leftSeal,sl.rightSeal].map(g=>top+150+g.dy+Math.max(g.w,g.h)/2+8+bevelInset()));const rowTopMin=sealOuterBot+45,rowTopNow=Math.min(py,py+(p.h-Math.min(p.h,450))/2);if(rowTopNow<rowTopMin)py+=rowTopMin-rowTopNow;clips+='<clipPath id="cPhoto"><rect x="'+px+'" y="'+py+'" width="'+p.w+'" height="'+p.h+'"/></clipPath>';const pm=bevelInset();
  s+=suedeWindow("photo",px,py,p.w,p.h,"ivory");
@@ -524,8 +592,24 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  const cy0=rowY,CH=p.h;
  // footer
  const spY=H-inset-(S.frame?(COMPACT?44:62):(COMPACT?70:95));const sponsor=[S.sponsorPrefix.trim(),S.sponsorName.trim()].filter(Boolean).join(" ");let footTop=spY-30;
- if(sponsor){s+=T(cx,spY,sponsor,{size:26,fam:F_SANS,w:600,fill:"#475569",max:Math.min(2100,tm)});reg("sponsor","Sponsor line",cx-700,spY-28,1400,36);}
- if(S.tribute.trim()){const ty=sponsor?spY-50:spY;s+=T(cx,ty,S.tribute,{size:35,fam:F_SERIF,st:"italic",max:Math.min(2150,tm)});footTop=ty-32;reg("tribute","Tribute line",cx-900,ty-30,1800,40);}
+ const SIG=S.sigOn!==false;
+ if(!SIG){
+ if(sponsor){s+=T(cx,spY,sponsor,{size:26,fam:F_SANS,w:600,fill:"#475569",max:Math.min(2100,tm)});reg("sponsor","Sponsor line",cx-700,spY-28,1400,36);}}
+ else{
+  // signature block merged with the sponsor line: rule + name/title + sponsor on the left, date rule on the right
+  const L0=fxS+40,LW=640,R1=W-fxS-40,RW=460;
+  const ySpon=spY+6,yName=ySpon-30,yRule=yName-34;
+  s+='<line x1="'+L0+'" y1="'+yRule+'" x2="'+(L0+LW)+'" y2="'+yRule+'" stroke="#1b2432" stroke-width="2"/>';
+  const nm=(S.sigName||"").trim()||"[Name]",ti=(S.sigTitle||"").trim()||"[Title]";
+  s+=T(L0+LW/2,yName,nm+", "+ti,{size:25,fam:F_SERIF,w:500,max:LW+80});
+  if(sponsor)s+=T(L0+LW/2,ySpon,sponsor,{size:23,fam:F_SANS,w:600,fill:"#475569",max:LW+160});
+  s+='<line x1="'+(R1-RW)+'" y1="'+yRule+'" x2="'+R1+'" y2="'+yRule+'" stroke="#1b2432" stroke-width="2"/>';
+  const sd=fmtSigDate(S.sigDate);if(sd)s+=T(R1-RW/2,yRule-9,sd,{size:25,fam:F_SERIF,w:500,max:RW});
+  s+=T(R1-RW/2,yName,"Date",{size:23,fam:F_SANS,w:600,fill:"#475569"});
+  reg("sponsor","Signature block & sponsor line",L0,yRule-34,R1-L0,ySpon-yRule+44);
+  footTop=yRule-10;SIGTOP=yRule;
+ }
+ if(tributeText()){const ty=(SIG?SIGTOP-34:spY-50)-(SIG?0:0);const tyy=SIG?SIGTOP-40:(sponsor?spY-50:spY);s+=T(cx,tyy,tributeText(),{size:35,fam:F_SERIF,st:"italic",max:Math.min(2150,tm)});footTop=tyy-32;reg("tribute","Closing tribute line",cx-900,tyy-30,1800,40);}
  // suede-wrapped awards stage
  const fx=fxS,fyFull=cy0+CH+(COMPACT?24:50),fwid=W-2*fx,fhFull=footTop-38-fyFull;let fy=fyFull,fh=fhFull;
  const pad=COMPACT?14:40,aw=fwid-2*pad;let ah=fhFull-2*pad;const w1=sl.warfare1,w2=sl.warfare2,cu=sl.custom;
@@ -581,7 +665,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   const minFh=Math.min(fhFull,cH+2*pad+(COMPACT?20:40));STAGE_MIN=minFh;STAGE_FULL=fhFull;
   if(shm==="auto")fh=minFh;else if(shm==="manual"){let v=parseFloat(S.stageHIn);if(!(v>0))v=fhFull/300;fh=Math.max(minFh,Math.min(fhFull,v*300));}
   fy=fyFull+(fhFull-fh)/2;
-  if(S.summaryP1&&shm==="auto")fy=fyFull;}
+  if(S.summaryP1&&S.summaryP1Place!=="header"&&shm==="auto")fy=fyFull;}
  s+=suedeWindow("stage",fx,fy,fwid,fh,"suede");ah=fh-2*pad;
  // fit medals: scale medals down first if the content does not fit the stage height at true size
  if(medalRows.length){const base=devH()+(useRack?rackH+(medalRows.length?vg:0):0)+roBlock();const avail=ah-base;const nat=medalRowsH(1);
@@ -622,7 +706,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   yy-=24*mSc;}
  if(!useRack&&!useCustom&&!pins.length&&!ribOnlyRows.length&&!medalRows.length&&S.guides)s+=T(cx,fy+fh/2,"Suede stage — click ribbons in the builder to add them",{size:30,fam:F_SANS,w:600,fill:"#cbd5e1"});
  P1SUMNOTE="";
- if(S.summaryP1){const paras=(S.summaryOn===false)?[]:summaryParas(true);const txt=paras.join(" ");
+ if(S.summaryP1&&S.summaryP1Place!=="header"){const paras=(S.summaryOn===false)?[]:summaryParas(true);const txt=paras.join(" ");
   const stageBot=fy+fh+bevelInset();const availTop=stageBot+34,availBot=footTop-26;const avail=availBot-availTop;
   if(S.stageHMode!=="auto"&&S.stageHMode!==undefined)P1SUMNOTE="Page 1 summary not shown: it needs Auto stage height.";
   else if(!txt)P1SUMNOTE="Page 1 summary not shown: the service summary is off or empty.";
@@ -665,7 +749,7 @@ function repCount(id,d){d=d||{};const m=AWC.awards[id]||{};if(m.stars!=="repeat"
  if(id==="navy-e"||id==="cge")n=Math.max(1,+d.battleE||1);
  return n;}
 function campStars(d){d=d||{};return (+d.starB||0)+5*(+d.starS||0)+(+d.starG||0);}
-function summaryParas(W){const out=[];const br=S.branch;const bname=BRANCH_NAME[br]||"U.S. armed forces";
+function summaryParas(W,drop){const out=[];const br=S.branch;const bname=BRANCH_NAME[br]||"U.S. armed forces";
  const named=!!(S.name||"").trim();const who=named?[S.rankTitle,S.name].filter(x=>(x||"").trim()).join(" "):"This "+(MEMBER[br]||"service member");
  // --- opening: rank, branch, dates
  const rank=(S.rankTitle||"").trim();let open=who;
@@ -692,21 +776,20 @@ function summaryParas(W){const out=[];const br=S.branch;const bname=BRANCH_NAME[
   p1.push((fw.length===1?"The campaign medal for service in foreign wars and operations is ":"Campaign medals for service in foreign wars and operations include ")+joinAnd(items)+".");}
  out.push(p1.join(" "));
  // --- paragraph 2
- const p2=[];
- const nc=parseInt(S.specCount)||0;if(nc>0){const t=SPEC_TERM[br]||"specialty";p2.push("They held "+nWord(nc,W)+" "+specPlural(br,nc)+".");}
+ const p2=[];const D=drop||{};const who2=addressName();
+ const nc=parseInt(S.specCount)||0;if(nc>0&&!D.nec){const t=SPEC_TERM[br]||"specialty";p2.push(who2+" held "+nWord(nc,W)+" "+specPlural(br,nc)+".");}
  const gc=rack.filter(it=>GCM_IDS.includes(it.id));
- if(gc.length){const n=gc.reduce((a,it)=>a+repCount(it.id,it.dev),0);const yrs=n*(GCM_YEARS[br]||3);
+ if(gc.length&&!D.gc){const n=gc.reduce((a,it)=>a+repCount(it.id,it.dev),0);const yrs=n*(GCM_YEARS[br]||3);
   p2.push("The "+AW[gc[0].id].name+(n>1?", awarded "+nWord(n,W)+" times,":"")+" reflects "+nWord(yrs,W)+" years of honorable, faithful service.");}
  // valor / combat
  const vz=[];rack.forEach(it=>{const d=it.dev||{};if(it.id==="ph")vz.push("the Purple Heart");if(["car","cam","cgcar"].includes(it.id))vz.push("the "+AW[it.id].name);if(+d.v>0)vz.push("the “V” device for valor on the "+AW[it.id].name);if(+d.c>0)vz.push("the “C” device for combat on the "+AW[it.id].name);if(["moh","dsc","nc","afc","cgc","ss"].includes(it.id))vz.push("the "+AW[it.id].name);});
  if(vz.length)p2.push("Combat and valor are recognized by "+joinAnd(vz)+".");
- // rank, character, schools
+ // rank, schools
  const pg=(S.payGrade||"").trim();const rk=[];
- if(rank)rk.push("The highest rank held was "+rank+(pg&&!W?" ("+pg+")":"")+".");
- else if(pg&&!W)rk.push("The highest pay grade held was "+(W?spellGrade(pg):pg)+".");
+ if(rank&&!D.rank)rk.push("The highest rank held was "+rank+(pg&&!W?" ("+pg+")":"")+".");
+ else if(pg&&!W&&!D.rank)rk.push("The highest pay grade held was "+(W?spellGrade(pg):pg)+".");
  p2.push(...rk);
- const ch=(S.character||"").trim();if(ch)p2.push("The character of service is recorded as "+ch.charAt(0).toUpperCase()+ch.slice(1).toLowerCase()+".");
- const sc=parseInt(S.schools)||0;if(sc>0)p2.push("The record lists "+nWord(sc,W)+" military "+(sc===1?"school or course":"schools and courses")+" completed.");
+ const sc=parseInt(S.schools)||0;if(sc>0&&!D.schools)p2.push("The record lists "+nWord(sc,W)+" military "+(sc===1?"school or course":"schools and courses")+" completed.");
  if(p2.length)out.push(p2.join(" "));
  return out;}
 function spellGrade(pg){return String(pg).trim().replace(/-/g," ").replace(/\d+/g,m=>" "+words(+m)).replace(/\s+/g," ").trim();}
@@ -718,8 +801,26 @@ function dateWords(d){d=(d||"").trim();if(!d)return d;let m;
  if((m=d.match(/^([A-Za-z]{3,9})\.?\s+(\d{4})$/))){const mo=MONTHS[m[1].slice(0,3).toUpperCase()];if(mo)return mo+" "+yearWords(m[2]);}
  if((m=d.match(/^(\d{4})$/)))return yearWords(m[1]);
  return d.replace(/\d+/g,x=>words(+x));}
+
+/* short form of address: build-tools/address-forms.json */
+const ADDR=(typeof ASSETS!=="undefined"&&ASSETS.addressForms)||{branches:{}};
+function lastNameOf(n){n=(n||"").trim();if(!n)return "";
+ const suf=/^(jr|sr|ii|iii|iv|v|2nd|3rd)\.?$/i;const parts=n.split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean);
+ let base=parts[0];
+ // "LAST, FIRST" form: the part before the comma is a single word and what follows is not a suffix
+ if(parts.length>=2&&parts[0].split(/\s+/).length===1&&!suf.test(parts[1].split(/\s+/)[0]))base=parts[0];
+ const toks=base.split(/\s+/).filter(x=>!suf.test(x));return toks.length?toks[toks.length-1]:"";}
+function shortForm(){const m=(ADDR.branches||{})[S.branch];if(!m)return "";
+ const title=(S.rankTitle||"").toLowerCase();const pg=(S.payGrade||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ if(title){
+  if(pg&&m.gradeTitles&&m.gradeTitles[pg]){for(const [pat,f] of m.gradeTitles[pg])if(title.includes(pat))return f;}
+  for(const [pat,f] of m.titles){if(new RegExp("\\b"+pat.replace(/ /g,"\\s+")+"\\b").test(title))return f;}}
+ if((title||pg)&&pg&&m.grades[pg])return m.grades[pg];
+ if(!title&&pg&&m.grades[pg])return m.grades[pg];
+ return "";}
+function addressName(){const ln=lastNameOf(S.name);if(!ln)return "This "+(MEMBER[S.branch]||"service member");const f=shortForm();return f?f+" "+ln:ln;}
 function summaryText(){if(S.summaryOn===false)return [];const ov=(S.summaryText||"").trim();if(ov)return ov.split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);return summaryParas(false);}
-let P1SUMNOTE="";
+let P1SUMNOTE="",HDRNOTE="",HDRINFO=null,HDRON_LAST=false;
 
 /* ---------- explanations ---------- */
 function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map(([k,v])=>(k==="battleE"&&v>=4?"1 wreathed":v)+" "+DEVMEAN[k]);return parts.length?"Devices: "+parts.join("; ")+".":"";}
@@ -731,12 +832,14 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="photo")return sl.photo.note||(sl.photo.src?"Portrait of "+(displayName()||who)+".":"Space for a 2 × 2 in portrait. Photo not yet supplied.");
  if(k==="memoriam")return "Marks this plate as a memorial tribute.";
  if(k==="name"){let t="Name and grade as recorded on the DD-214 (Block 1, Blocks 4a/4b): "+(displayName()||"not yet entered")+".";if(S.callsign.trim())t+=" Known to "+({ARMY:"fellow soldiers",USMC:"fellow Marines",USAF:"fellow Airmen",USSF:"fellow Guardians"}[S.branch]||"shipmates")+" and friends as "+S.callsign.trim()+".";if(S.born.trim()||S.died.trim())t+=" "+[S.born.trim()&&"Born "+S.born.trim(),S.died.trim()&&"died "+S.died.trim()].filter(Boolean).join(", ")+".";return t;}
+ if(k==="counters"&&HDRON_LAST)return "Plain-language summary of the service record, in place of the service counters. "+summaryParas(false).join(" ");
  if(k==="counters")return counterLines().map(c=>c.lab+" (Block "+c.blk+"): "+fmtDur(c.v)+" — "+(c.lab.startsWith("Active")?"total time on active duty.":c.lab.startsWith("Foreign")?"time served outside the United States.":"time assigned to ships and units at sea.")).join(" ");
  if(k==="collar")return sl.collar.note||voc().rankNote;
  if(k==="rating")return sl.rating.note||voc().specNote;
  if(k==="warfare1"||k==="warfare2")return sl[k].note||"Warfare or qualification insignia.";
  if(k==="custom")return sl.custom.note||"Custom medals / composite graphic supplied by the preparer.";
- if(k==="tribute")return "Tribute: “"+S.tribute.trim()+"”";
+ if(k==="tribute")return "Closing tribute at the foot of the plate, above the sponsor line: “"+tributeText()+"” It thanks the member on behalf of a grateful community.";
+ if(k==="sponsor"&&S.sigOn!==false)return "Signature block: a line for the presenter's signature, with the printed name and title ("+((S.sigName||"").trim()||"[Name]")+", "+((S.sigTitle||"").trim()||"[Title]")+") beneath it, and the sponsor line: this plate was "+(S.sponsorPrefix.trim()||"prepared by").toLowerCase()+" "+S.sponsorName.trim()+". On the right, a date line"+(fmtSigDate(S.sigDate)?", dated "+fmtSigDate(S.sigDate)+".":", left blank for the date to be written by hand.");
  if(k==="sponsor")return "This plate was "+(S.sponsorPrefix.trim()||"prepared by").toLowerCase()+" "+S.sponsorName.trim()+".";
  if(k.startsWith("aw-")){const it=S.rack.find(x=>"aw-"+x.id===k);const a=AW[it.id];const n=awardCount(a,it.dev||{});
   return a.name+" ("+a.abbr+")"+(n>1?" — "+n+" awards":"")+". "+a.d+" "+devText(it.dev);}
@@ -937,10 +1040,10 @@ let noteSig="";
 function buildNotes(){const sig=REGIONS.map(r=>r.key).join(",");if(sig===noteSig){REGIONS.forEach(r=>{const ta=$("noteUI").querySelector('[data-n="'+r.key+'"]');if(ta){ta.placeholder=autoText(r);const lb=ta.previousElementSibling;if(lb)lb.textContent=r.num+". "+r.title;}});return;}noteSig=sig;
  $("noteUI").innerHTML=REGIONS.map(r=>'<label><span>'+r.num+'. '+esc(r.title)+'</span><textarea data-n="'+r.key+'" placeholder="'+esc(autoText(r))+'">'+esc(S.notes[r.key]||"")+'</textarea></label>').join("");
  $("noteUI").querySelectorAll("[data-n]").forEach(t=>t.oninput=()=>{S.notes[t.dataset.n]=t.value;render(true);});}
-function updateSummaryUI(){const a=$("summaryAuto");if(a)a.textContent="Generated: "+(summaryParas(false).join(" ")||"(no data yet)");const n=$("summaryP1Note");if(n){n.textContent=S.summaryP1?(P1SUMNOTE||""):"Off: page 1 stays unchanged.";n.style.color=/not shown/.test(n.textContent)?"#fbbf24":"";}}
+function updateSummaryUI(){const a=$("summaryAuto");if(a)a.textContent="Generated: "+(summaryParas(false).join(" ")||"(no data yet)");const n=$("summaryP1Note");if(n){n.textContent=S.summaryP1?(S.summaryP1Place==="header"?(HDRNOTE||""):(P1SUMNOTE||"")):"Off: page 1 stays unchanged.";n.style.color=/not shown|clipped|forces/.test(n.textContent)?"#fbbf24":"";}}
 function render(notesOnly){updateStripeUI();if(!notesOnly){COMPACT=false;renderPlate();if(NEEDCOMPACT){COMPACT=true;renderPlate();COMPACT=false;}}renderPage2();buildNotes();updateSummaryUI();}
 /* ---------- preset / json ---------- */
-async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",memoriam:false,payGrade:"E7",character:"Honorable",specCount:"6",schools:"7",
+async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",memoriam:false,payGrade:"E7",specCount:"6",schools:"7",summaryP1:true,summaryP1Place:"header",
  counters:{active:{y:"20",m:"8",d:"1"},prior:{y:"",m:"",d:""},foreign:{y:"6",m:"4",d:"24"},sea:{y:"3",m:"1",d:"18"}}});
  const imgs=ASSETS.images;const load=(k,key,note)=>imgs[key]?loadSlotImage(k,imgs[key].src,imgs[key].ar).then(()=>{if(note)S.slots[k].note=note;}):null;
  await Promise.all([load("photo","portrait","Portrait of Chief Electronics Technician Sergio Schickler."),

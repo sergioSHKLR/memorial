@@ -1,0 +1,619 @@
+{
+ "_note": "Short forms of address for the service summary: '<form> <last name>', e.g. 'Chief Schickler'. Titles are matched against the rank title (block 4a), most specific first; otherwise the pay grade (block 4b) is used. No match, or no rank: last name alone. No name: 'This <member noun>'.",
+ "branches": {
+  "NAVY": {
+   "titles": [
+    [
+     "fleet master chief",
+     "Master Chief"
+    ],
+    [
+     "force master chief",
+     "Master Chief"
+    ],
+    [
+     "command master chief",
+     "Master Chief"
+    ],
+    [
+     "master chief",
+     "Master Chief"
+    ],
+    [
+     "senior chief",
+     "Senior Chief"
+    ],
+    [
+     "chief warrant officer",
+     "Chief Warrant Officer"
+    ],
+    [
+     "warrant officer",
+     "Warrant Officer"
+    ],
+    [
+     "fleet admiral",
+     "Admiral"
+    ],
+    [
+     "admiral",
+     "Admiral"
+    ],
+    [
+     "captain",
+     "Captain"
+    ],
+    [
+     "lieutenant commander",
+     "Commander"
+    ],
+    [
+     "commander",
+     "Commander"
+    ],
+    [
+     "lieutenant",
+     "Lieutenant"
+    ],
+    [
+     "ensign",
+     "Ensign"
+    ],
+    [
+     "chief",
+     "Chief"
+    ],
+    [
+     "petty officer",
+     "Petty Officer"
+    ],
+    [
+     "first class",
+     "Petty Officer"
+    ],
+    [
+     "second class",
+     "Petty Officer"
+    ],
+    [
+     "third class",
+     "Petty Officer"
+    ],
+    [
+     "seaman recruit",
+     "Seaman Recruit"
+    ],
+    [
+     "fireman recruit",
+     "Fireman Recruit"
+    ],
+    [
+     "airman recruit",
+     "Airman Recruit"
+    ],
+    [
+     "seaman apprentice",
+     "Seaman Apprentice"
+    ],
+    [
+     "fireman apprentice",
+     "Fireman Apprentice"
+    ],
+    [
+     "airman apprentice",
+     "Airman Apprentice"
+    ],
+    [
+     "seaman",
+     "Seaman"
+    ],
+    [
+     "fireman",
+     "Fireman"
+    ],
+    [
+     "airman",
+     "Airman"
+    ]
+   ],
+   "grades": {
+    "E1": "Seaman Recruit",
+    "E2": "Seaman Apprentice",
+    "E3": "Seaman",
+    "E4": "Petty Officer",
+    "E5": "Petty Officer",
+    "E6": "Petty Officer",
+    "E7": "Chief",
+    "E8": "Senior Chief",
+    "E9": "Master Chief",
+    "W1": "Warrant Officer",
+    "W2": "Chief Warrant Officer",
+    "W3": "Chief Warrant Officer",
+    "W4": "Chief Warrant Officer",
+    "W5": "Chief Warrant Officer",
+    "O1": "Ensign",
+    "O2": "Lieutenant",
+    "O3": "Lieutenant",
+    "O4": "Commander",
+    "O5": "Commander",
+    "O6": "Captain",
+    "O7": "Admiral",
+    "O8": "Admiral",
+    "O9": "Admiral",
+    "O10": "Admiral"
+   }
+  },
+  "USCG": {
+   "titles": [
+    [
+     "master chief",
+     "Master Chief"
+    ],
+    [
+     "senior chief",
+     "Senior Chief"
+    ],
+    [
+     "chief warrant officer",
+     "Chief Warrant Officer"
+    ],
+    [
+     "warrant officer",
+     "Warrant Officer"
+    ],
+    [
+     "admiral",
+     "Admiral"
+    ],
+    [
+     "captain",
+     "Captain"
+    ],
+    [
+     "lieutenant commander",
+     "Commander"
+    ],
+    [
+     "commander",
+     "Commander"
+    ],
+    [
+     "lieutenant",
+     "Lieutenant"
+    ],
+    [
+     "ensign",
+     "Ensign"
+    ],
+    [
+     "chief",
+     "Chief"
+    ],
+    [
+     "petty officer",
+     "Petty Officer"
+    ],
+    [
+     "first class",
+     "Petty Officer"
+    ],
+    [
+     "second class",
+     "Petty Officer"
+    ],
+    [
+     "third class",
+     "Petty Officer"
+    ],
+    [
+     "seaman recruit",
+     "Seaman Recruit"
+    ],
+    [
+     "fireman recruit",
+     "Fireman Recruit"
+    ],
+    [
+     "airman recruit",
+     "Airman Recruit"
+    ],
+    [
+     "seaman apprentice",
+     "Seaman Apprentice"
+    ],
+    [
+     "fireman apprentice",
+     "Fireman Apprentice"
+    ],
+    [
+     "airman apprentice",
+     "Airman Apprentice"
+    ],
+    [
+     "seaman",
+     "Seaman"
+    ],
+    [
+     "fireman",
+     "Fireman"
+    ],
+    [
+     "airman",
+     "Airman"
+    ]
+   ],
+   "grades": {
+    "E1": "Seaman Recruit",
+    "E2": "Seaman Apprentice",
+    "E3": "Seaman",
+    "E4": "Petty Officer",
+    "E5": "Petty Officer",
+    "E6": "Petty Officer",
+    "E7": "Chief",
+    "E8": "Senior Chief",
+    "E9": "Master Chief",
+    "W2": "Chief Warrant Officer",
+    "W3": "Chief Warrant Officer",
+    "W4": "Chief Warrant Officer",
+    "O1": "Ensign",
+    "O2": "Lieutenant",
+    "O3": "Lieutenant",
+    "O4": "Commander",
+    "O5": "Commander",
+    "O6": "Captain",
+    "O7": "Admiral",
+    "O8": "Admiral",
+    "O9": "Admiral",
+    "O10": "Admiral"
+   }
+  },
+  "ARMY": {
+   "titles": [
+    [
+     "sergeant major",
+     "Sergeant Major"
+    ],
+    [
+     "first sergeant",
+     "First Sergeant"
+    ],
+    [
+     "sergeant",
+     "Sergeant"
+    ],
+    [
+     "specialist",
+     "Specialist"
+    ],
+    [
+     "corporal",
+     "Corporal"
+    ],
+    [
+     "private",
+     "Private"
+    ],
+    [
+     "general",
+     "General"
+    ],
+    [
+     "colonel",
+     "Colonel"
+    ],
+    [
+     "major",
+     "Major"
+    ],
+    [
+     "captain",
+     "Captain"
+    ],
+    [
+     "lieutenant",
+     "Lieutenant"
+    ],
+    [
+     "chief warrant officer",
+     "Chief Warrant Officer"
+    ],
+    [
+     "warrant officer",
+     "Warrant Officer"
+    ]
+   ],
+   "grades": {
+    "E1": "Private",
+    "E2": "Private",
+    "E3": "Private",
+    "E4": "Specialist",
+    "E5": "Sergeant",
+    "E6": "Sergeant",
+    "E7": "Sergeant",
+    "E8": "Sergeant",
+    "E9": "Sergeant Major",
+    "W1": "Warrant Officer",
+    "W2": "Chief Warrant Officer",
+    "W3": "Chief Warrant Officer",
+    "W4": "Chief Warrant Officer",
+    "W5": "Chief Warrant Officer",
+    "O1": "Lieutenant",
+    "O2": "Lieutenant",
+    "O3": "Captain",
+    "O4": "Major",
+    "O5": "Colonel",
+    "O6": "Colonel",
+    "O7": "General",
+    "O8": "General",
+    "O9": "General",
+    "O10": "General"
+   },
+   "gradeTitles": {
+    "E4": [
+     [
+      "corporal",
+      "Corporal"
+     ]
+    ]
+   }
+  },
+  "USMC": {
+   "titles": [
+    [
+     "sergeant major",
+     "Sergeant Major"
+    ],
+    [
+     "first sergeant",
+     "First Sergeant"
+    ],
+    [
+     "master gunnery sergeant",
+     "Master Gunnery Sergeant"
+    ],
+    [
+     "gunnery sergeant",
+     "Gunnery Sergeant"
+    ],
+    [
+     "sergeant",
+     "Sergeant"
+    ],
+    [
+     "lance corporal",
+     "Lance Corporal"
+    ],
+    [
+     "corporal",
+     "Corporal"
+    ],
+    [
+     "private",
+     "Private"
+    ],
+    [
+     "general",
+     "General"
+    ],
+    [
+     "colonel",
+     "Colonel"
+    ],
+    [
+     "major",
+     "Major"
+    ],
+    [
+     "captain",
+     "Captain"
+    ],
+    [
+     "lieutenant",
+     "Lieutenant"
+    ],
+    [
+     "chief warrant officer",
+     "Chief Warrant Officer"
+    ],
+    [
+     "warrant officer",
+     "Warrant Officer"
+    ]
+   ],
+   "grades": {
+    "E1": "Private",
+    "E2": "Private",
+    "E3": "Lance Corporal",
+    "E4": "Corporal",
+    "E5": "Sergeant",
+    "E6": "Sergeant",
+    "E7": "Gunnery Sergeant",
+    "E8": "Master Sergeant",
+    "E9": "Sergeant Major",
+    "W1": "Warrant Officer",
+    "W2": "Chief Warrant Officer",
+    "W3": "Chief Warrant Officer",
+    "W4": "Chief Warrant Officer",
+    "W5": "Chief Warrant Officer",
+    "O1": "Lieutenant",
+    "O2": "Lieutenant",
+    "O3": "Captain",
+    "O4": "Major",
+    "O5": "Colonel",
+    "O6": "Colonel",
+    "O7": "General",
+    "O8": "General",
+    "O9": "General",
+    "O10": "General"
+   },
+   "gradeTitles": {
+    "E8": [
+     [
+      "first sergeant",
+      "First Sergeant"
+     ]
+    ],
+    "E9": [
+     [
+      "master gunnery sergeant",
+      "Master Gunnery Sergeant"
+     ]
+    ]
+   }
+  },
+  "USAF": {
+   "titles": [
+    [
+     "chief master sergeant",
+     "Chief"
+    ],
+    [
+     "senior master sergeant",
+     "Sergeant"
+    ],
+    [
+     "master sergeant",
+     "Sergeant"
+    ],
+    [
+     "technical sergeant",
+     "Sergeant"
+    ],
+    [
+     "staff sergeant",
+     "Sergeant"
+    ],
+    [
+     "sergeant",
+     "Sergeant"
+    ],
+    [
+     "senior airman",
+     "Senior Airman"
+    ],
+    [
+     "airman first class",
+     "Airman"
+    ],
+    [
+     "airman basic",
+     "Airman"
+    ],
+    [
+     "airman",
+     "Airman"
+    ],
+    [
+     "general",
+     "General"
+    ],
+    [
+     "colonel",
+     "Colonel"
+    ],
+    [
+     "major",
+     "Major"
+    ],
+    [
+     "captain",
+     "Captain"
+    ],
+    [
+     "lieutenant",
+     "Lieutenant"
+    ]
+   ],
+   "grades": {
+    "E1": "Airman",
+    "E2": "Airman",
+    "E3": "Airman",
+    "E4": "Senior Airman",
+    "E5": "Sergeant",
+    "E6": "Sergeant",
+    "E7": "Sergeant",
+    "E8": "Sergeant",
+    "E9": "Chief",
+    "O1": "Lieutenant",
+    "O2": "Lieutenant",
+    "O3": "Captain",
+    "O4": "Major",
+    "O5": "Colonel",
+    "O6": "Colonel",
+    "O7": "General",
+    "O8": "General",
+    "O9": "General",
+    "O10": "General"
+   }
+  },
+  "USSF": {
+   "titles": [
+    [
+     "chief master sergeant",
+     "Chief"
+    ],
+    [
+     "senior master sergeant",
+     "Sergeant"
+    ],
+    [
+     "master sergeant",
+     "Sergeant"
+    ],
+    [
+     "technical sergeant",
+     "Sergeant"
+    ],
+    [
+     "sergeant",
+     "Sergeant"
+    ],
+    [
+     "specialist",
+     "Specialist"
+    ],
+    [
+     "general",
+     "General"
+    ],
+    [
+     "colonel",
+     "Colonel"
+    ],
+    [
+     "major",
+     "Major"
+    ],
+    [
+     "captain",
+     "Captain"
+    ],
+    [
+     "lieutenant",
+     "Lieutenant"
+    ]
+   ],
+   "grades": {
+    "E1": "Specialist",
+    "E2": "Specialist",
+    "E3": "Specialist",
+    "E4": "Specialist",
+    "E5": "Sergeant",
+    "E6": "Sergeant",
+    "E7": "Sergeant",
+    "E8": "Sergeant",
+    "E9": "Chief",
+    "O1": "Lieutenant",
+    "O2": "Lieutenant",
+    "O3": "Captain",
+    "O4": "Major",
+    "O5": "Colonel",
+    "O6": "Colonel",
+    "O7": "General",
+    "O8": "General",
+    "O9": "General",
+    "O10": "General"
+   }
+  }
+ }
+}
