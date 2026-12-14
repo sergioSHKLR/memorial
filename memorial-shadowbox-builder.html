@@ -208,7 +208,7 @@ details.group[hidden]{display:none!important}
 <label>Summary text override (blank = generated; blank line = new paragraph)<textarea data-k="summaryText" rows="5" id="summaryBox"></textarea></label>
 <div class="hint" id="summaryAuto"></div>
 <label class="chk"><input type="checkbox" data-k="summaryP1"> Trial: also show summary on page 1 when it fits</label>
-<label>Page 1 placement<select data-k="summaryP1Place"><option value="below">Below the awards stage</option><option value="header">In header (replaces counters)</option></select></label>
+<label>Page 1 placement<select data-k="summaryP1Place"><option value="below">Below the awards stage</option><option value="header">Between photo and awards (replaces counters)</option></select></label>
 <div class="hint" id="summaryP1Note"></div>
 <div id="hdrCtl"><div class="row2"><label class="chk"><input type="checkbox" data-k="hdrSizeAuto"> Header summary size: Auto</label><label>Size (pt, 8–14)<input type="range" data-k="hdrSize" min="8" max="14" step="0.5"><span id="hdrSizeV" class="hint"></span></label></div>
 <div class="row2"><label class="chk"><input type="checkbox" data-k="hdrWidthAuto"> Header summary width: Auto</label><label>Width (in)<input type="range" data-k="hdrWidth" min="3" max="8" step="0.05"><span id="hdrWidthV" class="hint"></span></label></div>
@@ -522,7 +522,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  const cl=HDRON?[]:counterLines();if(cl.length){const ct=y+20;y+=12;cl.forEach((c,i)=>{y+=i===0?52:46;s+=T(cx,y,c.txt,{size:29,fam:F_SANS,w:500,max:lim(y,2100)});});const ctW=Math.min(1100,titleMax);reg("counters","Service counters",cx-ctW/2,ct,ctW,y-ct+12);}
  // header summary (replaces the service counters): condensed text, one consistent width
  HDRNOTE="";HDRON_LAST=HDRON;
- if(HDRON){
+ if(false){
   const PT=300/72;
   const sealsG=[["leftSeal",inset+(S.frame?60:95)+175],["rightSeal",W-inset-(S.frame?60:95)-175]].map(([k,scx])=>{const g=sl[k];return {cx:scx+g.dx,cy:top+150+g.dy,r:Math.max(g.w,g.h)/2+8+bevelInset()};});
   const sealBotO=Math.max(...sealsG.map(c=>c.cy+c.r));
@@ -575,7 +575,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  // flanking cutouts: as wide as the space beside the photo allows (max 2.75 in), as tall as the photo
  const fxS=Math.max(150,inset+(S.frame?50:80)),gapX=COMPACT?36:50,spec=specShown();
  CUTW=Math.max(300,Math.min(825,px-gapX-fxS,spec?(W-fxS)-(px+p.w+gapX):9999));CUTH=Math.min(p.h,450);
- (spec?[["collar",px-gapX-CUTW,voc().rankTitle],["rating",px+p.w+gapX,voc().specTitle]]:[["collar",px-gapX-CUTW,voc().rankTitle]]).forEach(([k,x0,lab])=>{const g=sl[k],CW=CUTW,CH=CUTH,cy0=py+(p.h-CUTH)/2;clips+='<clipPath id="c'+k+'"><rect x="'+x0+'" y="'+cy0+'" width="'+CW+'" height="'+CH+'"/></clipPath>';const im=bevelInset();
+ (spec?[["collar",px-gapX-CUTW,voc().rankTitle],["rating",px+p.w+gapX,voc().specTitle]]:[["collar",px-gapX-CUTW,voc().rankTitle]]).forEach(([k,x0,lab])=>{const g=sl[k],CW=CUTW,CH=CUTH,cy0=py+(p.h-CUTH);clips+='<clipPath id="c'+k+'"><rect x="'+x0+'" y="'+cy0+'" width="'+CW+'" height="'+CH+'"/></clipPath>';const im=bevelInset();
   clips+='<clipPath id="ci'+k+'"><rect x="'+(x0+im)+'" y="'+(cy0+im)+'" width="'+(CW-2*im)+'" height="'+(CH-2*im)+'"/></clipPath>';s+=suedeWindow(k,x0,cy0,CW,CH,S.matchSuede?"suede":"ivory");
   const lightBg=!S.matchSuede||isLight(S.felt);const lc=lightBg?"#5f6b7a":"#dbe3ec",lc2=lightBg?"#6b7785":"#c3cedb",mx=CW-2*im-24;
   if(g.src){const fw=CW-2*im-2*GFX_MARGIN,fh=Math.min(CH-2*im-2*GFX_MARGIN,GFX_MAXH),fs=Math.min(1,fw/g.w,fh/g.h),gw=g.w*fs,gh=g.h*fs;s+=imgEl(g.src,x0+CW/2-gw/2+g.dx,cy0+CH/2-gh/2+g.dy,gw,gh,"xMidYMid meet","ci"+k);}else if(S.guides)s+=T(x0+CW/2,cy0+CH/2,lab,{size:28,fam:F_SANS,w:600,fill:lc,max:mx})+T(x0+CW/2,cy0+CH/2+38,(CW/300).toFixed(2)+'" × '+(CH/300).toFixed(2)+'" cutout · '+(S.matchSuede?"Suede Backing":"Archival Ivory"),{size:21,fam:F_SANS,w:500,fill:lc2,max:mx})+T(x0+CW/2,cy0+CH/2+72,"No artwork supplied · upload under Imported Graphics",{size:19,fam:F_SANS,w:500,fill:lc2,max:mx});
@@ -601,8 +601,33 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   footTop=yRule-10;SIGTOP=yRule;
  }
  if(tributeText()){const ty=(SIG?SIGTOP-34:spY-50)-(SIG?0:0);const tyy=SIG?SIGTOP-40:(sponsor?spY-50:spY);s+=T(cx,tyy,tributeText(),{size:35,fam:F_SERIF,st:"italic",max:Math.min(2150,tm)});footTop=tyy-32;reg("tribute","Closing tribute line",cx-900,tyy-30,1800,40);}
+ // condensed summary between the photo row and the awards stage (header placement)
+ let MIDSUM=0;
+ if(HDRON){
+  const PT=300/72;const rowBot=py+p.h;
+  let wide=S.hdrWidthAuto!==false?tm:(+S.hdrWidth||7)*300;wide=Math.max(2*300,Math.min(tm,wide));
+  const ov=(S.summaryText||"").trim();
+  const paras=ov?ov.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean):headerSummaryParas();
+  const layout=(size,startY,wid)=>{const lh=size*1.3;const lines=[];let yy=startY;
+   paras.forEach(para=>{let cur="";para.split(/\s+/).filter(Boolean).forEach(wd=>{const t=cur?cur+" "+wd:wd;if(!cur||tw(t,size,F_SERIF,500,"")<=wid)cur=t;else{lines.push({t:cur,y:yy+size,bot:yy+size*1.05});yy+=lh;cur=wd;}});
+    if(cur){lines.push({t:cur,y:yy+size,bot:yy+size*1.05});yy+=lh;}});
+   return {lines,bot:lines.length?yy-lh+size*0.3:startY};};
+  const manual=S.hdrSizeAuto===false;const manPt=Math.max(8,Math.min(14,+S.hdrSize||12));
+  // budget: leave room for the stage content minimum
+  const note=[];let pick=null;
+  const gapTop=COMPACT?40:66,gapBot=COMPACT?30:46;
+  const tryAt=pt=>{const L=layout(pt*PT,rowBot+gapTop,wide);return {L,pt};};
+  if(!manual){pick=tryAt(12);for(let pt=11.5;pt>=10-1e-6&&false;pt-=0.5){}}
+  else pick=tryAt(manPt);
+  if(manual&&manPt<10)note.push("Manual size is under 10 pt; print legibility suffers.");
+  const hTop=rowBot+gapTop;
+  pick.L.lines.forEach(l=>{s+=T(cx,l.y,l.t,{size:pick.pt*PT,fam:F_SERIF,w:500,fill:"#1b2432"});});
+  if(pick.L.lines.length){reg("counters","Service summary",cx-wide/2,hTop,wide,pick.L.bot-hTop+6);MIDSUM=(pick.L.bot+gapBot)-(rowBot+(COMPACT?24:50));}
+  HDRINFO={sizePt:pick.pt,widthIn:wide/300,lines:pick.L.lines.length,auto:!manual,text:paras.join(" "),gapTop:gapTop/300,gapBot:gapBot/300};
+  HDRNOTE="Summary between photo and awards (condensed): "+pick.pt.toFixed(1)+" pt"+(manual?" (manual)":" (Auto)")+", width "+(wide/300).toFixed(2)+" in"+(S.hdrWidthAuto!==false?" (Auto, full inner width)":" (manual)")+", "+pick.L.lines.length+" lines."+(note.length?" "+note.join(" "):"");
+ }
  // suede-wrapped awards stage
- const fx=fxS,fyFull=cy0+CH+(COMPACT?24:50),fwid=W-2*fx,fhFull=footTop-38-fyFull;let fy=fyFull,fh=fhFull;
+ const fx=fxS,fyFull=Math.max(py+p.h,cy0+CH)+(COMPACT?24:50)+MIDSUM,fwid=W-2*fx,fhFull=footTop-38-fyFull;let fy=fyFull,fh=fhFull;
  const pad=COMPACT?14:40,aw=fwid-2*pad;let ah=fhFull-2*pad;const w1=sl.warfare1,w2=sl.warfare2,cu=sl.custom;
  const MEDMODE=(S.stageMode==="split"||S.stageMode==="medals")?S.stageMode:"";const useRack=S.stageMode!=="custom"&&S.stageMode!=="medals"&&S.rack.length,useCustom=(S.stageMode==="custom"||S.stageMode==="both");
  const rackArea=useCustom&&useRack?aw*0.56:aw;
@@ -656,7 +681,8 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   const minFh=Math.min(fhFull,cH+2*pad+(COMPACT?20:40));STAGE_MIN=minFh;STAGE_FULL=fhFull;
   if(shm==="auto")fh=minFh;else if(shm==="manual"){let v=parseFloat(S.stageHIn);if(!(v>0))v=fhFull/300;fh=Math.max(minFh,Math.min(fhFull,v*300));}
   fy=fyFull+(fhFull-fh)/2;
-  if(S.summaryP1&&S.summaryP1Place!=="header"&&shm==="auto")fy=fyFull;}
+  if(S.summaryP1&&S.summaryP1Place!=="header"&&shm==="auto")fy=fyFull;
+  if(HDRON&&shm==="auto"){const spare=Math.max(0,fhFull-fh);fy=fyFull+Math.min(spare/2,Math.max(0,spare-150));}}
  s+=suedeWindow("stage",fx,fy,fwid,fh,"suede");ah=fh-2*pad;
  // fit medals: scale medals down first if the content does not fit the stage height at true size
  if(medalRows.length){const base=devH()+(useRack?rackH+(medalRows.length?vg:0):0)+roBlock();const avail=ah-base;const nat=medalRowsH(1);
@@ -709,7 +735,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
    P1SUMNOTE+=" Free height available: "+(Math.max(0,avail)/300).toFixed(2)+" in.";}}
  s=s.replace("</defs>",clips+"</defs>");$("plate").innerHTML=s;
  // numbering
- const order=["leftSeal","heading","rightSeal","name","svcdates","counters","collar","photo","memoriam","rating","warfare1","warfare2"];REGIONS.sort((a,b)=>{const ia=a.key.startsWith("aw-")?50:order.indexOf(a.key),ib=b.key.startsWith("aw-")?50:order.indexOf(b.key);const fa=ia<0?(false?60:a.key==="custom"?55:a.key==="tribute"?70:80):ia,fb=ib<0?(false?60:b.key==="custom"?55:b.key==="tribute"?70:80):ib;return fa-fb;});
+ const order=["leftSeal","heading","rightSeal","name","svcdates","counters","collar","photo","memoriam","rating","warfare1","warfare2"];REGIONS.sort((a,b)=>{const pos=r=>HDRON_LAST&&r.key==="counters"?49:order.indexOf(r.key);const ia=a.key.startsWith("aw-")?50:pos(a),ib=b.key.startsWith("aw-")?50:pos(b);const fa=ia<0?(false?60:a.key==="custom"?55:a.key==="tribute"?70:80):ia,fb=ib<0?(false?60:b.key==="custom"?55:b.key==="tribute"?70:80):ib;return fa-fb;});
  REGIONS.forEach((r,i)=>r.num=i+1);
  MEDAL_ALIAS=[];REGIONS.filter(r=>r.key.startsWith("medal-")).forEach(m=>{const a=REGIONS.find(q=>q.key==="aw-"+m.key.slice(6));if(a){m.num=a.num;MEDAL_ALIAS.push(m);}});
  REGIONS=REGIONS.filter(r=>!MEDAL_ALIAS.includes(r));
