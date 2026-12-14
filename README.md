@@ -41,7 +41,7 @@ Ribbons default to **Actual size (1⅜ × ⅜ in)** on the printed Letter page, 
 | `build-tools/template.html` | The builder source with placeholders for embedded assets and the award list. |
 | `build-tools/awards.txt` | Award/ribbon catalog and plain-language descriptions. |
 | `build-tools/build.py` | Inlines the graphics and award data into the template and writes `memorial-shadowbox-builder.html`. |
-| `build-tools/version.py` | `APP_VERSION` (semantic version): shown in the builder header and print/PDF title, and in the service-worker cache name. Never printed on a plate. Patch = fixes, minor = features, major = layout changes that alter existing plates. Record every release in `CHANGELOG.md` and tag it. |
+| `build-tools/version.py` | `APP_VERSION` (semantic version): shown in the builder header and print/PDF title, and in the service-worker cache name. Never printed on the plate; from 1.0.1 it also appears at the bottom right of page 2 and later pages, opposite the form identifier "FORM 214V". Patch = fixes, minor = features, major = layout changes that alter existing plates. Record every release in `CHANGELOG.md` and tag it. |
 | `build-tools/finish_svg.py` | Renders flat SVG insignia at 300 dpi with a metal or embroidery finish (the Realistic insignia finish). `build.py` calls it and caches the rasters in `build-tools/finished/`; they are regenerated only when the SVG, the script or its parameters change. Needs Pillow, numpy, scipy and cairosvg. |
 | `build-tools/check_links.py` | Checks an exported PDF for internal link annotations, named destinations, and the absence of external URIs: `python3 build-tools/check_links.py file.pdf`. |
 
@@ -52,3 +52,7 @@ python3 build-tools/build.py
 ```
 
 Note: `build.py` reads its template, award list and `../assets` relative to its own folder, but still reads the ribbon, device, insignia and portrait graphics and `src/data/awards.json` from the shadowbox asset repository using absolute local paths (`/workspace/shadowbox-practice/repo/...`). That asset repository is not included here, so adjust the paths at the top of `build.py` to point at your copy of the assets (Python 3 with Pillow is required for some image dimensions).
+
+## Form 214V
+
+The keepsake is numbered **Form 214V**. Page 2 and every later explanation page show "FORM 214V" at the bottom left and the app version at the bottom right. Page 1 (the plate) carries no form number or version.

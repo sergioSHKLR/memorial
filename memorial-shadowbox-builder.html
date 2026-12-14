@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Memorial Shadowbox Builder v2 (300 DPI, 2-part)</title>
-<meta name="generator" content="Memorial Shadowbox Builder v1.0.0"><meta name="application-name" content="Memorial Shadowbox Builder">
+<meta name="generator" content="Memorial Shadowbox Builder v1.0.1"><meta name="application-name" content="Memorial Shadowbox Builder">
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
@@ -112,6 +112,11 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 @page{size:8.5in 11in;margin:0}
 @page plate{size:8.5in 11in;margin:0}
 @page notes{size:8.5in 11in;margin:.5in .55in}
+/* Form 214V identifier: bottom margin of page 2 and every later explanation page (page margin boxes). The plate uses @page plate, which has none. */
+@page notes{
+ @bottom-left{content:"FORM 214V";font-family:Montserrat,Arial,sans-serif;font-size:7pt;font-weight:600;letter-spacing:1.2px;color:#475569;vertical-align:top;padding-top:.12in}
+ @bottom-right{content:"v1.0.1";font-family:Montserrat,Arial,sans-serif;font-size:7pt;font-weight:600;letter-spacing:1.2px;color:#475569;vertical-align:top;padding-top:.12in}
+}
 @media print{
  html,body{background:#fff;display:block;height:auto;overflow:visible}
  .sidebar,.toolbar{display:none!important}
@@ -128,7 +133,7 @@ details.group[hidden]{display:none!important}
 </style></head><body class="view-both exp-both">
 <svg id="measure"><text id="mtext">x</text></svg>
 <aside class="sidebar">
-<h1>Memorial Shadowbox Builder <span style="font-size:.7rem;color:#94a3b8" id="appVer">v1.0.0 · 300 DPI</span></h1>
+<h1>Memorial Shadowbox Builder <span style="font-size:.7rem;color:#94a3b8" id="appVer">v1.0.1 · 300 DPI</span></h1>
 <div class="btnrow"><button class="primary" id="btnPreset">Load Practice Preset (ETC Sergio Schickler)</button><button id="btnSave">Save JSON</button><button id="btnLoadJson">Load JSON</button><button id="btnBlank">Blank</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div>
 
 <details class="group" open><summary>1 · Branch, Seals &amp; Suede Mat (Block 2)</summary><div class="gbody">
@@ -192,7 +197,7 @@ details.group[hidden]{display:none!important}
 <div class="row3"><label>Per row<select data-k="perRow"><option value="3">3 across</option><option value="4">4 across</option></select></label>
 <label>Ribbon size<select data-k="rackScale"><option value="actual">Actual size (1⅜ × ⅜ in)</option><option value="fit">Fit to plate</option></select><span class="hint" id="ribbonSizeInfo"></span></label>
 <label>Awards display / stage shows<select data-k="stageMode"><option value="rack">Ribbons only (Vector rack)</option><option value="split">Split: ribbon rack + full-size medals below</option><option value="medals">Medals only (medal awards as medals, others stay ribbons)</option><option value="custom">Custom image</option><option value="both">Both</option></select></label></div>
-<div class="row2"><label>Cutout size (portrait + right cutout)<select data-k="photoSizeMode"><option value="auto">Auto (largest 4:5 that fits)</option><option value="manual">Manual (slider)</option></select></label>
+<div class="row2"><label>Cutout size (portrait + right cutout)<select data-k="photoSizeMode"><option value="auto">Auto (prefers 2 × 3 in, 2:3)</option><option value="manual">Manual (slider)</option></select></label>
 <label>Manual cutout height<input type="range" data-k="photoSizeIn" min="2" max="4" step="0.125"><span class="hint" id="photoSizeV"></span></label></div>
 <div class="hint" id="layoutNote"></div>
 <div class="row2"><label>Stage height<select data-k="stageHMode"><option value="full">Full height</option><option value="auto">Auto (shrink-wrap to content, default)</option><option value="manual">Manual (slider)</option></select></label>
@@ -318,7 +323,7 @@ function applyBuiltinSeal(k){const g=S.slots[k];if(!g||g.custom)return;const b=b
 function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("rightSeal");}
 /* Opening dedication line above the branch name. Change the wording here; it is also editable per plate in the builder. */
 const DEFAULT_TITLE="In Honor of Faithful Service in the";
-const APP_VERSION="1.0.0";
+const APP_VERSION="1.0.1";
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"Non Sibi Sed Patriae",felt:"#121824",matchSuede:true,doubleMat:true,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
@@ -550,9 +555,9 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   const ro=R+bevelInset();reg(k,k==="leftSeal"?"Department of War seal":"Branch seal",ccx-ro,scy-ro,2*ro,2*ro);});
  const titleMax=W-2*(inset+(S.frame?60:95)+350+95);
  const TON=S.titleOn!==false&&(S.title||"").trim();let bY=top+70;
- if(TON){s+=T(cx,top+36,S.title.trim(),{size:38,fam:F_TITLE,w:500,ls:4,fill:"#334155",max:titleMax});bY=top+108;reg("title","Title line",cx-titleMax/2,top-4,titleMax,52);}
- s+=T(cx,bY,S.branchTitle,{size:64,fam:F_TITLE,w:700,ls:3,max:titleMax});
- let y=bY;if(S.motto.trim()){s+=T(cx,bY+62,S.motto,{size:44,fam:F_SERIF,st:"italic",fill:"#334155",max:titleMax});y=bY+62;}
+ if(TON){s+=T(cx,top+34,S.title.trim(),{size:52,fam:F_TITLE,w:500,ls:4,fill:"#334155",max:titleMax});bY=top+108;reg("title","Title line",cx-titleMax/2,top-4,titleMax,52);}
+ s+=T(cx,bY-4,S.branchTitle,{size:64,fam:F_TITLE,w:700,ls:3,max:titleMax});
+ let y=bY;if(S.motto.trim()){s+=T(cx,bY+68,S.motto,{size:58,fam:F_SERIF,st:"italic",fill:"#334155",max:titleMax});y=bY+62;}
  reg("heading","Branch heading & motto",cx-titleMax/2,TON?top+56:top+10,titleMax,y-(TON?top+56:top)+(TON?14:10));
  const sealBot=Math.max(...[sl.leftSeal,sl.rightSeal].map(g=>top+150+g.dy+Math.max(g.w,g.h)/2+bevelInset()+10));
  const lim=(yy,full)=>Math.min(full,(yy-48<sealBot)?titleMax:tm);
@@ -562,7 +567,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  HDRNOTE="";HDRON_LAST=HDRON;
  const fxS=Math.max(150,inset+(S.frame?50:80));
  // footer
- const spY=H-inset-(S.frame?(COMPACT?44:62):(COMPACT?70:95));const sponsor=[S.sponsorPrefix.trim(),S.sponsorName.trim()].filter(Boolean).join(" ");let footTop=spY-30;
+ const spY=H-inset-(S.frame?62:95);const sponsor=[S.sponsorPrefix.trim(),S.sponsorName.trim()].filter(Boolean).join(" ");let footTop=spY-30;
  const SIG=!!S.sigOn;
  if(!SIG){
  if(sponsor){s+=T(cx,spY,sponsor,{size:26,fam:F_SANS,w:600,fill:"#475569",max:Math.min(2100,tm)});reg("sponsor","Sponsor line",cx-700,spY-28,1400,36);}}
@@ -584,7 +589,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
 
  // ===== three-column row: portrait cutout | condensed summary | rank & rating cutout =====
  const FOOTCT=tributeText()?footTop+5:footTop+10;
- const PT=300/72,GUT=60,rowM=Math.max(110,fxS-40),FWROW=W-2*rowM,RAT=0.8,pm=bevelInset();
+ const PT=300/72,GUT=60,rowM=Math.max(110,fxS-40),FWROW=W-2*rowM,RAT=2/3,pm=bevelInset();
  const ov=(S.summaryText||"").trim();
  const sparas=HDRON?(ov?ov.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean):headerSummaryParas()):[];
  // text block: baseline of line i = startY+i*lh+size; visual block height h = (n-1)*lh+0.92*size
@@ -604,7 +609,8 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  const rmode=ROWFORCE==="tall"?"col":(ROWFORCE||(HDRON&&!pl.fits?"under":"col"));
  const ch=pl.ch,cw=chSel*RAT,lx=rowM,rx0=W-rowM-cw;
  // seal clearance for both cutouts
- let rowTopBase=y+(COMPACT?50:75);
+ const GM=(typeof GAPMIN==="number")?GAPMIN:75;
+ let rowTopBase=y+(COMPACT?34:GM);
  {const cc=[["leftSeal",inset+(S.frame?60:95)+175],["rightSeal",W-inset-(S.frame?60:95)-175]].map(([k,scx])=>{const g=sl[k];return {x:scx+g.dx,y:top+150+g.dy,r:Math.max(g.w,g.h)/2+8+bevelInset()};});
   const rd=(x0,yy)=>Math.min(...cc.map(c=>Math.hypot(Math.max(x0-c.x,0,c.x-(x0+cw)),Math.max(yy-c.y,0,c.y-(yy+ch)))-c.r));
   let g0=0;while(Math.min(rd(lx,rowTopBase),rd(rx0,rowTopBase))<60&&g0++<500)rowTopBase+=5;}
@@ -619,13 +625,13 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
  const extraTop=freeV>0?Math.min(freeV/(rmode==="under"?4:3),150):0;
  const py=rowTopBase+extraTop,px=lx,p={w:cw,h:ch};
  const ROWBOT=py+ch+UH;
- // left cutout: portrait (4:5)
+ // left cutout: portrait (2:3)
  const bk=S.matchSuede?"suede":"ivory";const lightBg=!S.matchSuede||isLight(S.felt);const lc=lightBg?"#5f6b7a":"#dbe3ec",lc2=lightBg?"#6b7785":"#c3cedb";
  const sp=sl.photo;
  clips+='<clipPath id="cPhoto"><rect x="'+px+'" y="'+py+'" width="'+cw+'" height="'+ch+'"/></clipPath>';
  s+=suedeWindow("photo",px,py,cw,ch,bk);
  if(sp.src){clips+='<clipPath id="cPhotoIn"><rect x="'+(px+pm)+'" y="'+(py+pm)+'" width="'+(cw-2*pm)+'" height="'+(ch-2*pm)+'"/></clipPath>';s+=imgEl(sp.src,px+pm,py+pm,cw-2*pm,ch-2*pm,"xMidYMid slice","cPhotoIn");}
- else if(S.guides)s+=T(px+cw/2,py+ch/2-6,"Veteran Photo",{size:26,fam:F_SANS,w:600,fill:lc})+T(px+cw/2,py+ch/2+32,(cw/300).toFixed(2)+" × "+(ch/300).toFixed(2)+" in (4:5)",{size:22,fam:F_SANS,w:500,fill:lc2});
+ else if(S.guides)s+=T(px+cw/2,py+ch/2-6,"Veteran Photo",{size:26,fam:F_SANS,w:600,fill:lc})+T(px+cw/2,py+ch/2+32,(cw/300).toFixed(2)+" × "+(ch/300).toFixed(2)+" in (2:3)",{size:22,fam:F_SANS,w:500,fill:lc2});
  reg("photo","Portrait",px,py,cw,ch);
  if(S.memoriam){clips+='<clipPath id="cRib"><rect x="'+px+'" y="'+py+'" width="260" height="260"/></clipPath>';s+='<g clip-path="url(#cRib)"><g transform="translate('+(px+95)+' '+(py+95)+') rotate(-45)"><rect x="-220" y="-28" width="440" height="56" fill="#111827" stroke="#b8933e" stroke-width="3"/>'+T(0,9,"In Memoriam",{size:24,fam:F_SANS,w:700,fill:"#f8fafc",ls:1.5})+'</g></g>';reg("memoriam","“In Memoriam” ribbon",px,py,200,200);}
  // right cutout: the rating badge (sleeve patch) or the collar device stacked over the rating / specialty mark
@@ -675,7 +681,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   }else if(hasHd){drawHead(py+ch/2-hd.h/2);}
  }
  ROWINFO={mode:rmode,tall:!!pl.tall,ch,cw,colW:pl.colW,pt:HDRINFO?HDRINFO.sizePt:0,rowTop:py,rowBot:ROWBOT,extraTop,rowTopBase};
- LAYNOTE="Row: "+(cw/300).toFixed(2)+" × "+(ch/300).toFixed(2)+" in cutouts ("+(pl.tall?"taller than 4:5, grown to fit the text":"4:5")+"), "+(HDRON?(rmode==="under"?"summary under the row (fallback).":"summary in the center column ("+(pl.colW/300).toFixed(2)+" in)."):"center column empty (summary off).");
+ LAYNOTE="Row: "+(cw/300).toFixed(2)+" × "+(ch/300).toFixed(2)+" in cutouts ("+(pl.tall?"taller than 2:3, grown to fit the text":"2:3")+"), "+(HDRON?(rmode==="under"?"summary under the row (fallback).":"summary in the center column ("+(pl.colW/300).toFixed(2)+" in)."):"center column empty (summary off).");
  // suede-wrapped awards stage
  let fx=fxS,fwid=W-2*fx;const fyFull=ROWBOT+75,fhFull=FOOTCT-75-fyFull;let fy=fyFull,fh=fhFull;
  const pad=COMPACT?14:40,aw=fwid-2*pad;let ah=fhFull-2*pad;const w1=sl.warfare1,w2=sl.warfare2,cu=sl.custom;
@@ -747,7 +753,7 @@ const top=inset+(S.frame?70:110);const sl=S.slots;
   if(S.summaryP1&&S.summaryP1Place!=="header"&&shm==="auto")fy=fyFull;
   {let belowNeed=0;
    if(!HDRON&&S.summaryP1&&S.summaryP1Place!=="header"&&S.summaryOn!==false&&shm==="auto"){const txt=summaryParas(true).join(" ");const maxW=Math.min(1950,W-2*fxS-160);let n=0,cur="";txt.split(/\s+/).filter(Boolean).forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(tw(tt,30,F_SERIF,500,"")<=maxW)cur=tt;else{if(cur)n++;cur=wd;}});if(cur)n++;belowNeed=n*42+10+60;}
-   FITSLACK=FOOTCT-ROWBOT0-belowNeed-STAGE_NEED-2*75;}
+   FITSLACK=FOOTCT-ROWBOT0-belowNeed-STAGE_NEED-2*GM;}
  }
  s+=suedeWindow("stage",fx,fy,fwid,fh,"suede");ah=fh-2*pad;
  // fit medals: scale medals down first if the content does not fit the stage height at true size
@@ -904,14 +910,12 @@ function shortForm(){const m=(ADDR.branches||{})[S.branch];if(!m)return "";
  return "";}
 function addressName(){const ln=lastNameOf(S.name);if(!ln)return "This "+(MEMBER[S.branch]||"service member");const f=shortForm();return f?f+" "+ln:ln;}
 function headerSummaryParas(){const W=true;const br=S.branch;const bname=BRANCH_NAME[br]||"U.S. armed forces";
- const named=!!(S.name||"").trim();const who=named?[S.rankTitle,S.name].filter(x=>(x||"").trim()).join(" "):"This "+(MEMBER[br]||"service member");
- const j=(S.joined||"").trim(),rt=(S.retired||"").trim();let open=who;
- if(j||rt)open+=" served in the "+bname+(j?" from "+dateWords(j):"")+(rt?(j?" to ":" until ")+dateWords(rt):"")+".";else open+=" served in the "+bname+".";
+ const who=addressName();const poss=who+"’s";
  const c=S.counters;let tot=ymd(c.active);if(S.addPrior){const p=ymd(c.prior);tot=[tot[0]+p[0],tot[1]+p[1],tot[2]+p[2]];tot[1]+=Math.floor(tot[2]/30);tot[2]%=30;tot[0]+=Math.floor(tot[1]/12);tot[1]%=12;}
  const fo=ymd(c.foreign),sea=ymd(c.sea);const has=v=>v.some(n=>n>0);
- let svc="";if(has(tot)){svc="That service totals "+durPhrase(tot,W);const inc=[];if(has(fo))inc.push(durPhrase(fo,W)+" of foreign service");if(has(sea))inc.push(durPhrase(sea,W)+" at sea");if(inc.length)svc+=", including "+joinAnd(inc);svc+=".";}
+ let svc="";if(has(tot)){svc=poss+" service totals "+durPhrase(tot,W);const inc=[];if(has(fo))inc.push(durPhrase(fo,W)+" of foreign service");if(has(sea))inc.push(durPhrase(sea,W)+" at sea");if(inc.length)svc+=", including "+joinAnd(inc);svc+=".";}
  else{const inc=[];if(has(fo))inc.push(durPhrase(fo,W)+" of foreign service");if(has(sea))inc.push(durPhrase(sea,W)+" at sea");if(inc.length)svc="The record shows "+joinAnd(inc)+".";}
- const out=[open,svc].filter(Boolean);
+ const out=[svc].filter(Boolean);
  const rack=S.rack.filter(it=>AW[it.id]);const cats={};let total=0;
  rack.forEach(it=>{const m=AWC.awards[it.id]||{cat:"campaign"};const n=repCount(it.id,it.dev);cats[m.cat]=(cats[m.cat]||0)+n;total+=n;});
  if(rack.length){const order=["personal","unit","campaign","conduct","marksman","foreign"];
@@ -935,7 +939,7 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="leftSeal")return sl.leftSeal.note||((sl.leftSeal.src||builtinSeal("leftSeal"))?"Seal of the Department of War, the cabinet department that oversees every branch of the U.S. armed forces.":"Reserved for the Department of War seal — the cabinet department that oversees every branch. Artwork not yet supplied.");
  if(k==="rightSeal")return sl.rightSeal.note||((sl.rightSeal.src||builtinSeal("rightSeal"))?b.seal:"Reserved for the branch seal. Artwork not yet supplied.");
  if(k==="heading")return "The branch "+who+" served in: "+S.branchTitle+(S.motto.trim()?", with its motto “"+S.motto.trim()+"”"+(b.meaning&&S.motto===b.motto?" — "+b.meaning:""):"")+". From DD-214 Block 2.";
- if(k==="photo")return sl.photo.note||(sl.photo.src?"Portrait of "+(displayName()||who)+".":"Space for a 4:5 portrait photograph. Photo not yet supplied.");
+ if(k==="photo")return sl.photo.note||(sl.photo.src?"Portrait of "+(displayName()||who)+".":"Space for a 2:3 portrait photograph. Photo not yet supplied.");
  if(k==="memoriam")return "Marks this plate as a memorial tribute.";
  if(k==="name"){let t="Name and grade as recorded on the DD-214 (Block 1, Blocks 4a/4b): "+(displayName()||"not yet entered")+".";if(S.callsign.trim())t+=" Known to "+({ARMY:"fellow soldiers",USMC:"fellow Marines",USAF:"fellow Airmen",USSF:"fellow Guardians"}[S.branch]||"shipmates")+" and friends as "+S.callsign.trim()+".";if(S.born.trim()||S.died.trim())t+=" "+[S.born.trim()&&"Born "+S.born.trim(),S.died.trim()&&"died "+S.died.trim()].filter(Boolean).join(", ")+".";return t;}
  if(k==="counters"&&HDRON_LAST)return "Plain-language summary of the service record, in place of the service counters. "+summaryParas(false).join(" ");
@@ -1148,7 +1152,7 @@ function buildNotes(){const sig=REGIONS.map(r=>r.key).join(",");if(sig===noteSig
  $("noteUI").innerHTML=REGIONS.map(r=>'<label><span>'+r.num+'. '+esc(r.title)+'</span><textarea data-n="'+r.key+'" placeholder="'+esc(autoText(r))+'">'+esc(S.notes[r.key]||"")+'</textarea></label>').join("");
  $("noteUI").querySelectorAll("[data-n]").forEach(t=>t.oninput=()=>{S.notes[t.dataset.n]=t.value;render(true);});}
 function updateSummaryUI(){const a=$("summaryAuto");if(a)a.textContent="Generated: "+(summaryParas(false).join(" ")||"(no data yet)");const n=$("summaryP1Note");if(n){n.textContent=S.summaryP1?(S.summaryP1Place==="header"?(HDRNOTE||""):(P1SUMNOTE||"")):"Off: page 1 stays unchanged.";n.style.color=/not shown|clipped|forces/.test(n.textContent)?"#fbbf24":"";}}
-let PINOVR="",RACKSCALED=false;
+let PINOVR="",RACKSCALED=false,GAPMIN=54;
 // Above & below needs ~0.9 in more stage height than a single row. If the page cannot carry it (ribbons would have to shrink, or the
 // page is still short at the minimum cutout size), fall back to Side by side above automatically, and keep it only if that fits.
 function render(notesOnly){if(notesOnly){renderCore(true);return;}
@@ -1163,7 +1167,7 @@ function renderCore(notesOnly){updateStripeUI();if(!notesOnly){
   const bad=MISSINGMEDALS.concat(MISMATCHMEDALS);if(bad.length){STAGEOVR="";pass();pass();MODENOTE="Light record (ribbons-only stage content "+(keepNeed/300).toFixed(2)+" in, under 2 in): Medals only would be the default, but clean medal photos are missing or do not match for "+bad.length+" of its medals ("+bad.slice(0,4).join("; ")+"), so Ribbons only is kept. Pick Medals only yourself to see labeled placeholders.";}
   else MODENOTE="Light record (ribbons-only stage content "+(keepNeed/300).toFixed(2)+" in, under 2 in): defaulted to Medals only. Pick an award mode yourself to override.";}
  else if(S.stageModeSet)MODENOTE="Award mode set by you; kept as chosen.";
- // cutout size: both cutouts always the same 4:5 size; Auto = largest that fits the page and the summary text
+ // cutout size: both cutouts always the same 2:3 size; Auto prefers 2 × 3 in (3 in tall) and may grow proportionally on lighter records
  const steps=[];for(let v=2;v<=4+1e-9;v+=0.125)steps.push(Math.round(v*300));
  const man=Math.max(600,Math.min(1200,(+S.photoSizeIn||3)*300));let capIdx=steps.length-1;if(pm){capIdx=0;steps.forEach((v,i)=>{if(v<=man+1)capIdx=i;});}
  PHOTO_PX=steps[0];pass();const baseC=COMPACTUSED;
@@ -1175,13 +1179,15 @@ function renderCore(notesOnly){updateStripeUI();if(!notesOnly){
   if(ok.length){if(pm)chosen=ok[0][0];else{
     // prefer 12 pt with a comfortable (>= 2.75 in) text column; otherwise the largest cutouts that fit at >= 10 pt
     const roomy=ok.filter(([i,q])=>!HDRON_LAST||q.colW>=825);const t12=roomy.find(([i,q])=>q.pt===12||!q.pt);
-    chosen=(t12&&steps[t12[0]]>=750)?t12[0]:(roomy.length?roomy[0][0]:ok[0][0]);}}}
+    chosen=(t12&&steps[t12[0]]>=750)?t12[0]:(roomy.length?roomy[0][0]:ok[0][0]);
+    // 2 x 3 in target: never go below 3 in tall when a size of 3 in or more fits the page and the summary
+    const T23=steps.indexOf(900);if(T23>=0&&steps[chosen]<900){const big=ok.filter(([i,q])=>steps[i]>=900);if(big.length)chosen=big[0][0];}}}}
  let tallUsed=false;
  if(chosen<0&&HDRON_LAST){ROWFORCE="tall";const v3=maxFeasible();if(v3>=0){chosen=v3;for(let i=v3;i>=0;i--){if(ROWPLAN(steps[i],true).colW>=825){chosen=i;break;}}tallUsed=true;}}
  if(chosen<0){ROWFORCE="under";const v2=maxFeasible();fell=true;chosen=v2>=0?v2:0;}
  ROWFORCE=fell?"under":(tallUsed?"tall":"col");PHOTO_PX=steps[chosen];pass();
  const f=v=>(v/300).toFixed(3).replace(/0$/,"");
- {const RI=ROWINFO;PHOTONOTE="Cutout size "+(pm?"Manual":"Auto")+": "+f(RI.cw)+" × "+f(RI.ch)+" in"+(RI.tall?" (grown taller than 4:5 so the summary fits the center column at 10 pt or more)":" (4:5)")+", both cutouts identical."+(pm&&Math.abs(PHOTO_PX-man)>1?" Your "+f(man)+" in height does not fit the page with the summary and awards stage, so "+f(PHOTO_PX)+" in was used.":"")+(fell?" The summary text could not fit the center column at 10 pt at any size that fits, so it runs full width under the row.":"")+(FITSLACK<0?" The page is still short by "+(-FITSLACK/300).toFixed(2)+" in at the minimum size.":"");}
+ {const RI=ROWINFO;PHOTONOTE="Cutout size "+(pm?"Manual":"Auto")+": "+f(RI.cw)+" × "+f(RI.ch)+" in"+(RI.tall?" (taller than 2:3, grown so the summary fits the center column at 10 pt or more)":" (2:3)")+", both cutouts identical."+(pm&&Math.abs(PHOTO_PX-man)>1?" Your "+f(man)+" in height does not fit the page with the summary and awards stage, so "+f(PHOTO_PX)+" in was used.":"")+(fell?" The summary text could not fit the center column at 10 pt at any size that fits, so it runs full width under the row.":"")+(FITSLACK<0?" The page is still short by "+(-FITSLACK/300).toFixed(2)+" in at the minimum size.":"");}
  }renderPage2();buildNotes();updateSummaryUI();updateLayoutNote();}
 function PHONOTE_RESET(){PHOTONOTE="";}
 function updateLayoutNote(){const n=$("layoutNote");if(n)n.textContent=[PHOTONOTE,LAYNOTE,RIGHTNOTE,MODENOTE,PINOVR?"Pin layout: Above & below does not fit this page (ribbons would shrink or the page would run short), so the pins were placed side by side above the ribbons.":"",RIGHTMODE==="stack"?collarSizeNote():""].filter(Boolean).join(" ");const v=$("photoSizeV");if(v)v.textContent=((+S.photoSizeIn||3)).toFixed(3).replace(/0$/,"")+" in tall";const sl=document.querySelector('[data-k="photoSizeIn"]');if(sl)sl.disabled=S.photoSizeMode!=="manual";

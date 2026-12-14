@@ -1,6 +1,14 @@
 # Changelog
 
-Versioning (semantic): bump the **patch** number for fixes, the **minor** number for new features, and the **major** number for layout changes that alter existing plates. The single source of truth is `APP_VERSION` in `build-tools/version.py`; `build-tools/build.py` injects it into the builder (sidebar header, `generator` meta tag, print/PDF title) and `build-tools/make_sw.py` puts it in the service-worker cache name. The version is never printed on a plate or explanation page. Update this file, rebuild (`build.py`, then `make_sw.py`), commit, and tag `vX.Y.Z`.
+Versioning (semantic): bump the **patch** number for fixes, the **minor** number for new features, and the **major** number for layout changes that alter existing plates. The single source of truth is `APP_VERSION` in `build-tools/version.py`; `build-tools/build.py` injects it into the builder (sidebar header, `generator` meta tag, print/PDF title) and `build-tools/make_sw.py` puts it in the service-worker cache name. The version is never printed on the plate; from 1.0.1 it also appears in the footer of page 2 and later pages. Update this file, rebuild (`build.py`, then `make_sw.py`), commit, and tag `vX.Y.Z`.
+
+## 1.0.1 — 2026-12-14
+
+- **Form 214V:** page 2 and every later explanation page now carry a small form identifier in the bottom margin, "FORM 214V" at the left and the version (v1.0.1) at the right. Page 1 (the plate) stays clean. The footer is drawn with CSS page margin boxes, so it never collides with the explanations or the pagination.
+- **Condensed page-1 summary:** no longer repeats the rank, full name, branch or service dates, which are already shown in the heading, the dates line and the header. It starts with the service length, using the short rank and last name, for example "Chief Schickler's service totals twenty years, eight months and one day, …". The full page-2 summary is unchanged.
+- **Cutouts 2:3:** the portrait and right cutouts are 2:3 (2 × 3 in) instead of 4:5. Auto prefers 2.00 × 3.00 in and grows proportionally on lighter records. The minimum vertical gaps were reduced from 0.25 in to 0.18 in so Sergio's preset reaches 2 × 3, and compact mode no longer lowers the footer.
+- **Header:** the title line ("In Honor of Faithful Service in the") and the motto are larger (about +37% and +32%); the branch name stays the largest line.
+- Version rule: the version may also print in the page-2+ footer.
 
 ## 1.0.0 — 2026-12-14
 
