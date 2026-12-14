@@ -2,6 +2,14 @@
 
 Versioning (semantic): bump the **patch** number for fixes, the **minor** number for new features, and the **major** number for layout changes that alter existing plates. The single source of truth is `APP_VERSION` in `build-tools/version.py`; `build-tools/build.py` injects it into the builder (sidebar header, `generator` meta tag, print/PDF title) and `build-tools/make_sw.py` puts it in the service-worker cache name. The version is never printed on the plate; from 1.0.1 it also appears in the footer of page 2 and later pages. Update this file, rebuild (`build.py`, then `make_sw.py`), commit, and tag `vX.Y.Z`.
 
+## 2.2.1 — 2026-12-14
+
+Patch: Department of War seal supplied by Sergio.
+
+- **DOW seal art:** the builder's Department of War seal is now Sergio's flat full-colour seal (assets/seal-dept-of-war.png, 960 px). Full colour, Navy tone and Grayscale crest styles are made from it at build time (600 px WebP, about the same size as the other seals).
+- **DOW mono line art (Outline style):** assets/crest-line/DOW.svg replaces the traced stand-in. It is made from that flat seal: colour regions quantised and traced with potrace, dark regions (navy ring with the lettering knocked out, eagle, wreath) filled and light regions (gold rims, stars, rays, arrows, head) outlined, all in currentColor with an outline of about 2.5 px at the 300 dpi export, so it sits at the weight of the mono branch seals. Lettering stays legible at 1.15 in.
+- His realistic 3D DOW render is stored as assets/seal-dept-of-war-3d.webp (900 px) for a possible realistic variant; the builder does not use it yet.
+
 ## 2.2.0 — 2026-12-14
 
 Minor: insignia box, rank display (sleeve badge), branch border colours, "Veteran of the United States <Branch>" header, mono crests. Unreleased 2.1.1 is folded in here.

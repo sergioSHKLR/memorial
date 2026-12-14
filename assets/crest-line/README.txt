@@ -7,3 +7,5 @@ Until art is supplied, Outline shows an edge trace of the full-color seal as a s
 Originals are kept in /workspace/crests-mono/orig; conversion script /workspace/crests-mono/mono.py.
 
 2.2.0: DOW.svg is a stand-in, not Sergio's art. No DOW SVG was among his files. It was traced from assets/seal-dept-of-war.png (colour regions + potrace, outlines in currentColor) to sit closer to the weight of the mono branch seals than the old faint edge trace. Replace it with his DOW art and rebuild. Script: /workspace/crests-mono/dow/.
+
+2.2.1: DOW.svg is now mono line art made from the flat full-colour DOW seal Sergio supplied (assets/seal-dept-of-war.png). Dark regions (navy ring, eagle, wreath) are filled and light regions (gold rims, stars, rays, arrows, eagle head) are outlined, all in currentColor. Script: /workspace/crests-mono/dow2/mono.py. assets/seal-dept-of-war-3d.webp is Sergio's realistic 3D DOW render (stored for a possible realistic variant, not used by the builder).
