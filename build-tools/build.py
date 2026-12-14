@@ -65,6 +65,8 @@ def embed_png(name,width=None,box=None,quality=92):
 seals={}
 for key,fn in {'DOW':'seal-dept-of-war.png','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
     seals[key]=embed_png(fn,box=600)
+if os.path.exists(os.path.join(ASSET_DIR,'seal-dhs.svg')):
+    seals['DHS']={'src':'data:image/svg+xml;base64,'+base64.b64encode(open(os.path.join(ASSET_DIR,'seal-dhs.svg'),'rb').read()).decode(),'ar':1.0}
 # ---- crest treatments (v2.1.0): navy single tone, grayscale and a traced outline, all made from the real seal art.
 # Line art supplied by Sergio can be dropped into assets/crest-line/<KEY>.svg|png (KEY = DOW, NAVY, ARMY, USMC, USAF, USSF, USCG) and is embedded as 'sealLine'.
 import numpy as np
@@ -87,18 +89,20 @@ def crest_variants(fn,box=600):
     out['outline']={'src':_webp_uri(_CI.fromarray(np.dstack([np.full_like(E,ink[0]),np.full_like(E,ink[1]),np.full_like(E,ink[2]),E*255]).clip(0,255).astype('uint8')),q=92),'ar':im.width/im.height}
     return out
 sealTone={}
-for key,fn in {'DOW':'seal-dept-of-war.png','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
+for key,fn in {'DOW':'seal-dept-of-war.png','DHS':'seal-dhs.png','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
     sealTone[key]=crest_variants(fn)
 sealLine={}
 _LD=os.path.join(ASSET_DIR,'crest-line')
 if os.path.isdir(_LD):
-    for key in ['DOW','NAVY','ARMY','USMC','USAF','USSF','USCG']:
+    for key in ['DOW','DHS','NAVY','ARMY','USMC','USAF','USSF','USCG']:
         for ext in ('svg','png','webp'):
             fp=os.path.join(_LD,key+'.'+ext)
             if os.path.exists(fp):
                 if ext=='svg': ar=ar_svg(fp)
                 else: _i=_CI.open(fp);ar=_i.width/_i.height
-                sealLine[key]={'src':uri(fp),'ar':ar};break
+                sealLine[key]={'src':uri(fp),'ar':ar}
+                if ext=='svg' and 'currentColor' in open(fp,encoding='utf-8').read(): sealLine[key]['tint']=True
+                break
 medals={}
 MJ={m['id']:m for m in json.load(open('/workspace/shadowbox-practice/repo/src/data/medals.json'))}
 from PIL import Image as _I
@@ -115,6 +119,16 @@ for k in ['e4-red','e5-red','e6-red','e6-gold','e7-gold']:
         png=cairosvg.svg2png(url=fp,output_height=1300)
         im=_PI.open(io.BytesIO(png)).convert('RGBA'); bio=io.BytesIO(); im.save(bio,'WEBP',lossless=True,quality=100,method=6)
         badges[k]={'src':'data:image/webp;base64,'+base64.b64encode(bio.getvalue()).decode(),'ar':im.width/im.height,'pw':im.width,'ph':im.height}
+sleeve={}
+_SD=os.path.join(ASSET_DIR,'sleeve')
+if os.path.isdir(_SD):
+    for _f in sorted(os.listdir(_SD)):
+        if _f.endswith('.svg'):
+            _k=_f[:-4].replace('_e-','-e')
+            _fp=os.path.join(_SD,_f)
+            try:
+                _png=cairosvg.svg2png(url=_fp,output_height=900);_im=_PI.open(io.BytesIO(_png)).convert('RGBA');_bb=_im.getchannel('A').getbbox();sleeve[_k]={'src':uri(_fp),'ar':_im.width/_im.height,'empty':_bb is None}
+            except Exception as _e: print('sleeve fail',_f,_e)
 
 # ---- finished ("Realistic") insignia: finish_svg.py renders each flat SVG at 300 dpi with a metal / embroidery finish.
 # Results are cached in build-tools/finished/ (committed) and only regenerated when the SVG, finish_svg.py or the parameters change.
@@ -144,7 +158,7 @@ _rp=os.path.join(FIN_DIR,'rating-strong.png')
 if os.path.exists(_rp):
     _m=json.load(open(os.path.join(FIN_DIR,'rating-strong.json')));_im=_PI.open(_rp).convert('RGBA');_b=io.BytesIO();_im.save(_b,'WEBP',lossless=True,quality=100,method=6)
     finished['rating']={'src':'data:image/webp;base64,'+base64.b64encode(_b.getvalue()).decode(),'aw':_m['art_w'],'ah':_m['art_h'],'pad':_m['pad'],'w':_m['w'],'h':_m['h']}
-assets={'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres}}
+assets={'sleeve':sleeve,'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres}}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'memorial-shadowbox-builder.html'),'w').write(out)

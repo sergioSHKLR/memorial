@@ -1,0 +1,5 @@
+Sleeve / enlisted rank insignia copied from Sergio's nametag repo (github.com/sergioSHKLR/nametag, ranks/<branch>_e-<grade>.svg), commit 6d014a0, cloned read-only to /workspace/nametape-src/nametag. Not modified.
+Branches: usa, usmc, usaf, uscg, ussf, usn, grades E-1 to E-9 (where present).
+Repo license note (README): "Free for veterans and non-profit leaders. Not for commercial resale." No per-file provenance is recorded there.
+The nametag Navy/Coast Guard badges show the eagle and chevrons but no rating specialty mark.
+Navy rating badges with the ET mark (E-4 to E-7) come from the shadowbox repo (public/incoming/patch-e*.svg) as in v1.
