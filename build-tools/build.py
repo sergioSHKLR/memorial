@@ -63,7 +63,8 @@ def embed_png(name,width=None,box=None,quality=92):
     buf=io.BytesIO(); im.save(buf,'WEBP',quality=quality,method=6)
     return {'src':'data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode(),'ar':im.width/im.height}
 seals={}
-for key,fn in {'DOW':'seal-dept-of-war.png','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
+# DOW: Full colour uses Sergio's 3D render (2.2.2); the flat seal stays the source of the mono line art.
+for key,fn in {'DOW':'seal-dept-of-war-3d.webp','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
     seals[key]=embed_png(fn,box=600)
 if os.path.exists(os.path.join(ASSET_DIR,'seal-dhs.svg')):
     seals['DHS']={'src':'data:image/svg+xml;base64,'+base64.b64encode(open(os.path.join(ASSET_DIR,'seal-dhs.svg'),'rb').read()).decode(),'ar':1.0}
@@ -89,7 +90,7 @@ def crest_variants(fn,box=600):
     out['outline']={'src':_webp_uri(_CI.fromarray(np.dstack([np.full_like(E,ink[0]),np.full_like(E,ink[1]),np.full_like(E,ink[2]),E*255]).clip(0,255).astype('uint8')),q=92),'ar':im.width/im.height}
     return out
 sealTone={}
-for key,fn in {'DOW':'seal-dept-of-war.png','DHS':'seal-dhs.png','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
+for key,fn in {'DOW':'seal-dept-of-war-3d.webp','DHS':'seal-dhs.png','NAVY':'seal-navy.png','ARMY':'seal-army.png','USMC':'seal-usmc.png','USAF':'seal-usaf.png','USSF':'seal-ussf.png','USCG':'seal-uscg.png'}.items():
     sealTone[key]=crest_variants(fn)
 sealLine={}
 _LD=os.path.join(ASSET_DIR,'crest-line')

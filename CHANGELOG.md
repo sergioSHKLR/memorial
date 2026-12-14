@@ -2,6 +2,14 @@
 
 Versioning (semantic): bump the **patch** number for fixes, the **minor** number for new features, and the **major** number for layout changes that alter existing plates. The single source of truth is `APP_VERSION` in `build-tools/version.py`; `build-tools/build.py` injects it into the builder (sidebar header, `generator` meta tag, print/PDF title) and `build-tools/make_sw.py` puts it in the service-worker cache name. The version is never printed on the plate; from 1.0.1 it also appears in the footer of page 2 and later pages. Update this file, rebuild (`build.py`, then `make_sw.py`), commit, and tag `vX.Y.Z`.
 
+## 2.2.2 — 2026-12-14
+
+Patch: 3D Department of War seal.
+
+- **Full color:** the Department of War seal is now Sergio's 3D realistic render (assets/seal-dept-of-war-3d.webp, 900 px), matching the 3D branch seals. Its background was already transparent, so no cut-out was needed.
+- **Navy tone and Grayscale:** now made from the same 3D render, which matches the branch seals treated the same way better than the flat seal.
+- **Outline:** unchanged, uses the mono line art assets/crest-line/DOW.svg made from the flat seal.
+
 ## 2.2.1 — 2026-12-14
 
 Patch: Department of War seal supplied by Sergio.
