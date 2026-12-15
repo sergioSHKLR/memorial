@@ -432,6 +432,8 @@ function deviceRow(dev){const nz=Object.entries(dev||{}).filter(([k,v])=>v>0);if
 function ribbonInner(a,dev){let s=a.repo&&ASSETS.ribbons[a.id]?ASSETS.ribbons[a.id]:stripesSVG(a)+'<rect x="0.25" y="0.25" width="'+(RW-0.5)+'" height="'+(RH-0.5)+'" fill="none" stroke="#000" stroke-opacity="0.55" stroke-width="0.5"/>';
  if(a.framed)s+='<rect x="1.6" y="1.6" width="'+(RW-3.2)+'" height="'+(RH-3.2)+'" fill="none" stroke="url(#mGold) #c9a227" stroke-width="3.2"/>';
  s+='<rect width="'+RW+'" height="'+RH+'" fill="url(#rSheen) none"/>';
+ // Ribbon weave (shadowbox overlay assets/ribbons/weave-mask.svg): above the ribbon colours and sheen, below the devices.
+ if(ASSETS.weave)s+='<rect class="ribbon-weave" width="'+RW+'" height="'+RH+'" fill="url(#ribbonWeave)" pointer-events="none"/>';
  dev=dev||{};const ov=deviceRow(dev)||repoOverlay(dev);if(ov)return s+ov;
  const gl=glyphs(dev).map(t=>({t}));if(!gl.length)return s;const gap=2;let tot=gl.reduce((t,g)=>t+glyphSVG(g.t,0).w,0)+gap*(gl.length-1);let sc=tot>RW-8?(RW-8)/tot:1;
  let x=RW/2-tot*sc/2;let out='<g transform="translate('+(RW/2)+' '+(RH/2)+') scale('+sc+') translate('+(-RW/2)+' '+(-RH/2)+')">';x=RW/2-tot/2;gl.forEach(g=>{const w=glyphSVG(g.t,0).w;out+=glyphSVG(g.t,x+w/2).svg;x+=w+gap;});return s+out+'</g>';}
@@ -545,6 +547,7 @@ function sealWindow(k,cx,cy,R){const acc=!!S.doubleMat,sec=S.secondary||"#c9a23f
  o+=accentCircle(k,cx,cy,R);
  return o;}
 function defs(){return '<defs>'+
+ (ASSETS.weave?'<pattern id="ribbonWeave" patternUnits="userSpaceOnUse" x="0" y="0" width="'+RW+'" height="'+RH+'" viewBox="'+ASSETS.weave.vb+'" preserveAspectRatio="none">'+ASSETS.weave.inner+'</pattern>':'')+
  '<linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c4415"/><stop offset=".18" stop-color="#e9cf78"/><stop offset=".42" stop-color="#b8933e"/><stop offset=".7" stop-color="#f6e3a1"/><stop offset="1" stop-color="#4f3a10"/></linearGradient>'+
  '<linearGradient id="gH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5c4415"/><stop offset=".18" stop-color="#e9cf78"/><stop offset=".42" stop-color="#b8933e"/><stop offset=".7" stop-color="#f6e3a1"/><stop offset="1" stop-color="#4f3a10"/></linearGradient>'+
  '<linearGradient id="gVr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5c4415"/><stop offset=".18" stop-color="#e9cf78"/><stop offset=".42" stop-color="#b8933e"/><stop offset=".7" stop-color="#f6e3a1"/><stop offset="1" stop-color="#4f3a10"/></linearGradient>'+

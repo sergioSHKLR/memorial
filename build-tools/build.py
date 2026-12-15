@@ -1,6 +1,7 @@
 
 import json,re,base64,os
 R='/workspace/shadowbox-practice/repo/public'
+ASSET_DIR_PRE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys_path_added=__import__('sys').path.insert(0,HERE)
 from version import APP_VERSION
@@ -21,6 +22,15 @@ def seamless(s):
     return re.sub(r'<path fill="(#[0-9a-fA-F]{6})" d=',lambda m:'<path fill="'+m.group(1)+'" stroke="'+m.group(1)+'" stroke-width="0.35" stroke-linejoin="miter" d=',s)
 ids=['jscm','ncm','arcom','jsam','nam','aam','jmua','nmuc','navy-e','ngcm','ndsm','acm','icm','gwotsm','hsm','ssdr','osr','nato','rifle','pistol']
 ribbons={i:seamless(inner(f'{R}/ribbons/{i}.svg')) for i in ids}
+# Ribbon weave overlay (shadowbox repo public/ribbons/weave-mask.svg, copied to assets/ribbons/weave-mask.svg).
+# Embedded once as an SVG <pattern> and painted over every drawn ribbon, above the colours and below the devices.
+_wv=open(os.path.join(ASSET_DIR_PRE,'assets','ribbons','weave-mask.svg')).read()
+_wv=re.sub(r'<!--.*?-->','',_wv,flags=re.S)
+_wvb=re.search(r'viewBox="([^"]+)"',_wv).group(1)
+_wvi=re.search(r'<svg[^>]*>(.*)</svg>',_wv,re.S).group(1)
+_wvi=re.sub(r'<clipPath.*?</clipPath>','',_wvi,flags=re.S).replace(' clip-path="url(#p.0)"','')
+_wvi=re.sub(r'<path fill="#000000" fill-opacity="0.0"[^>]*/>','',_wvi)
+weave={'vb':' '.join(_wvb.split()),'inner':_wvi}
 devs={os.path.splitext(f)[0]:inner(f'{R}/devices/{f}') for f in os.listdir(R+'/devices')}
 def ar_svg(p):
     s=open(p).read(4000)
@@ -159,7 +169,7 @@ _rp=os.path.join(FIN_DIR,'rating-strong.png')
 if os.path.exists(_rp):
     _m=json.load(open(os.path.join(FIN_DIR,'rating-strong.json')));_im=_PI.open(_rp).convert('RGBA');_b=io.BytesIO();_im.save(_b,'WEBP',lossless=True,quality=100,method=6)
     finished['rating']={'src':'data:image/webp;base64,'+base64.b64encode(_b.getvalue()).decode(),'aw':_m['art_w'],'ah':_m['art_h'],'pad':_m['pad'],'w':_m['w'],'h':_m['h']}
-assets={'sleeve':sleeve,'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres}}
+assets={'sleeve':sleeve,'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'weave':weave,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres}}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'memorial-shadowbox-builder.html'),'w').write(out)
