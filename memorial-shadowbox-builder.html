@@ -663,7 +663,11 @@ function photoOverlay(){const o=$("photoDrag"),F=PHOTOFRAME;if(!o)return;if(!F||
  o.style.display="block";o.style.left=(F.x/2550*100).toFixed(3)+"%";o.style.top=(F.y/3300*100).toFixed(3)+"%";o.style.width=(F.w/2550*100).toFixed(3)+"%";o.style.height=(F.h/3300*100).toFixed(3)+"%";o.style.borderRadius=F.oval?"50%":"0";}
 function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
  const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});const sl=S.slots;const notes=[];
- let s=defs();s+='<rect width="'+W+'" height="'+H+'" fill="'+PAPER+'"/>'+borderSVG();
+ let s=defs();s+='<rect width="'+W+'" height="'+H+'" fill="'+PAPER+'"/>';
+ // Scalloped plaque matching United as 1 SVG (lower panel, corner scoops ~0.27 in)
+ const sc=3.125, px=25.67*sc, py=561.68*sc, pw=764.55*sc, ph=495.11*sc, r=26.07*sc;
+ s+='<path d="M'+px+' '+(py+r)+' Q'+px+' '+py+' '+(px+r)+' '+py+' L'+(px+pw-r)+' '+py+' Q'+(px+pw)+' '+py+' '+(px+pw)+' '+(py+r)+' L'+(px+pw)+' '+(py+ph-r)+' Q'+(px+pw)+' '+(py+ph)+' '+(px+pw-r)+' '+(py+ph)+' L'+(px+r)+' '+(py+ph)+' Q'+px+' '+(py+ph)+' '+px+' '+(py+ph-r)+' Z" fill="#d9d9d9" fill-opacity="0.35"/>';
+ s+=borderSVG();
  // header: DOW seal | dedication, branch, motto | branch seal (1.15 in circles)
  const SD=k(110.39),scY=k(101.942);
  [["leftSeal",k(100.543),deptKey()==="DHS"?"DHS":"DEPT. OF WAR"],["rightSeal",k(715.457),"BRANCH"]].forEach(([key,scx,lab])=>{const g=sl[key];const src=crestSrc(key,g);const ccx=scx,ccy=scY;
