@@ -1,3 +1,9 @@
+## 3.2.0 — 2026-12-16
+
+Minor: header matches reference.
+
+- **Header:** tighter spacing and lighter weight to match the reference SVG.
+
 ## 3.1.9 — 2026-12-16
 
 Patch: lighter header.
