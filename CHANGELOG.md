@@ -1,3 +1,12 @@
+## 3.1.0 — 2026-12-16
+
+Minor: drop decorative layers.
+
+- **Oval:** portrait frame removed; photo is a plain rectangle.
+- **Marble / stock:** paper stock rendering removed from the plate.
+- **Silhouette:** kept.
+- **Flag:** previous flat SVG remains in the header.
+
 ## 3.0.2 — 2026-12-16
 
 Patch: header flag.
