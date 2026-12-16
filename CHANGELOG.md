@@ -1,3 +1,10 @@
+## 3.1.4 — 2026-12-16
+
+Patch: version string and oval placeholder.
+
+- **Placeholder:** oval photo area is now a rectangle.
+- **Version:** header shows 3.1.4.
+
 ## 3.1.3 — 2026-12-16
 
 Patch: remove remaining oval and border.
