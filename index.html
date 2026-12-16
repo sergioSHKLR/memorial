@@ -619,7 +619,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
  
  const BOXW=k(696),boxX=cx-BOXW/2;
- const orx=k(96),ory=k(144),ocx=cx,ocy=k(330),otop=ocy-ory,obot=ocy+ory,cutY=k(394);
+ const orx=k(96),ory=k(144),ocx=cx,ocy=k(360),otop=ocy-ory,obot=ocy+ory,cutY=k(394);
  const silList=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
  const sil=silList.find(x=>x.id===S.silhouette);
  if(sil&&sil.src){const ar=sil.ar||5.53,silW=Math.min(k(760),W-k(56)),silH=silW/ar,silX=(W-silW)/2,silY=cutY-silH+k(16);
@@ -634,10 +634,10 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
   reg("flag","Folded United States flag",cx-fw/2,fy,fw,fh,"center");}
  const hMax=BOXW,PT=300/72;
  const title="IN REMEMBRANCE OF";
- let tsz=28*PT;while(tsz>20*PT&&tw(title,tsz,F_TITLE,600,"")+title.length*8>hMax)tsz-=1;
+ let tsz=14*PT;while(tsz>20*PT&&tw(title,tsz,F_TITLE,600,"")+title.length*8>hMax)tsz-=1;
  s+=T(cx,k(100),title,{size:tsz,fam:F_TITLE,w:500,ls:6});
  const branchLine="A VETERAN OF "+((BRANCHES[S.branch]||BRANCHES.NAVY).title);
- let bsz=18*PT;while(bsz>12*PT&&tw(branchLine,bsz,F_SERIF,700,"")+branchLine.length*2>hMax)bsz-=1;
+ let bsz=9*PT;while(bsz>12*PT&&tw(branchLine,bsz,F_SERIF,700,"")+branchLine.length*2>hMax)bsz-=1;
  s+=T(cx,k(128),branchLine,{size:bsz,fam:F_SERIF,w:500,ls:1});
  s+=T(cx,k(150),"NOW IN HEAVENLY RANKS",{size:11*PT,fam:F_SERIF,w:500,ls:1});
  reg("heading","In Memoriam",cx-hMax/2,k(86),hMax,k(72));
