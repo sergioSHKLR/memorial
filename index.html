@@ -628,7 +628,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
   clips+='<filter id="silTint" color-interpolation-filters="sRGB"><feFlood flood-color="'+silTone()+'" result="flood"/><feComposite in="flood" in2="SourceAlpha" operator="in"/></filter>';
   s+='<image href="'+sil.src+'" x="'+silX.toFixed(1)+'" y="'+silY.toFixed(1)+'" width="'+silW.toFixed(1)+'" height="'+silH.toFixed(1)+'" preserveAspectRatio="xMidYMid meet" filter="url(#silTint)" opacity="'+silAlpha().toFixed(3)+'"/>';
   reg("silhouette",sil.label||"Silhouette",silX,silY,silW,silH);}
- s+=borderSVG();
+ 
  if(typeof ASSETS!=="undefined"&&ASSETS.flag&&ASSETS.flag.src){const fh=k(48),fw=fh*(ASSETS.flag.ar||2.1),fy=k(38);
   s+=imgEl(ASSETS.flag.src,cx-fw/2,fy,fw,fh,"xMidYMid meet");
   reg("flag","Folded United States flag",cx-fw/2,fy,fw,fh,"center");}
@@ -641,8 +641,8 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  s+=T(cx,k(164),branchLine,{size:bsz,fam:F_SERIF,w:700,ls:2});
  reg("heading","In Memoriam",cx-hMax/2,k(86),hMax,k(72));
  const g0=sl.photo||{src:"",ar:2/3},par=g0.ar||(2/3),hasP=!!g0.src;
- PHOTOFRAME={x:ocx-orx,y:otop,w:orx*2,h:ory*2,oval:true,has:hasP,ar:par};
- clips+='<clipPath id="cPhoto"><ellipse cx="'+ocx+'" cy="'+ocy+'" rx="'+orx+'" ry="'+ory+'"/></clipPath>';
+ PHOTOFRAME={x:ocx-orx,y:otop,w:orx*2,h:ory*2,oval:false,has:hasP,ar:par};
+ clips+='<clipPath id="cPhoto"><rect x="'+(ocx-orx)+'" y="'+otop+'" width="'+(orx*2)+'" height="'+(ory*2)+'"/></clipPath>';
  if(hasP){const L=photoLayout(orx*2,ory*2,par);
   s+='<image id="photoImg" href="'+g0.src+'" x="'+(ocx-L.w/2+L.dx).toFixed(1)+'" y="'+(ocy-L.h/2+L.dy).toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';}
  else{s+='<ellipse cx="'+ocx+'" cy="'+ocy+'" rx="'+orx+'" ry="'+ory+'" fill="#e7e1d4" fill-opacity="0.55"/>';
