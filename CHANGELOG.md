@@ -1,3 +1,9 @@
+## 3.2.3 — 2026-12-16
+
+Patch: header font halved.
+
+- **Header:** title starts at 14pt, branch at 9pt, heavenly ranks at 7pt.
+
 ## 3.2.2 — 2026-12-16
 
 Patch: tighter header, photo raised.
