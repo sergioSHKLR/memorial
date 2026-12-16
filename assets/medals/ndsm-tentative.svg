@@ -8,7 +8,7 @@
     <circle cx="110" cy="176" r="20" fill="none" stroke="#000000" stroke-width="10" />
     <circle cx="110" cy="176" r="20" fill="none" stroke="#C29200" stroke-width="4" />
   </g>
-  <g id="ndsm-ribbon">
+  <g id="ndsm-suspension-ribbon">
     <g clip-path="url(#drape-clip)">
       <rect x="35" y="10" width="47.73" height="164" fill="#BA0C2F" />
       <rect x="82.73" y="10" width="3.41" height="164" fill="#FFFFFF" />
@@ -30,5 +30,6 @@
   <g id="ndsm-planchet">
     <circle cx="110" cy="290" r="88" fill="#C29200" stroke="#000000" stroke-width="3" />
     <circle cx="110" cy="290" r="83" fill="none" stroke="#000000" stroke-width="1.5" />
+    <g id="obverse-artwork"></g>
   </g>
 </svg>
