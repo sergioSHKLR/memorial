@@ -276,8 +276,8 @@ const SLOTDEF={
  leftSeal:{label:"Left seal (Department of War)",w:350,h:350},
  rightSeal:{label:"Right seal (Branch)",w:350,h:350},
  photo:{label:"Veteran photo",w:600,h:600},
- collar:{label:"Collar / rank device (Block 4a/4b)",w:825,h:450},
- rating:{label:"Rating / specialty mark (Block 4a / 11)",w:825,h:450},
+ collar:{label:"Collar / rank device",w:825,h:450},
+ rating:{label:"Rating / specialty mark",w:825,h:450},
  warfare1:{label:"Warfare / insignia pin 1 (insignia box, top pin)",w:750,h:270},
  warfare2:{label:"Warfare / insignia pin 2 (insignia box)",w:750,h:270},
  warfare3:{label:"Warfare / insignia pin 3 (optional, insignia box)",w:750,h:270},
@@ -287,15 +287,15 @@ const SLOTDEF={
 /* ---------- per-branch insignia vocabulary ---------- */
 function voc(){const br=S.branch,c=S.corps||"enlisted",off=c!=="enlisted",war=c==="warrant";const sea=br==="NAVY"||br==="USCG";let rankTitle,rankNote,specTitle,specNote;
  if(off){rankTitle=war?"Warrant officer rank insignia (collar device)":"Officer rank insignia (collar device)";
-  rankNote=(war?"Warrant officer":"Officer")+" rank insignia for the grade shown in DD-214 Block 4a/4b: the collar device (bars, leaves, eagles or stars), which some uniforms also repeat on the shoulder or sleeve.";}
+  rankNote=(war?"Warrant officer":"Officer")+" rank insignia for the grade shown in pay grade: the collar device (bars, leaves, eagles or stars), which some uniforms also repeat on the shoulder or sleeve.";}
  else{rankTitle="Rank insignia (collar device)";
-  rankNote=(sea?"Rate":"Rank")+" insignia for the "+(sea?"pay grade":"enlisted pay grade")+" shown in DD-214 Block 4a/4b: the enlisted collar rank device"+(sea?", or the anchor collar device worn by chief petty officers":"")+". This window holds the collar device only.";}
- if(sea&&off){specTitle="Specialty / designator mark (optional)";specNote="Optional specialty or designator mark for the officer community listed in DD-214 Block 11.";}
+  rankNote=(sea?"Rate":"Rank")+" insignia for the "+(sea?"pay grade":"enlisted pay grade")+" shown in pay grade: the enlisted collar rank device"+(sea?", or the anchor collar device worn by chief petty officers":"")+". This window holds the collar device only.";}
+ if(sea&&off){specTitle="Specialty / designator mark (optional)";specNote="Optional specialty or designator mark for the officer community listed in specialty.";}
  else if(sea){specTitle="Rating mark";specNote="Rating (specialty) mark for the job shown in DD-214 Block 4a and Block 11.";}
- else if(br==="ARMY"){specTitle="Branch insignia / MOS badge";specNote="Army branch insignia or specialty badge for the military occupational specialty (MOS) listed in DD-214 Block 11, Primary Specialty.";}
- else if(br==="USMC"){specTitle="MOS badge (optional)";specNote="Marine Corps occupational specialty (MOS) badge, optional. Marines are identified by a four-digit MOS code in DD-214 Block 11.";}
- else if(br==="USAF"){specTitle="Occupational badge (AFSC)";specNote="Air Force occupational badge for the Air Force Specialty Code (AFSC) listed in DD-214 Block 11.";}
- else{specTitle="Specialty badge (specialty code)";specNote="Space Force specialty badge for the specialty code listed in DD-214 Block 11.";}
+ else if(br==="ARMY"){specTitle="Branch insignia / MOS badge";specNote="Army branch insignia or specialty badge for the military occupational specialty (MOS) listed in specialty, Primary Specialty.";}
+ else if(br==="USMC"){specTitle="MOS badge (optional)";specNote="Marine Corps occupational specialty (MOS) badge, optional. Marines are identified by a four-digit MOS code in specialty.";}
+ else if(br==="USAF"){specTitle="Occupational badge (AFSC)";specNote="Air Force occupational badge for the Air Force Specialty Code (AFSC) listed in specialty.";}
+ else{specTitle="Specialty badge (specialty code)";specNote="Space Force specialty badge for the specialty code listed in specialty.";}
  return {rankTitle,rankNote,specTitle,specNote};}
 function rankPh(){const off=(S.corps||"enlisted")!=="enlisted";const t={NAVY:["Chief Electronics Technician","Lieutenant"],ARMY:["Sergeant First Class","Captain"],USMC:["Gunnery Sergeant","Captain"],USAF:["Master Sergeant","Captain"],USSF:["Master Sergeant","Captain"],USCG:["Chief Petty Officer","Lieutenant"]}[S.branch]||["Rank","Rank"];return off?t[1]:t[0];}
 function specShown(){const m=S.specCutout||"auto";if(m==="show")return true;if(m==="hide")return false;return !(S.branch==="USMC"&&!(S.slots.rating&&S.slots.rating.src));}
