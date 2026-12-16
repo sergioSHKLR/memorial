@@ -1,3 +1,9 @@
+## 3.1.8 — 2026-12-16
+
+Patch: header clear of photo.
+
+- **Header:** title, branch, and heavenly ranks lines moved up; photo starts lower so they no longer overlap.
+
 ## 3.1.7 — 2026-12-16
 
 Patch: silhouette recolor.
