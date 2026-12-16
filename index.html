@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Memorial Shadowbox Builder v2 (300 DPI, 2-part)</title>
-<meta name="generator" content="Memorial Shadowbox Builder v3.1.4"><meta name="application-name" content="Memorial Shadowbox Builder">
+<meta name="generator" content="Memorial Shadowbox Builder v3.1.2"><meta name="application-name" content="Memorial Shadowbox Builder">
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
@@ -144,7 +144,7 @@ details.group[hidden]{display:none!important}
 </style></head><body class="view-both exp-both">
 <svg id="measure"><text id="mtext">x</text></svg>
 <aside class="sidebar">
-<h1>Memorial Shadowbox Builder <span style="font-size:.7rem;color:#94a3b8" id="appVer">v3.1.4 · 300 DPI</span></h1>
+<h1>Memorial Shadowbox Builder <span style="font-size:.7rem;color:#94a3b8" id="appVer">v3.1.2 · 300 DPI</span></h1>
 <div class="btnrow"><button id="btnSave">Save JSON</button><button id="btnLoadJson">Load JSON</button><button id="btnBlank">Blank</button><button id="btnPreset">Load sample rack</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div>
 
 <details class="group"><summary>Branch</summary><div class="gbody">
@@ -307,7 +307,7 @@ function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("righ
 /* Opening dedication line above the branch name. Change the wording here; it is also editable per plate in the builder. */
 const DEFAULT_TITLE="Proudly Served in the",TITLE_OLD="In Honor of Faithful Service in the",TITLE_MEM="In Memoriam";
 const TRIBUTE_OLD="On behalf of a grateful community, we honor your selfless service to our nation.",TRIBUTE_DEF="On behalf of a grateful community, we honor his/her selfless service to our country.";
-const APP_VERSION="3.1.4";
+const APP_VERSION="3.1.2";
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ww2-ground",silBright:0.62,silAlpha:1,stock:"marble",sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
@@ -633,12 +633,13 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
   s+=imgEl(ASSETS.flag.src,cx-fw/2,fy,fw,fh,"xMidYMid meet");
   reg("flag","Folded United States flag",cx-fw/2,fy,fw,fh,"center");}
  const hMax=BOXW,PT=300/72;
- const title="IN MEMORIAM";
+ const title="IN REMEMBRANCE OF";
  let tsz=28*PT;while(tsz>20*PT&&tw(title,tsz,F_TITLE,600,"")+title.length*8>hMax)tsz-=1;
  s+=T(cx,k(130),title,{size:tsz,fam:F_TITLE,w:600,ls:8});
- const branchLine="VETERAN OF THE "+((BRANCHES[S.branch]||BRANCHES.NAVY).title);
+ const branchLine="A VETERAN OF "+((BRANCHES[S.branch]||BRANCHES.NAVY).title);
  let bsz=18*PT;while(bsz>12*PT&&tw(branchLine,bsz,F_SERIF,700,"")+branchLine.length*2>hMax)bsz-=1;
  s+=T(cx,k(164),branchLine,{size:bsz,fam:F_SERIF,w:700,ls:2});
+ s+=T(cx,k(190),"NOW IN HEAVENLY RANKS",{size:14*PT,fam:F_SERIF,w:600,ls:2});
  reg("heading","In Memoriam",cx-hMax/2,k(86),hMax,k(72));
  const g0=sl.photo||{src:"",ar:2/3},par=g0.ar||(2/3),hasP=!!g0.src;
  PHOTOFRAME={x:ocx-orx,y:otop,w:orx*2,h:ory*2,oval:false,has:hasP,ar:par};
