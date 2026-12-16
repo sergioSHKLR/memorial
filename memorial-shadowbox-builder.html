@@ -171,10 +171,7 @@ details.group[hidden]{display:none!important}
 <div class="hint">One silhouette, chosen by the family, sits behind the oval. These nine scenes are the low-resolution sheet (World War II, Korea/Vietnam, Gulf War to today; ground, naval, and air). The vector redraw comes later. Brightness lifts the figures off black. From that scene’s ground line, the same shade continues down the page. Opacity fades the figures and that curtain together.</div>
 </div></details>
 
-<details class="group"><summary>Page stock</summary><div class="gbody">
-<label>Paper<select data-k="stock"><option value="marble">Marble</option><option value="plain">Plain</option><option value="cream">Cream</option></select></label>
-<div class="hint">Plain, cream, and marble are the paper in the preview. Print and the PNG leave the stock off, so the certificate can be printed on that paper.</div>
-</div></details>
+
 
 <details class="group"><summary>Narrative</summary><div class="gbody">
 <label class="chk"><input type="checkbox" data-k="narrOn" checked> Show the narrative on the plate</label>
@@ -314,7 +311,7 @@ const APP_VERSION="3.0.0";
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ww2-ground",silBright:0.62,silAlpha:1,stock:"marble",sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
- tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true};}
+ tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
