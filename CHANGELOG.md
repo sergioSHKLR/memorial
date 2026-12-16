@@ -1,3 +1,10 @@
+## 3.1.3 — 2026-12-16
+
+Patch: remove remaining oval and border.
+
+- **Photo:** clip changed from ellipse to rectangle.
+- **Border:** borderSVG() call removed.
+
 ## 3.1.2 — 2026-12-16
 
 Patch: serve builder at root.
