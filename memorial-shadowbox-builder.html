@@ -620,10 +620,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  clips+='<clipPath id="paperClip"><path d="'+bpath+'"/></clipPath>';
  let s=defs();
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
- const stock=(S.stock==="plain"||S.stock==="cream"||S.stock==="marble")?S.stock:"marble";
- if(stock==="cream")s+='<rect class="plateStock" x="0" y="0" width="'+W+'" height="'+H+'" fill="#f4efe4" clip-path="url(#paperClip)"/>';
- else if(stock==="marble"&&typeof ASSETS!=="undefined"&&ASSETS.marble)s+='<image class="plateMarble plateStock" href="'+ASSETS.marble+'" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#paperClip)"/>';
- else if(stock==="marble")s+='<path class="plateStock" d="'+bpath+'" fill="#f4f0e6"/>';
+ 
  const BOXW=k(696),boxX=cx-BOXW/2;
  const orx=k(96),ory=k(144),ocx=cx,ocy=k(320),otop=ocy-ory,obot=ocy+ory,cutY=k(394);
  const silList=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
@@ -653,8 +650,8 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
   s+='<image id="photoImg" href="'+g0.src+'" x="'+(ocx-L.w/2+L.dx).toFixed(1)+'" y="'+(ocy-L.h/2+L.dy).toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';}
  else{s+='<ellipse cx="'+ocx+'" cy="'+ocy+'" rx="'+orx+'" ry="'+ory+'" fill="#e7e1d4" fill-opacity="0.55"/>';
   if(S.guides)s+=T(ocx,ocy-6,"Photograph",{size:32,fam:F_SANS,w:600,fill:"#7b7368"})+T(ocx,ocy+28,"2.00 × 3.00 in",{size:22,fam:F_SANS,w:500,fill:"#8a8276"});}
- reg("photo","Oval portrait",ocx-orx,otop,orx*2,ory*2,"center");
- s+=ovalSVG();
+ reg("photo","Portrait",ocx-orx,otop,orx*2,ory*2,"center");
+ 
  const lines=[];
  const rn=[(S.rankTitle||"").trim(),(S.name||"").trim()].filter(Boolean).join(" ")+((S.suffix||"").trim()?", "+S.suffix.trim():"");
  if(rn)lines.push({t:rn,size:20*PT,fam:F_SERIF,w:700,fill:"#1b2432",kind:"name"});
