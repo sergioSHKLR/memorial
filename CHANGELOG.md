@@ -1,3 +1,9 @@
+## 3.1.7 — 2026-12-16
+
+Patch: silhouette recolor.
+
+- **Silhouettes:** all nine era/domain PNGs recolored from tan to grey.
+
 ## 3.1.6 — 2026-12-16
 
 Patch: footer split.
