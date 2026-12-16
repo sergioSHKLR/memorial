@@ -672,18 +672,21 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  if(nameDrawn)reg("name",rn||"Name",boxX,nameTop,BOXW,Math.max(28,(dateDrawn?dateTop:nameBot)-nameTop));
  if(dateDrawn)reg("dates","Dates",boxX,dateTop-4,BOXW,nameBot-dateTop);
  const sq=150,sqY=k(969),logoX=k(66),qrX=k(702);
- const textL=logoX+sq+20,textR=qrX-20,textW=textR-textL,textC=(textL+textR)/2;
- const trib=tributeText();
- const foot=[];
  const FPT=300/72;
- if(trib)foot.push({t:trib,size:11*FPT,fam:F_SERIF,st:"italic",w:500,fill:"#1b2432"});
+ // Left: sponsor
  const spName=(S.sponsorName||"").trim();
- if(spName)foot.push({t:spName,size:9.5*FPT,fam:F_SANS,w:600,fill:"#334155"});
- foot.push({t:"Commemorative keepsake, not an official or government document.",size:8*FPT,fam:F_SANS,w:500,fill:"#9a9488"});
- foot.forEach(l=>{let sz=l.size;while(sz>8*FPT&&tw(l.t,sz,l.fam,l.w,l.st||"")>textW)sz-=1;l.sz=sz;});
- const footH=foot.reduce((q,l)=>q+l.sz*1.15,0);
- let fy=sqY+(sq-footH)/2;
- foot.forEach(l=>{fy+=l.sz;s+=T(textC,fy,l.t,{size:l.sz,fam:l.fam,w:l.w,st:l.st,fill:l.fill,max:textW});fy+=l.sz*0.15;});
+ const leftW=k(280);
+ if(spName){
+  let sz=11*FPT;
+  while(sz>8*FPT&&tw(spName,sz,F_SANS,600,"")>leftW)sz-=1;
+  s+=T(logoX+sq+20,sqY+sq/2,spName,{size:sz,fam:F_SANS,w:600,fill:"#334155",anchor:"start",max:leftW});
+ }
+ // Right: disclaimer next to QR
+ const disc="Commemorative keepsake, not an official or government document.";
+ const rightW=k(200);
+ let dsz=8*FPT;
+ while(dsz>6*FPT&&tw(disc,dsz,F_SANS,500,"")>rightW)dsz-=1;
+ s+=T(qrX-20,sqY+sq/2,disc,{size:dsz,fam:F_SANS,w:500,fill:"#9a9488",anchor:"end",max:rightW});
  if(trib)reg("tribute","Tribute",textL,sqY,textW,sq*0.4);
  if(spName)reg("sponsor","Sponsor",textL,sqY+sq*0.28,textW,sq*0.3);
  reg("disclaimer","Disclaimer",textL,sqY+sq*0.62,textW,sq*0.34);
