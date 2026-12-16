@@ -1,3 +1,10 @@
+## 3.1.5 — 2026-12-16
+
+Patch: header text.
+
+- **Header:** “IN REMEMBRANCE OF” / “A VETERAN OF [BRANCH]” / “NOW IN HEAVENLY RANKS”.
+- **Silhouette:** color is baked into the PNG assets. A grey recolor is a separate asset task.
+
 ## 3.1.4 — 2026-12-16
 
 Patch: version string and oval placeholder.
