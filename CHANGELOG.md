@@ -1,3 +1,9 @@
+## 3.1.2 — 2026-12-16
+
+Patch: serve builder at root.
+
+- **Root:** `index.html` is now the builder. No redirect.
+
 ## 3.1.1 — 2026-12-16
 
 Patch: remove border and stock controls.
