@@ -1,3 +1,9 @@
+## 3.0.2 — 2026-12-16
+
+Patch: header flag.
+
+- **Flag:** raster folded flag replaced with the approved flat SVG (bowed sides, rounded corners, navy field, white stars).
+
 ## 3.0.1 — 2026-12-16
 
 Patch: cleanup and asset collection.
