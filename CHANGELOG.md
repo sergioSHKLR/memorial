@@ -1,3 +1,9 @@
+## 3.1.6 — 2026-12-16
+
+Patch: footer split.
+
+- **Footer:** sponsor name on the left, disclaimer on the right (next to the QR square). Tribute line removed.
+
 ## 3.1.5 — 2026-12-16
 
 Patch: header text.
