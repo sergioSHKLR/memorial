@@ -619,7 +619,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
  
  const BOXW=k(696),boxX=cx-BOXW/2;
- const orx=k(96),ory=k(144),ocx=cx,ocy=k(360),otop=ocy-ory,obot=ocy+ory,cutY=k(394);
+ const orx=k(96),ory=k(144),ocx=cx,ocy=k(330),otop=ocy-ory,obot=ocy+ory,cutY=k(394);
  const silList=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
  const sil=silList.find(x=>x.id===S.silhouette);
  if(sil&&sil.src){const ar=sil.ar||5.53,silW=Math.min(k(760),W-k(56)),silH=silW/ar,silX=(W-silW)/2,silY=cutY-silH+k(16);
