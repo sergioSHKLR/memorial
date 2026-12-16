@@ -1,3 +1,11 @@
+## 3.0.1 — 2026-12-16
+
+Patch: cleanup and asset collection.
+
+- **Labels:** remaining DD-214 block number references removed from slot definitions.
+- **Assets:** Navy marksmanship ribbon SVGs collected from Wikimedia (base, Sharpshooter with S, Expert with E) for rifle and pistol. Not yet wired into the builder.
+- **Repo:** loose reference files removed from root; `.gitignore` updated.
+
 # Changelog
 
 Versioning (semantic): bump the **patch** number for fixes, the **minor** number for new features, and the **major** number for layout changes that alter existing plates. The single source of truth is `APP_VERSION` in `build-tools/version.py`; `build-tools/build.py` injects it into the builder (sidebar header, `generator` meta tag, print/PDF title) and `build-tools/make_sw.py` puts it in the service-worker cache name. The version is never printed on the plate; from 1.0.1 it also appears in the footer of page 2 and later pages. Update this file, rebuild (`build.py`, then `make_sw.py`), commit, and tag `vX.Y.Z`.
