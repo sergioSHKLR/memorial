@@ -1,3 +1,10 @@
+## 3.1.1 — 2026-12-16
+
+Patch: remove border and stock controls.
+
+- **Border preset:** removed from state.
+- **Page stock:** UI section removed.
+
 ## 3.1.0 — 2026-12-16
 
 Minor: drop decorative layers.
