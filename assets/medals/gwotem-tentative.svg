@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 422" width="220" height="422">
+  <defs>
+    <clipPath id="drape-clip">
+      <path d="M35,10 L185,10 L185,130 Q174,152 124,172 Q110,176 96,172 Q46,152 35,130 Z" />
+    </clipPath>
+  </defs>
+  <g id="suspension-ring">
+    <circle cx="110" cy="176" r="20" fill="none" stroke="#000000" stroke-width="10" />
+    <circle cx="110" cy="176" r="20" fill="none" stroke="#C29200" stroke-width="4" />
+  </g>
+  <g id="gwotem-ribbon">
+    <g clip-path="url(#drape-clip)">
+      <rect x="35" y="10" width="150" height="164" fill="#0033A0" />
+    </g>
+    <path d="M35,10 L185,10 L185,130 Q174,152 124,172 Q110,176 96,172 Q46,152 35,130 Z" fill="none" stroke="#000000" stroke-width="3" stroke-linejoin="round" />
+  </g>
+  <g id="suspension-stud" transform="translate(0, -6)">
+    <path d="M 103,196 A 7,7 0 0,1 117,196 L 117,212 L 110,217 L 103,212 Z" fill="#C29200" stroke="#000000" stroke-width="3" stroke-linejoin="round" />
+  </g>
+  <g id="gwotem-planchet">
+    <circle cx="110" cy="290" r="88" fill="#C29200" stroke="#000000" stroke-width="3" />
+    <circle cx="110" cy="290" r="83" fill="none" stroke="#000000" stroke-width="1.5" />
+  </g>
+</svg>
