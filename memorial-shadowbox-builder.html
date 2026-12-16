@@ -630,7 +630,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
   s+='<image href="'+sil.src+'" x="'+silX.toFixed(1)+'" y="'+silY.toFixed(1)+'" width="'+silW.toFixed(1)+'" height="'+silH.toFixed(1)+'" preserveAspectRatio="xMidYMid meet" filter="url(#silTint)" opacity="'+silAlpha().toFixed(3)+'"/>';
   reg("silhouette",sil.label||"Silhouette",silX,silY,silW,silH);}
  
- if(typeof ASSETS!=="undefined"&&ASSETS.flag&&ASSETS.flag.src){const fh=k(30),fw=fh*(ASSETS.flag.ar||2.1),fy=k(16);
+ if(typeof ASSETS!=="undefined"&&ASSETS.flag&&ASSETS.flag.src){const fh=k(36),fw=fh*(ASSETS.flag.ar||2.1),fy=k(28);
   s+=imgEl(ASSETS.flag.src,cx-fw/2,fy,fw,fh,"xMidYMid meet");
   reg("flag","Folded United States flag",cx-fw/2,fy,fw,fh,"center");}
  const hMax=BOXW,PT=300/72;
@@ -646,7 +646,10 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  PHOTOFRAME={x:ocx-orx,y:otop,w:orx*2,h:ory*2,oval:false,has:hasP,ar:par};
  clips+='<clipPath id="cPhoto"><rect x="'+(ocx-orx)+'" y="'+otop+'" width="'+(orx*2)+'" height="'+(ory*2)+'"/></clipPath>';
  if(hasP){const L=photoLayout(orx*2,ory*2,par);
-  s+='<image id="photoImg" href="'+g0.src+'" x="'+(ocx-L.w/2+L.dx).toFixed(1)+'" y="'+(ocy-L.h/2+L.dy).toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';}
+  s+='<image id="photoImg" href="'+g0.src+'" x="'+(ocx-L.w/2+L.dx).toFixed(1)+'" y="'+(ocy-L.h/2+L.dy).toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';
+  // Black satin mourning strip
+  const stripW=orx*0.35;
+  s+='<polygon points="'+(ocx-orx)+','+(otop+ory*0.3)+' '+(ocx-orx+stripW)+','+otop+' '+(ocx+orx)+','+(otop+ory*0.7)+' '+(ocx+orx-stripW)+','+(otop+ory)+'" fill="#000000" clip-path="url(#cPhoto)"/>';}
  else{s+='<rect x="'+(ocx-orx)+'" y="'+otop+'" width="'+(orx*2)+'" height="'+(ory*2)+'" fill="#e7e1d4" fill-opacity="0.55"/>';
   if(S.guides)s+=T(ocx,ocy-6,"Photograph",{size:32,fam:F_SANS,w:600,fill:"#7b7368"})+T(ocx,ocy+28,"2.00 × 3.00 in",{size:22,fam:F_SANS,w:500,fill:"#8a8276"});}
  reg("photo","Portrait",ocx-orx,otop,orx*2,ory*2,"center");
