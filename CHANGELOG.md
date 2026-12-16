@@ -1,3 +1,10 @@
+## 3.2.2 — 2026-12-16
+
+Patch: tighter header, photo raised.
+
+- **Header:** title at k(72), branch at k(92), heavenly ranks at k(108).
+- **Photo:** raised to k(330).
+
 ## 3.2.1 — 2026-12-16
 
 Patch: flag clear of header.
