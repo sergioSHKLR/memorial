@@ -3,3 +3,13 @@ __pycache__/
 *.pyc
 _scratch/
 .venv/
+
+# Local reference / working files (not part of the app)
+Screenshot*.png
+*.pdf
+silhouettes.png
+gulf-*.png
+kv-*.png
+ww2-*.png
+united as 1 memorial plaque.svg
+Sergio_Schickler_shadowbox.json
