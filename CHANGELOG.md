@@ -1,3 +1,9 @@
+## 3.1.9 — 2026-12-16
+
+Patch: lighter header.
+
+- **Header:** font weights reduced (500 instead of 600/700) to match the reference.
+
 ## 3.1.8 — 2026-12-16
 
 Patch: header clear of photo.
