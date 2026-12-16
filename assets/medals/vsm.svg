@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 40">
-  <g id="ribbon"><rect x="0" y="0" width="24" height="1.2" fill="#ffcc00"/><rect x="0" y="1.2" width="24" height="0.8" fill="#cc0000"/><rect x="0" y="2.0" width="24" height="1.2" fill="#ffcc00"/><rect x="0" y="3.2" width="24" height="4.8" fill="#006400"/></g>
-  <circle cx="12" cy="28" r="10" fill="#8b6914" stroke="#5c4a0e" stroke-width="0.5"/>
-  <circle cx="12" cy="28" r="8" fill="none" stroke="#5c4a0e" stroke-width="0.3"/>
-  <text x="12" y="30" text-anchor="middle" font-size="3" fill="#5c4a0e">VSM</text>
-</svg>
