@@ -1,3 +1,9 @@
+## 3.2.4 — 2026-12-16
+
+Patch: header matches reference.
+
+- **Header:** black text, tighter positions (k(68)/k(84)/k(96)), smaller sizes.
+
 ## 3.2.3 — 2026-12-16
 
 Patch: header font halved.
