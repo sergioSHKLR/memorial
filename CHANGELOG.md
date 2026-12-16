@@ -1,3 +1,10 @@
+## 3.2.1 — 2026-12-16
+
+Patch: flag clear of header.
+
+- **Flag:** smaller and higher so it no longer overlaps the title.
+- **Header:** title, branch, and heavenly ranks spaced clear of the flag.
+
 ## 3.2.0 — 2026-12-16
 
 Minor: header matches reference.
