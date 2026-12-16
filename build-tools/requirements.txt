@@ -1,0 +1,4 @@
+pillow==13.0.0
+numpy==2.4.6
+scipy==1.17.1
+cairosvg==2.9.1

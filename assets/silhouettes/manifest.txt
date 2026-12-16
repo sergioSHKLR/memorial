@@ -1,0 +1,9 @@
+ww2-ground|World War II · Ground
+kv-ground|Korea / Vietnam · Ground
+gulf-ground|Gulf War to today · Ground
+ww2-naval|World War II · Naval
+kv-naval|Korea / Vietnam · Naval
+gulf-naval|Gulf War to today · Naval
+ww2-air|World War II · Air
+kv-air|Korea / Vietnam · Air
+gulf-air|Gulf War to today · Air

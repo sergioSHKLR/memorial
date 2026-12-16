@@ -1,6 +1,23 @@
 
-import json,re,base64,os
-R='/workspace/shadowbox-practice/repo/public'
+import json,re,base64,os,sys
+def shadowbox_root():
+    # Ribbons, devices, insignia, the portrait, and award data live in the shadowbox repo.
+    # SHADOWBOX_ROOT overrides; otherwise use the checkout next to this one (../shadowbox).
+    memorial=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env=os.environ.get('SHADOWBOX_ROOT','').strip()
+    cands=[os.path.abspath(env)] if env else []
+    cands.append(os.path.abspath(os.path.join(memorial,'..','shadowbox')))
+    for c in cands:
+        if os.path.isfile(os.path.join(c,'src','data','awards.json')) and os.path.isdir(os.path.join(c,'public','ribbons')):
+            return c
+    sys.exit('Shadowbox checkout not found. Set SHADOWBOX_ROOT to that repo, or place it next to this one as ../shadowbox.\nTried:\n  '+'\n  '.join(cands))
+try:
+    import PIL,numpy,cairosvg
+except ImportError:
+    sys.exit('Missing image libraries (Pillow, numpy, cairosvg). From this repo:\n  python3 -m venv .venv && .venv/bin/pip install -r build-tools/requirements.txt\n  .venv/bin/python build-tools/build.py')
+ROOT=shadowbox_root()
+R=os.path.join(ROOT,'public')
+print('shadowbox',ROOT,flush=True)
 ASSET_DIR_PRE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys_path_added=__import__('sys').path.insert(0,HERE)
@@ -47,7 +64,7 @@ for k,p in {'navySeal':'case/navy-dept-seal.svg','collar':'insignia/collar-chief
     if ar is None:
         from PIL import Image; im=Image.open(fp); ar=im.width/im.height
     imgs[k]={'src':uri(fp),'ar':ar}
-A=json.load(open('/workspace/shadowbox-practice/repo/src/data/awards.json'))
+A=json.load(open(os.path.join(ROOT,'src','data','awards.json')))
 pres=[]
 for a in A:
     d={}
@@ -115,12 +132,30 @@ if os.path.isdir(_LD):
                 if ext=='svg' and 'currentColor' in open(fp,encoding='utf-8').read(): sealLine[key]['tint']=True
                 break
 medals={}
-MJ={m['id']:m for m in json.load(open('/workspace/shadowbox-practice/repo/src/data/medals.json'))}
+MJ={m['id']:m for m in json.load(open(os.path.join(ROOT,'src','data','medals.json')))}
+# Same preference as shadowbox src/lib/shadowbox/model.ts: the transparent sheet PNG is the whole medal.
+# Older checkouts used public/medals/photo/<id>-front.webp; that name is still accepted when the file is present.
+MEDAL_FILE={'jscm':'JSCM.webp','ncm':'NC.webp','arcom':'AC.webp','jsam':'JSAM.webp','nam':'NAM.webp','aam':'AAM.webp','ngcm':'GCM.webp','ndsm':'NDSM.webp','acm':'ACM.webp','icm':'ICM.webp','gwotsm':'GWOT-SM.webp','hsm':'HSM.webp','pistol':'PISTOL.webp','rifle':'RIFLE.webp'}
+def medal_raster(mid):
+    cands=[os.path.join(ROOT,'src','art','medals','sheet',mid+'.png')]
+    name=MEDAL_FILE.get(mid)
+    if name:
+        cands+=[os.path.join(ROOT,'src','art','medals','cut',name),os.path.join(ROOT,'src','art','medals',name)]
+    cands.append(os.path.join(R,'medals','photo',mid+'-front.webp'))
+    front=(MJ[mid].get('front') or '').lstrip('/')
+    if front:
+        cands+=[os.path.join(ROOT,front),os.path.join(R,front)]
+    for fp in cands:
+        if os.path.isfile(fp) and os.path.getsize(fp)>0: return fp
+    return None
 from PIL import Image as _I
+missing_medals=[]
 for mid in MJ:
-    fp=f'{R}/medals/photo/{mid}-front.webp'
-    if os.path.exists(fp):
-        im=_I.open(fp); medals[mid]={'src':uri(fp),'ar':im.width/im.height,'w':MJ[mid]['w'],'h':MJ[mid]['h'],'pw':im.width,'ph':im.height}
+    fp=medal_raster(mid)
+    if not fp:
+        missing_medals.append(mid); continue
+    im=_I.open(fp); medals[mid]={'src':uri(fp),'ar':im.width/im.height,'w':MJ[mid]['w'],'h':MJ[mid]['h'],'pw':im.width,'ph':im.height}
+print('medals missing '+','.join(missing_medals) if missing_medals else 'medals %d'%len(medals), flush=True)
 badges={}
 import cairosvg,io
 from PIL import Image as _PI
@@ -169,7 +204,42 @@ _rp=os.path.join(FIN_DIR,'rating-strong.png')
 if os.path.exists(_rp):
     _m=json.load(open(os.path.join(FIN_DIR,'rating-strong.json')));_im=_PI.open(_rp).convert('RGBA');_b=io.BytesIO();_im.save(_b,'WEBP',lossless=True,quality=100,method=6)
     finished['rating']={'src':'data:image/webp;base64,'+base64.b64encode(_b.getvalue()).decode(),'aw':_m['art_w'],'ah':_m['art_h'],'pad':_m['pad'],'w':_m['w'],'h':_m['h']}
-assets={'sleeve':sleeve,'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'weave':weave,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres}}
+def knockout_edge_white(path,max_w=900,thresh=236):
+    # Drop only the white that touches the picture edge, so flag stripes and stars stay.
+    im=_PI.open(path).convert('RGBA')
+    arr=np.array(im)
+    h,w=arr.shape[:2]
+    rgb=arr[...,:3].astype(np.int16)
+    near=(rgb[...,0]>=thresh)&(rgb[...,1]>=thresh)&(rgb[...,2]>=thresh)
+    from scipy import ndimage
+    labels,_n=ndimage.label(near)
+    edge=set(labels[0,:].tolist())|set(labels[-1,:].tolist())|set(labels[:,0].tolist())|set(labels[:,-1].tolist())
+    edge.discard(0)
+    if edge:
+        arr[...,3]=np.where(np.isin(labels,list(edge)),0,arr[...,3])
+    im=_PI.fromarray(arr)
+    bb=im.getchannel('A').getbbox()
+    if bb: im=im.crop(bb)
+    if im.width>max_w:
+        sc=max_w/im.width
+        im=im.resize((max_w,max(1,round(im.height*sc))),_PI.LANCZOS)
+    buf=io.BytesIO(); im.save(buf,'WEBP',quality=90,method=6)
+    return {'src':'data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode(),'ar':im.width/max(1,im.height)}
+flag=knockout_edge_white(os.path.join(ASSET_DIR,'folded-flag.png'))
+_marble_fp=os.path.join(ASSET_DIR,'marble.webp')
+marble=uri(_marble_fp) if os.path.isfile(_marble_fp) else ''
+SIL_ORDER=[
+ ('ww2-ground','World War II · Ground'),('kv-ground','Korea / Vietnam · Ground'),('gulf-ground','Gulf War to today · Ground'),
+ ('ww2-naval','World War II · Naval'),('kv-naval','Korea / Vietnam · Naval'),('gulf-naval','Gulf War to today · Naval'),
+ ('ww2-air','World War II · Air'),('kv-air','Korea / Vietnam · Air'),('gulf-air','Gulf War to today · Air')]
+silhouettes=[]
+for _sid,_label in SIL_ORDER:
+    _fp=os.path.join(ASSET_DIR,'silhouettes',_sid+'.png')
+    if not os.path.isfile(_fp): continue
+    _im=_PI.open(_fp)
+    silhouettes.append({'id':_sid,'label':_label,'src':uri(_fp),'ar':_im.width/max(1,_im.height)})
+print('marble',bool(marble),'silhouettes',len(silhouettes),'flag',round(flag['ar'],3),flush=True)
+assets={'sleeve':sleeve,'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'weave':weave,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'marble':marble,'silhouettes':silhouettes,'flag':flag}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'memorial-shadowbox-builder.html'),'w').write(out)

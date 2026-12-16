@@ -1,21 +1,21 @@
 # Memorial Shadowbox Builder
 
-An interactive, single-file web app for building a **Memorial Shadowbox** keepsake for a service member: a visual tribute plate (branch and Department seals, name, rank insignia, rating mark and warfare devices, photo, service counters, ribbon rack and medals) followed by plain-language explanation pages with internal "Back" links, all exported as a self-contained PDF. Optionally, it can also help reproduce a clean DD-214 page from redacted member data.
+An interactive, single-file web app for an **In Memoriam** certificate: a folded flag, the branch line, an oval portrait, one silhouette, a narrative extracted from the DD-214, ribbons with medals below them, a sponsor mark, and a QR code, followed by a page that maps the plate. The preview shows marble stock. The print and the PNG leave that texture off, because the certificate is printed on marble paper. The copy that gets built is a PDF. A 300 DPI PNG of the plate is secondary. It does not recreate a DD-214. The family can add a line after a page 2 award description.
 
 ## Use it
 
-Just open **`memorial-shadowbox-builder.html`** in any modern browser (double-click the file). It is fully standalone and works offline: all graphics, logic and the PDF engine are embedded, and nothing is uploaded anywhere. Enter the member's data, or click **Load Practice Preset** to see a worked example, then export the PDF.
+Just open **`memorial-shadowbox-builder.html`** in any modern browser (double-click the file). It is fully standalone and works offline: all graphics, logic and the PDF engine are embedded, and nothing is uploaded anywhere. Enter the member's data, or click **Load sample rack** to see a worked rack, then use **Print / Save PDF**.
 
 `index.html` simply redirects to the builder so the folder can be served as-is (for example with GitHub Pages).
 
 
 ## Included graphics (`assets/`)
 
-`assets/` holds the full-resolution original PNGs (transparent backgrounds):
+`assets/` holds the full-resolution original PNGs (transparent backgrounds). As of 3.0.0 the certificate draws the folded flag, the marble texture, and the nine silhouette crops. The seals stay in this folder so the build can still find them; they are not drawn on the plate.
 
-- `seal-dept-of-war.png` — Department of War seal, the default **left** seal on the plate.
-- `seal-navy.png`, `seal-army.png`, `seal-usmc.png`, `seal-usaf.png`, `seal-ussf.png`, `seal-uscg.png` — branch seals. The default **right** seal follows the Branch selector; uploading a file in the Right seal slot overrides it, and Clear restores the built-in seal.
-- `folded-flag.png` — folded memorial flag (apex up, blue star field). Kept in the repository but no longer embedded since v1.1.0 (the QR uses a single Archival Colophon frame).
+- `seal-dept-of-war.png` — Department of War seal. Not used on the current plate.
+- `seal-navy.png`, `seal-army.png`, `seal-usmc.png`, `seal-usaf.png`, `seal-ussf.png`, `seal-uscg.png` — branch seals. Kept for the build; not drawn on the current plate.
+- `folded-flag.png` — folded memorial flag (apex up, blue star field), centered above the heading. The build knocks out only the white that touches the picture edge, so the stars and stripes stay.
 
 `build.py` embeds crisp resized copies (600 px, WebP with alpha) of these files into the single-file builder, so the originals stay untouched and the builder remains standalone.
 
@@ -47,13 +47,16 @@ Ribbons default to **Actual size (1⅜ × ⅜ in)** on the printed Letter page, 
 | `build-tools/finish_svg.py` | Renders flat SVG insignia at 300 dpi with a metal or embroidery finish (the Realistic insignia finish). `build.py` calls it and caches the rasters in `build-tools/finished/`; they are regenerated only when the SVG, the script or its parameters change. Needs Pillow, numpy, scipy and cairosvg. |
 | `build-tools/check_links.py` | Checks an exported PDF for internal link annotations, named destinations, and the absence of external URIs: `python3 build-tools/check_links.py file.pdf`. |
 
-To rebuild:
+`build.py` exists because the file you open is one self-contained HTML page. The script reads `template.html`, the award list, and `assets/`, then inlines the Shadowbox ribbons, devices, insignia, portrait, medal art, and `src/data/awards.json` so the page works offline with nothing else beside it. You do not run it to use the builder. You run it after the template or that art changes.
+
+It finds the Shadowbox checkout on its own: `SHADOWBOX_ROOT` if that variable is set, otherwise the `shadowbox` directory next to this repo. Pillow, numpy, scipy, and cairosvg are required (`build-tools/requirements.txt`).
 
 ```sh
-python3 build-tools/build.py
+python3 -m venv .venv
+.venv/bin/pip install -r build-tools/requirements.txt
+.venv/bin/python build-tools/build.py
+python3 build-tools/make_sw.py
 ```
-
-Note: `build.py` reads its template, award list and `../assets` relative to its own folder, but still reads the ribbon, device, insignia and portrait graphics and `src/data/awards.json` from the shadowbox asset repository using absolute local paths (`/workspace/shadowbox-practice/repo/...`). That asset repository is not included here, so adjust the paths at the top of `build.py` to point at your copy of the assets (Python 3 with Pillow is required for some image dimensions).
 
 ## Form 214V
 

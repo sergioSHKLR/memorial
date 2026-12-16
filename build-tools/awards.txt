@@ -40,7 +40,7 @@ apuc|PUC|Presidential Unit Citation (Army)|army|200|UB17.5|1|Unit award for extr
 npuc|PUC|Presidential Unit Citation (Navy and Marine Corps)|don|200|H:NB1 Y1 R1|0|Unit award for extraordinary heroism in action against an armed enemy.
 afpuc|PUC|Presidential Unit Citation (Air and Space Forces)|daf|200|UB17.5|1|Unit award for extraordinary heroism in action against an armed enemy.
 cgpuc|PUC|Presidential Unit Citation (Coast Guard)|uscg|200|H:UB1 Y1 R1|0|Unit award for extraordinary heroism or outstanding performance.
-jmua|JMUA|Joint Meritorious Unit Award|dod|210|repo|0|Awarded to joint units for meritorious achievement or service.
+jmua|JMUA|Joint Meritorious Unit Award|dod|210|repo|1|Awarded to joint units for meritorious achievement or service.
 vua|VUA|Valorous Unit Award|army|211|R2.5 W1 OG14|1|Army unit award for extraordinary heroism in action.
 nuc|NUC|Navy Unit Commendation|don|211|GR5 R1.5 Y2 UB9|0|Navy and Marine Corps unit award for outstanding heroism or extremely meritorious service.
 guc|GUC|Gallant Unit Citation|daf|211|R2.5 W1 UB14|1|Air and Space Forces unit award for extraordinary heroism in action.

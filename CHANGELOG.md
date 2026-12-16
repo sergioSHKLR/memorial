@@ -2,6 +2,24 @@
 
 Versioning (semantic): bump the **patch** number for fixes, the **minor** number for new features, and the **major** number for layout changes that alter existing plates. The single source of truth is `APP_VERSION` in `build-tools/version.py`; `build-tools/build.py` injects it into the builder (sidebar header, `generator` meta tag, print/PDF title) and `build-tools/make_sw.py` puts it in the service-worker cache name. The version is never printed on the plate; from 1.0.1 it also appears in the footer of page 2 and later pages. Update this file, rebuild (`build.py`, then `make_sw.py`), commit, and tag `vX.Y.Z`.
 
+## 3.0.0 — 2026-12-15
+
+The plate is an In Memoriam certificate. Living-veteran controls, seals, suede, the border editor, service-counter narrative, header insignia, the signature block, and the page-2 QR are gone.
+
+- **Plate:** marble fills the sheet inside the fixed black border. A folded flag sits above “In Memoriam” and one branch line, “Veteran of the United States” plus the branch, which shrinks to fit. The oval stays 2.00 × 3.00 in; the photograph pans and zooms inside it. The family picks one of nine silhouette scenes. Rank, name, optional nickname, and both date ranges shrink to fit. The narrative is only what the family writes. Its box and the decorations box trade height.
+- **Decorations:** ribbons assemble at the top in branch order of wear; medals hang below. Ribbons, medals, and devices scale together down to miniature. Rank and warfare art can be added inside that area when asked. The Joint Meritorious Unit Award draws its gold frame.
+- **Footer:** the disclaimer is fixed, in a lighter shade. The left mark is the certificate sponsor (logo, or initials for a family member). The QR is on the plate, half an inch, at the lowest error correction.
+- **Export:** PDF is the copy that is built. The 300 DPI PNG is a picture of that plate. Page 2 maps the plate and keeps the family’s narrative and award notes.
+- **Art:** `assets/marble.webp` is the paper. `assets/silhouettes/` holds the nine cells cut from the low-resolution sheet, with the white knocked out. The vector redraw of those scenes is still later.
+
+## 2.2.5 — 2026-12-15
+
+Patch: the rebuild finds the local Shadowbox checkout and embeds the medal art that checkout actually has.
+
+- **Build path:** `build.py` no longer reads `/workspace/shadowbox-practice/repo`. It uses `SHADOWBOX_ROOT` when that is set, otherwise the `shadowbox` repo next to this one. Image libraries are listed in `build-tools/requirements.txt`; run the script with the repo `.venv`.
+- **Medal photos:** miniature medals are taken from `src/art/medals/sheet/<id>.png` (the transparent whole-medal art Shadowbox uses). `public/medals/photo/<id>-front.webp` is still used when those files exist. The previous build left `medals` empty because that photo folder is not in this checkout.
+- **Page script:** the scalloped plaque declared `const px` again inside `renderPlate`, which already uses `px` for the portrait. The browser rejected the script, so the page stayed blank. The plaque coordinates now go through the same `k()` scale as the rest of the plate.
+
 ## 2.2.4 — 2026-12-15
 
 Patch: plate footer logo and QR squares from United as 1 mock-up.
