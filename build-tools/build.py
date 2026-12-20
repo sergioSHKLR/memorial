@@ -78,6 +78,11 @@ for a in A:
 # Built-in seals: crisp resized copies (with alpha) of the full-res originals in ../assets
 import io
 ASSET_DIR=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'assets')
+ua1p=os.path.join(ASSET_DIR,'united-as-1-honor-guard.png')
+if os.path.exists(ua1p):
+    from PIL import Image as _UA
+    _im=_UA.open(ua1p)
+    imgs['ua1']={'src':uri(ua1p),'ar':_im.width/_im.height}
 def embed_png(name,width=None,box=None,quality=92):
     from PIL import Image
     im=Image.open(os.path.join(ASSET_DIR,name)).convert('RGBA')
@@ -225,9 +230,11 @@ def knockout_edge_white(path,max_w=900,thresh=236):
         im=im.resize((max_w,max(1,round(im.height*sc))),_PI.LANCZOS)
     buf=io.BytesIO(); im.save(buf,'WEBP',quality=90,method=6)
     return {'src':'data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode(),'ar':im.width/max(1,im.height)}
-flag=knockout_edge_white(os.path.join(ASSET_DIR,'folded-flag.png'))
-_marble_fp=os.path.join(ASSET_DIR,'marble.webp')
-marble=uri(_marble_fp) if os.path.isfile(_marble_fp) else ''
+_flag_svg=os.path.join(ASSET_DIR,'folded-flag.svg')
+if os.path.isfile(_flag_svg):
+    flag={'src':uri(_flag_svg),'ar':ar_svg(_flag_svg)}
+else:
+    flag=knockout_edge_white(os.path.join(ASSET_DIR,'folded-flag.png'))
 SIL_ORDER=[
  ('ww2-ground','World War II · Ground'),('kv-ground','Korea / Vietnam · Ground'),('gulf-ground','Gulf War to today · Ground'),
  ('ww2-naval','World War II · Naval'),('kv-naval','Korea / Vietnam · Naval'),('gulf-naval','Gulf War to today · Naval'),
@@ -238,8 +245,8 @@ for _sid,_label in SIL_ORDER:
     if not os.path.isfile(_fp): continue
     _im=_PI.open(_fp)
     silhouettes.append({'id':_sid,'label':_label,'src':uri(_fp),'ar':_im.width/max(1,_im.height)})
-print('marble',bool(marble),'silhouettes',len(silhouettes),'flag',round(flag['ar'],3),flush=True)
-assets={'sleeve':sleeve,'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'weave':weave,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'marble':marble,'silhouettes':silhouettes,'flag':flag}
+print('silhouettes',len(silhouettes),'flag',round(flag['ar'],3),flush=True)
+assets={'sleeve':sleeve,'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'weave':weave,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'memorial-shadowbox-builder.html'),'w').write(out)

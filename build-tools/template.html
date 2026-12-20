@@ -10,10 +10,14 @@
 <meta name="apple-mobile-web-app-title" content="Shadowbox"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link id="gfonts" href="./fonts/fonts.css" rel="stylesheet">
 <style>
-:root{--bg:#0f172a;--panel:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#d4af37}
+:root{--bg:#0f172a;--panel:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#d4af37;--side:460px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Montserrat,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden}
-.sidebar{width:460px;min-width:400px;background:var(--panel);border-right:1px solid var(--border);padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.sidebar{width:var(--side);min-width:260px;max-width:calc(100vw - 280px);flex:0 0 auto;background:var(--panel);border-right:1px solid var(--border);padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+#sideResize{flex:0 0 8px;margin-left:-4px;cursor:col-resize;touch-action:none;position:relative;z-index:4;background:transparent}
+#sideResize::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:var(--border)}
+#sideResize:hover::after,#sideResize.on::after,#sideResize:focus-visible::after{background:var(--accent);width:3px;left:2.5px}
+body.side-drag,body.side-drag *{cursor:col-resize!important;user-select:none!important}
 .sidebar h1{font-family:Cinzel,Georgia,serif;font-size:1.05rem;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:8px}
 details.group{background:rgba(15,23,42,.55);border:1px solid var(--border);border-radius:8px;padding:10px}
 details.group>summary{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent);cursor:pointer}
@@ -52,7 +56,7 @@ button:hover{background:#475569}.primary{background:var(--accent);color:#0f172a}
 .silgrid button{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:4px;background:#0f172a;border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:.58rem;font-weight:600;line-height:1.2;text-align:center}
 .silgrid button.on{border-color:var(--accent);color:var(--text);background:#2a230c}
 .silgrid .silswatch{display:block;background:#f3efe6;border-radius:3px}
-.silgrid img{width:100%;height:38px;object-fit:contain;border-radius:3px;filter:invert(1) brightness(var(--sil,.45));opacity:var(--sil-a,1)}
+.silgrid img{width:100%;height:38px;object-fit:contain;border-radius:3px;filter:invert(1) brightness(var(--sil,.83));opacity:var(--sil-a,1)}
 .slot{border:1px dashed #475569;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .slot b{font-size:.74rem;color:#e2e8f0}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chip{padding:4px 7px;font-size:.66rem;border-radius:12px;background:#0f172a;border:1px solid var(--border)}.chip.on{background:var(--accent);color:#0f172a}
@@ -93,7 +97,7 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 #photoDrag:hover::after,#photoDrag.on::after,#photoDrag.dragging::after{opacity:1}
 #page-2{padding:.5in;min-height:11in;font-family:'EB Garamond',Georgia,serif}
 .p2head{text-align:center;border-bottom:2px solid #b8933e;padding-bottom:8px;margin-bottom:12px}
-.p2head h2{font-family:Cinzel,Georgia,serif;font-size:20pt;letter-spacing:1.5px;color:#1b2432}
+.p2head h2{font-family:'EB Garamond',Georgia,serif;font-size:18pt;font-weight:600;letter-spacing:.3px;color:#1b2432}
 .p2head div{font-size:12pt;font-style:italic;color:#475569}
 .mapwrap{display:grid;grid-template-columns:3.3in 1fr;gap:.22in;align-items:start;margin-bottom:.18in;break-inside:avoid}
 .mapbox{border:1px solid #d6c7a1;background:#fbfaf6}.mapbox svg{display:block;width:100%;height:auto}
@@ -116,24 +120,27 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 .qrscan{font-size:6.4pt;color:#8a8170;font-style:italic;font-family:'EB Garamond',Georgia,serif}
 .p2foot{margin-top:10px;font-size:9pt;color:#64748b;text-align:center;font-family:Montserrat,Arial,sans-serif}
 .p2disc{font-size:8pt;color:#9a9488;margin-bottom:4px}
+.dd214disc{margin:.12in 0 .16in;font-family:Montserrat,Arial,sans-serif;font-size:8.5pt;line-height:1.4;color:#475569;text-align:center}
+.notesfoot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.08in .12in;align-items:center;margin-top:.2in;padding-top:.06in;font-family:Montserrat,Arial,sans-serif;font-size:6pt;line-height:1.3;color:#475569}
+.nf-ver{font-weight:600;white-space:nowrap;letter-spacing:.2px}
+.nf-disc{text-align:center;color:#64748b}
+.nf-qr svg{display:block;width:.42in;height:.42in}
+.nf-guide{font-family:Montserrat,Arial,sans-serif;font-size:8pt;font-weight:600;color:#1b2432;width:.42in;text-align:center}
+
 body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 #measure{position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden}
 @page{size:8.5in 11in;margin:0}
 @page plate{size:8.5in 11in;margin:0}
-@page notes{size:8.5in 11in;margin:.5in .55in}
-/* 214V is the visual record (V for visual): identifier, app version, and page number on every page from page 2 on. The plate uses @page plate, which has none. */
-@page notes{
- @bottom-left{content:"214V  ·  /*__APP_VERSION__*/  ·  " counter(page);font-family:Montserrat,Arial,sans-serif;font-size:8pt;font-weight:600;letter-spacing:.3px;color:#475569;vertical-align:top;padding-top:.1in}
- @bottom-center{content:"Commemorative keepsake, not an official or government document.";font-family:Montserrat,Arial,sans-serif;font-size:8pt;font-weight:500;color:#9a9488;vertical-align:top;padding-top:.1in}
-}
+@page notes{size:8.5in 11in;margin:.45in .58in .64in .5in}
+/* Notes footer (version, short disclaimer, page count, QR) is written by syncPrintFoot(). The plate uses @page plate and has none of it. */
 @media print{
  #photoDrag{display:none!important}
  html,body{background:#fff;display:block;height:auto;overflow:visible}
- .sidebar,.toolbar{display:none!important}
+ .sidebar,.toolbar,#sideResize{display:none!important}
  main,.preview{display:block;padding:0;overflow:visible;background:#fff}
  .pages{zoom:1!important;transform:none!important;display:block;width:auto!important;gap:0;margin:0!important}
  .sheet{box-shadow:none}
- .plateMarble,.plateStock,.p2disc{display:none!important}
+ .plateStock,.p2disc,.notesfoot,.back{display:none!important}
  #page-1-plate{page:plate;break-after:page;page-break-after:always;display:block!important}
  #page-2{page:notes;padding:0;min-height:0;display:block!important;width:auto}
  body.exp-p1 #page-2{display:none!important}
@@ -149,7 +156,7 @@ details.group[hidden]{display:none!important}
 
 <details class="group"><summary>Branch</summary><div class="gbody">
 <label>Service branch<select id="branch"><option value="NAVY">Navy</option><option value="ARMY">Army</option><option value="USMC">Marine Corps</option><option value="USAF">Air Force</option><option value="USSF">Space Force</option><option value="USCG">Coast Guard</option></select></label>
-<div class="hint">The heading is always “In Memoriam.” The second line is “Veteran of the United States” plus the branch, on one line, and it shrinks to fit.</div>
+<div class="hint">The heading is three lines: “In remembrance of,” “A veteran of United States” plus the branch, and “Now in heavenly ranks.”</div>
 </div></details>
 
 <details class="group"><summary>Service member</summary><div class="gbody">
@@ -164,16 +171,16 @@ details.group[hidden]{display:none!important}
 <details class="group"><summary>Portrait and silhouette</summary><div class="gbody">
 <div class="row2"><label>Photograph<input type="file" id="photoFile" accept="image/*"></label><button id="btnPhotoClear" style="align-self:end">Clear photo</button></div>
 <div class="row2"><label>Photo zoom <b id="photoZoomV"></b><input type="range" min="0.25" max="4" step="0.01" data-k="photoZoom"></label><button id="btnPhotoReset" style="align-self:end">Reset / Fit</button></div>
-<div class="hint">The oval stays 2.00 × 3.00 in. 1.00 fills it. Below 1.00 the portrait sits inside the oval. Drag to pan; the wheel over the portrait zooms.</div>
+<div class="hint">The portrait is 2 × 3 in. 1.00 fills it. Below 1.00 the photograph sits inside the rectangle. Drag to pan; the wheel over the portrait zooms.</div>
 <div class="silgrid" id="silGrid"></div>
-<label>Brightness <b id="silBrightV"></b><input type="range" min="0" max="1" step="0.01" value="0.62" data-k="silBright"></label>
+<label>Brightness <b id="silBrightV"></b><input type="range" min="0" max="1" step="0.01" value="1" data-k="silBright"></label>
 <label>Opacity <b id="silAlphaV"></b><input type="range" min="0" max="1" step="0.01" value="1" data-k="silAlpha"></label>
-<div class="hint">One silhouette, chosen by the family, sits behind the oval. These nine scenes are the low-resolution sheet (World War II, Korea/Vietnam, Gulf War to today; ground, naval, and air). The vector redraw comes later. Brightness lifts the figures off black. From that scene’s ground line, the same shade continues down the page. Opacity fades the figures and that curtain together.</div>
+<div class="hint">One silhouette, chosen by the family, sits behind the portrait. These nine scenes are the low-resolution sheet (World War II, Korea/Vietnam, Gulf War to today; ground, naval, and air). The vector redraw comes later. 100% brightness is the lightest warm gray that still prints as an even field on an Office Depot laser on premium stock. Darker settings lay down more toner. From that scene’s ground line, the same shade continues down the page. Opacity fades the figures and that curtain together.</div>
 </div></details>
 
 <details class="group"><summary>Page stock</summary><div class="gbody">
-<label>Paper<select data-k="stock"><option value="marble">Marble</option><option value="plain">Plain</option><option value="cream">Cream</option></select></label>
-<div class="hint">Plain, cream, and marble are the paper in the preview. Print and the PNG leave the stock off, so the certificate can be printed on that paper.</div>
+<label>Paper<select data-k="stock"><option value="plain">Plain</option><option value="cream">Cream</option></select></label>
+<div class="hint">Plain and cream are the paper in the preview. Print and the PNG leave the stock off, so the certificate can be printed on that paper.</div>
 </div></details>
 
 <details class="group"><summary>Narrative</summary><div class="gbody">
@@ -217,27 +224,28 @@ details.group[hidden]{display:none!important}
 <label>Sponsor name<input type="text" data-k="sponsorName" placeholder="Name beside the mark"></label>
 <div id="initialsRow"><label>Initials<input type="text" data-k="sponsorInitials" maxlength="4" placeholder="ABC"></label><div class="hint">A family sponsor is shown by initials, not a logo.</div></div>
 <div id="logoRow"><label>Organization logo<input type="file" id="sponsorFile" accept="image/*"></label><button id="btnLogoClear" type="button">Clear logo</button><div class="hint">An organization is shown by its logo. An empty mark reads “SPO” only as a guide.</div></div>
-<label>QR link<input type="text" data-k="qrUrl" placeholder="https://…"></label>
-<div class="hint">The disclaimer is fixed, in a lighter shade: “Commemorative keepsake, not an official or government document.” The QR is half an inch, on the plate, at the lowest error correction. Leave the link blank to hide the code.</div>
+<label>QR link<input type="text" data-k="qrUrl" placeholder="zs"></label>
+<div class="hint">The page 1 footer is split at the middle of the page. The sponsor fills the left half. The short disclaimer and the QR fill the right half. Type is Montserrat at 7 pt and does not go below 6 pt. An empty mark reads “SPO”. Leave the link blank to show the QR guide. From page 2 on, that disclaimer and the QR repeat with the version and the page count, at 6 pt.</div>
 </div></details>
 
 <details class="group"><summary>Page 2 notes</summary><div class="gbody">
 <label>Page 2 heading<input type="text" data-k="p2title"></label>
 <label class="chk"><input type="checkbox" data-k="summaryOn"> Service summary at the top of page 2</label>
-<div class="hint">Page 2 is a numbered map of the plate. Each award keeps its generic description. A note below is added after that description. It does not replace it. Every printed page from page 2 on shows the page number and the disclaimer.</div>
+<div class="hint">Page 2 is a numbered map of the plate. Each award keeps its generic description. A note below is added after that description. It does not replace it. Every printed page from page 2 on repeats the short disclaimer and the QR, with “214V · ver.” and “page N of M”, at 6 pt. A post-nominal such as USN is not followed by the branch name.</div>
 <div id="noteUI"></div>
 </div></details>
 
 <details class="group"><summary>Export</summary><div class="gbody">
 <label class="chk"><input type="checkbox" data-k="guides"> Show guide labels where something is still empty</label>
 <label>Pages<select id="exportMode"><option value="both">Plate and explanations</option><option value="p1">Plate only</option><option value="p2">Explanations only</option></select></label>
-<div class="hint">PDF is the copy that gets built. Print, then Save as PDF, with background graphics on. Page stock is preview only and is left off the print and the PNG. From page 2 on, each printed page carries its page number and the disclaimer. The PNG is a 300 DPI picture of the plate. Nothing is exported until you ask.</div>
+<div class="hint">PDF is the copy that gets built. Print, then Save as PDF, at actual size, with background graphics on. The plate keeps a 0.25 in margin, the edge Office Depot letter printers cannot print. Page stock is preview only and is left off the print and the PNG. From page 2 on, each printed page carries the short disclaimer, the QR, “214V · ver.” and “page N of M”. The PNG is a 300 DPI picture of the plate. Nothing is exported until you ask.</div>
 </div></details>
 
 <div class="actions"><button class="primary" id="btnPrint">Print / Save PDF</button><button id="btnPng">Plate · 300 DPI PNG</button></div>
 </aside>
+<div id="sideResize" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-valuemin="260" aria-valuemax="1200" aria-valuenow="460" tabindex="0"></div>
 <main>
-<div class="toolbar"><b style="font-size:.72rem;color:#94a3b8">PREVIEW</b><button class="tab" data-view="p1">Page 1</button><button class="tab" data-view="p2">Page 2+</button><button class="tab on" data-view="both">Both</button><span class="zoombar" id="zoomBar" role="group" aria-label="Preview zoom"><button type="button" id="zOut" title="Zoom out">−</button><span id="zPct" title="Preview zoom (preview only, never affects the PDF)">100%</span><button type="button" id="zIn" title="Zoom in">+</button><button type="button" id="zFit" title="Fit to window (double-click the preview)">Fit</button><button type="button" id="z100" title="Actual size">100%</button><span class="zpan" title="Pan"><button type="button" data-pan="l" aria-label="Pan left">◀</button><button type="button" data-pan="u" aria-label="Pan up">▲</button><button type="button" data-pan="d" aria-label="Pan down">▼</button><button type="button" data-pan="r" aria-label="Pan right">▶</button></span></span><span id="status" class="hint" style="margin-left:auto"></span></div>
+<div class="toolbar"><b style="font-size:.72rem;color:#94a3b8">PREVIEW</b><button class="tab" data-view="p1">Page 1</button><button class="tab" data-view="p2">Page 2+</button><button class="tab on" data-view="both">Both</button><span class="zoombar" id="zoomBar" role="group" aria-label="Preview zoom"><button type="button" id="zOut" title="Zoom out">−</button><span id="zPct" title="Preview zoom (preview only, never affects the PDF)">100%</span><button type="button" id="zIn" title="Zoom in">+</button><button type="button" id="zFit" title="Fit one page height (double-click the preview)">Fit</button><button type="button" id="z100" title="Actual size">100%</button><span class="zpan" title="Pan"><button type="button" data-pan="l" aria-label="Pan left">◀</button><button type="button" data-pan="u" aria-label="Pan up">▲</button><button type="button" data-pan="d" aria-label="Pan down">▼</button><button type="button" data-pan="r" aria-label="Pan right">▶</button></span></span><span id="status" class="hint" style="margin-left:auto"></span></div>
 <div class="preview" id="previewArea"><div class="pages" id="pages">
 <div class="sheet" id="page-1-plate"><svg id="plate" viewBox="0 0 2550 3300" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg><div class="plate-links" id="plateLinks"></div><div id="photoDrag" title="Drag to pan the photo; mouse wheel to zoom"></div></div>
 <div class="sheet" id="page-2"></div>
@@ -311,7 +319,7 @@ function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("righ
 const DEFAULT_TITLE="Proudly Served in the",TITLE_OLD="In Honor of Faithful Service in the",TITLE_MEM="In Memoriam";
 const TRIBUTE_OLD="On behalf of a grateful community, we honor your selfless service to our nation.",TRIBUTE_DEF="On behalf of a grateful community, we honor his/her selfless service to our country.";
 const APP_VERSION="/*__APP_VERSION__*/";
-function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ww2-ground",silBright:0.62,silAlpha:1,stock:"marble",sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
+function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ww2-ground",silBright:1,silAlpha:1,stock:"plain",sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
  tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true};}
@@ -325,9 +333,10 @@ function sortRack(){S.rack.sort((x,y)=>sortKey(AW[x.id])-sortKey(AW[y.id]));S.ma
 function tw(str,size,fam,weight,style){const t=$("mtext");t.setAttribute("font-size",size);t.setAttribute("font-family",fam);t.setAttribute("font-weight",weight||400);t.setAttribute("font-style",style||"normal");t.textContent=str;return t.getComputedTextLength();}
 function fit(str,base,max,fam,weight,style,min){let s=base;while(s>(min||14)&&tw(str,s,fam,weight,style)>max)s-=1;return s;}
 const F_TITLE="Cinzel, Georgia, serif",F_SERIF="'EB Garamond', Georgia, serif",F_SANS="Montserrat, Arial, sans-serif";
+const DISC="Commemorative keepsake from the DD-214 provided. Not an official document; we accept no responsibility for its accuracy.";
 const INKMAP={"#1b2432":"#f6f1e4","#334155":"#e6dfcf","#475569":"#d9d1bf","#64748b":"#bdb6a5","#94a3b8":"#bdb6a5"};
 function ink(f){return MATDARK&&INKMAP[f]?INKMAP[f]:f;}
-function T(x,y,str,o){const size=o.max?fit(str,o.size,o.max,o.fam,o.w,o.st):o.size;return '<text x="'+x+'" y="'+y+'" font-family="'+esc(o.fam)+'" font-size="'+size+'" font-weight="'+(o.w||400)+'"'+(o.st?' font-style="'+o.st+'"':'')+' fill="'+ink(o.fill||"#1b2432")+'" text-anchor="middle"'+(o.ls?' letter-spacing="'+o.ls+'"':'')+'>'+esc(str)+'</text>';}
+function T(x,y,str,o){const size=o.max?fit(str,o.size,o.max,o.fam,o.w,o.st):o.size;return '<text x="'+x+'" y="'+y+'" font-family="'+esc(o.fam)+'" font-size="'+size+'" font-weight="'+(o.w||400)+'"'+(o.st?' font-style="'+o.st+'"':'')+' fill="'+ink(o.fill||"#1b2432")+'" text-anchor="'+(o.anc||"middle")+'"'+(o.ls?' letter-spacing="'+o.ls+'"':'')+'>'+esc(str)+'</text>';}
 /* ---------- numbers ---------- */
 const ONES=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"],TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
 function words(n){if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?"-"+ONES[n%10]:"");return String(n);}
@@ -526,7 +535,7 @@ function frameSVG(o){const W=2550,H=3300;let s="";
 /* ---------- plate ---------- */
 let REGIONS=[],MATDARK=false,PINNOTE="";
 function imgEl(src,x,y,w,h,par,clip){return '<image href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" preserveAspectRatio="'+par+'"'+(clip?' clip-path="url(#'+clip+')"':'')+'/>';}
-function displayName(){return [S.rankTitle,S.name].filter(x=>x.trim()).join(" ")+(S.suffix.trim()?", "+S.suffix.trim():"");}
+function displayName(){return [S.rankTitle,S.name].filter(x=>x.trim()).join(" ")+(S.suffix.trim()?", "+S.suffix.trim():"");}function p2Sub(){const name=displayName()||"Service member";const suf=(S.suffix||"").toUpperCase().replace(/[^A-Z]/g,"");let br="";for(const [k,b] of [["USMC","USMC"],["USAF","USAF"],["USSF","USSF"],["USCG","USCG"],["USN","NAVY"],["USA","ARMY"]])if(!br&&suf.includes(k))br=b;if((br&&br===S.branch)||!(S.branchTitle||"").trim())return name;return name+" · "+S.branchTitle.trim();}
 const MEDAL_IDS=(typeof ASSETS!=="undefined"&&ASSETS.medalIds)||[];let MEDNOTE="",MISSINGMEDALS=[],MISMATCHMEDALS=[];let MEDAL_ALIAS=[],STAGE_MIN=0,STAGE_FULL=0,COMPACT=false,NEEDCOMPACT=false,CUTW=825,CUTH=450;
 const GFX_MARGIN=30,GFX_MAXH=333;
 let SIGTOP=0;
@@ -610,52 +619,49 @@ function photoApply(){const im=$("photoImg"),F=PHOTOFRAME;if(!im||!F||!F.has)ret
  const z=document.querySelector('[data-k="photoZoom"]');if(z)z.value=L.z;const zv=$("photoZoomV");if(zv)zv.textContent=L.z.toFixed(2)+"×";}
 function photoOverlay(){const o=$("photoDrag"),F=PHOTOFRAME;if(!o)return;if(!F||!F.has){o.style.display="none";return;}
  o.style.display="block";o.style.left=(F.x/2550*100).toFixed(3)+"%";o.style.top=(F.y/3300*100).toFixed(3)+"%";o.style.width=(F.w/2550*100).toFixed(3)+"%";o.style.height=(F.h/3300*100).toFixed(3)+"%";o.style.borderRadius=F.oval?"50%":"0";}
-function silLevel(){const t=parseFloat(S.silBright);return Math.max(0,Math.min(1,isFinite(t)?t:0.62));}
+function silLevel(){const t=parseFloat(S.silBright);return Math.max(0,Math.min(1,isFinite(t)?t:1));}
 function silAlpha(){const t=parseFloat(S.silAlpha);return Math.max(0,Math.min(1,isFinite(t)?t:1));}
-function silTone(){const t=silLevel(),mix=(a,b)=>Math.round(a+(b-a)*t),h=n=>n.toString(16).padStart(2,"0");return "#"+h(mix(17,176))+h(mix(16,168))+h(mix(14,154));}
+function silTone(){const t=silLevel(),mix=(a,b)=>Math.round(a+(b-a)*t),h=n=>n.toString(16).padStart(2,"0");return "#"+h(mix(17,218))+h(mix(16,212))+h(mix(14,202));}
 const SIL_GROUND={"ww2-ground":0.830,"kv-ground":0.868,"gulf-ground":0.891,"ww2-naval":0.751,"kv-naval":0.785,"gulf-naval":0.785,"ww2-air":0.872,"kv-air":0.875,"gulf-air":0.860};
 function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
  if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";
  const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});const sl=S.slots;const notes=[];
- const bpath=borderPath();
- clips+='<clipPath id="paperClip"><path d="'+bpath+'"/></clipPath>';
+ const M=k(24);
+ clips+='<clipPath id="paperClip"><rect x="'+M+'" y="'+M+'" width="'+(W-2*M)+'" height="'+(H-2*M)+'"/></clipPath>';
  let s=defs();
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
- const stock=(S.stock==="plain"||S.stock==="cream"||S.stock==="marble")?S.stock:"marble";
- if(stock==="cream")s+='<rect class="plateStock" x="0" y="0" width="'+W+'" height="'+H+'" fill="#f4efe4" clip-path="url(#paperClip)"/>';
- else if(stock==="marble"&&typeof ASSETS!=="undefined"&&ASSETS.marble)s+='<image class="plateMarble plateStock" href="'+ASSETS.marble+'" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#paperClip)"/>';
- else if(stock==="marble")s+='<path class="plateStock" d="'+bpath+'" fill="#f4f0e6"/>';
+ if(S.stock==="cream")s+='<rect class="plateStock" x="'+M+'" y="'+M+'" width="'+(W-2*M)+'" height="'+(H-2*M)+'" fill="#f4efe4" clip-path="url(#paperClip)"/>';
  const BOXW=k(696),boxX=cx-BOXW/2;
- const orx=k(96),ory=k(144),ocx=cx,ocy=k(320),otop=ocy-ory,obot=ocy+ory,cutY=k(394);
+ const pw=k(192),ph=k(288),px0=cx-pw/2,py0=k(320)-ph/2,pbot=py0+ph,cutY=k(394);
  const silList=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
  const sil=silList.find(x=>x.id===S.silhouette);
- if(sil&&sil.src){const ar=sil.ar||5.53,silW=Math.min(k(760),W-k(56)),silH=silW/ar,silX=(W-silW)/2,silY=cutY-silH+k(16);
+ if(sil&&sil.src){const ar=sil.ar||5.53,silW=Math.min(k(760),W-2*M),silH=silW/ar,silX=(W-silW)/2,silY=cutY-silH+k(16);
   const gFrac=SIL_GROUND[sil.id],groundY=gFrac==null?cutY:silY+gFrac*silH;
   s+='<rect class="silCurtain" x="0" y="'+groundY.toFixed(1)+'" width="'+W+'" height="'+Math.max(0,H-groundY).toFixed(1)+'" fill="'+silTone()+'" opacity="'+silAlpha().toFixed(3)+'" clip-path="url(#paperClip)"/>';
   clips+='<filter id="silTint" color-interpolation-filters="sRGB"><feFlood flood-color="'+silTone()+'" result="flood"/><feComposite in="flood" in2="SourceAlpha" operator="in"/></filter>';
   s+='<image href="'+sil.src+'" x="'+silX.toFixed(1)+'" y="'+silY.toFixed(1)+'" width="'+silW.toFixed(1)+'" height="'+silH.toFixed(1)+'" preserveAspectRatio="xMidYMid meet" filter="url(#silTint)" opacity="'+silAlpha().toFixed(3)+'"/>';
   reg("silhouette",sil.label||"Silhouette",silX,silY,silW,silH);}
- s+=borderSVG();
- if(typeof ASSETS!=="undefined"&&ASSETS.flag&&ASSETS.flag.src){const fh=k(48),fw=fh*(ASSETS.flag.ar||2.1),fy=k(38);
+ if(typeof ASSETS!=="undefined"&&ASSETS.flag&&ASSETS.flag.src){const fh=k(48),fw=Math.min(fh*(ASSETS.flag.ar||2.1),W-2*M),fy=M;
   s+=imgEl(ASSETS.flag.src,cx-fw/2,fy,fw,fh,"xMidYMid meet");
   reg("flag","Folded United States flag",cx-fw/2,fy,fw,fh,"center");}
- const hMax=BOXW,PT=300/72;
- const title="IN MEMORIAM";
- let tsz=28*PT;while(tsz>20*PT&&tw(title,tsz,F_TITLE,600,"")+title.length*8>hMax)tsz-=1;
- s+=T(cx,k(130),title,{size:tsz,fam:F_TITLE,w:600,ls:8});
- const branchLine="VETERAN OF THE "+((BRANCHES[S.branch]||BRANCHES.NAVY).title);
- let bsz=18*PT;while(bsz>12*PT&&tw(branchLine,bsz,F_SERIF,700,"")+branchLine.length*2>hMax)bsz-=1;
- s+=T(cx,k(164),branchLine,{size:bsz,fam:F_SERIF,w:700,ls:2});
- reg("heading","In Memoriam",cx-hMax/2,k(86),hMax,k(72));
+ const hMax=W-2*M-k(12),PT=300/72;
+ const short=((BRANCHES[S.branch]||BRANCHES.NAVY).title||"").replace(/^UNITED STATES\s+/,"");
+ const h1="IN REMEMBRANCE OF",h2="A VETERAN OF UNITED STATES "+short,h3="NOW IN HEAVENLY RANKS";
+ let sSz=12.5*PT;while(sSz>10*PT&&tw(h1,sSz,F_SERIF,500,"")+h1.length*1.1>hMax)sSz-=0.4;
+ let mSz=17*PT;while(mSz>12*PT&&tw(h2,mSz,F_SERIF,500,"")+h2.length*0.6>hMax)mSz-=0.4;
+ s+=T(cx,k(99),h1,{size:sSz,fam:F_SERIF,w:500,ls:1.1,fill:"#000000"});
+ s+=T(cx,k(126),h2,{size:mSz,fam:F_SERIF,w:500,ls:0.6,fill:"#000000"});
+ s+=T(cx,k(150),h3,{size:sSz,fam:F_SERIF,w:500,ls:1.1,fill:"#000000"});
+ reg("heading","In remembrance",cx-k(240),k(84),k(480),k(72));
  const g0=sl.photo||{src:"",ar:2/3},par=g0.ar||(2/3),hasP=!!g0.src;
- PHOTOFRAME={x:ocx-orx,y:otop,w:orx*2,h:ory*2,oval:true,has:hasP,ar:par};
- clips+='<clipPath id="cPhoto"><ellipse cx="'+ocx+'" cy="'+ocy+'" rx="'+orx+'" ry="'+ory+'"/></clipPath>';
- if(hasP){const L=photoLayout(orx*2,ory*2,par);
-  s+='<image id="photoImg" href="'+g0.src+'" x="'+(ocx-L.w/2+L.dx).toFixed(1)+'" y="'+(ocy-L.h/2+L.dy).toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';}
- else{s+='<ellipse cx="'+ocx+'" cy="'+ocy+'" rx="'+orx+'" ry="'+ory+'" fill="#e7e1d4" fill-opacity="0.55"/>';
-  if(S.guides)s+=T(ocx,ocy-6,"Photograph",{size:32,fam:F_SANS,w:600,fill:"#7b7368"})+T(ocx,ocy+28,"2.00 × 3.00 in",{size:22,fam:F_SANS,w:500,fill:"#8a8276"});}
- reg("photo","Oval portrait",ocx-orx,otop,orx*2,ory*2,"center");
- s+=ovalSVG();
+ PHOTOFRAME={x:px0,y:py0,w:pw,h:ph,oval:false,has:hasP,ar:par};
+ clips+='<clipPath id="cPhoto"><rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'"/></clipPath>';
+ if(hasP){const L=photoLayout(pw,ph,par);
+  s+='<image id="photoImg" href="'+g0.src+'" x="'+(px0+pw/2-L.w/2+L.dx).toFixed(1)+'" y="'+(py0+ph/2-L.h/2+L.dy).toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';}
+ else{s+='<rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'" fill="#e7e1d4" fill-opacity="0.55"/>';
+  if(S.guides)s+=T(cx,py0+ph/2-6,"Photograph",{size:32,fam:F_SANS,w:600,fill:"#7b7368"})+T(cx,py0+ph/2+28,"2 × 3 in",{size:22,fam:F_SANS,w:500,fill:"#8a8276"});}
+ {const rb=k(35);s+='<path class="photoRibbon" d="M'+(px0+rb).toFixed(1)+' '+py0.toFixed(1)+' L'+(px0+2*rb).toFixed(1)+' '+py0.toFixed(1)+' L'+px0.toFixed(1)+' '+(py0+2*rb).toFixed(1)+' L'+px0.toFixed(1)+' '+(py0+rb).toFixed(1)+' Z" fill="#000000" clip-path="url(#cPhoto)"/>';}
+ reg("photo","Portrait",px0,py0,pw,ph,"center");
  const lines=[];
  const rn=[(S.rankTitle||"").trim(),(S.name||"").trim()].filter(Boolean).join(" ")+((S.suffix||"").trim()?", "+S.suffix.trim():"");
  if(rn)lines.push({t:rn,size:20*PT,fam:F_SERIF,w:700,fill:"#1b2432",kind:"name"});
@@ -671,36 +677,44 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  let nsc=1;
  if(lines.length){const widest=sc=>Math.max.apply(null,lines.map(l=>tw(l.t,l.size*sc,l.fam,l.w,l.st||"")+(l.ls?l.t.length*l.ls*sc:0)));
   while(nsc>0.42&&widest(nsc)>BOXW)nsc-=0.02;}
- let y=obot+28,nameTop=y,dateTop=0,nameDrawn=false,dateDrawn=false;
+ let y=pbot+28,nameTop=y,dateTop=0,nameDrawn=false,dateDrawn=false;
  lines.forEach(l=>{const sz=l.size*nsc;y+=sz*1.02;s+=T(cx,y,l.t,{size:sz,fam:l.fam,w:l.w,st:l.st,fill:l.fill,ls:l.ls});
   if(l.kind==="name")nameDrawn=true;if(l.kind==="date"){if(!dateDrawn)dateTop=y-sz;dateDrawn=true;}y+=sz*0.34;});
  const nameBot=y+8;
  if(nameDrawn)reg("name",rn||"Name",boxX,nameTop,BOXW,Math.max(28,(dateDrawn?dateTop:nameBot)-nameTop));
  if(dateDrawn)reg("dates","Dates",boxX,dateTop-4,BOXW,nameBot-dateTop);
- const sq=150,sqY=k(969),logoX=k(66),qrX=k(702);
- const textL=logoX+sq+20,textR=qrX-20,textW=textR-textL,textC=(textL+textR)/2;
- const trib=tributeText();
- const foot=[];
- const FPT=300/72;
- if(trib)foot.push({t:trib,size:11*FPT,fam:F_SERIF,st:"italic",w:500,fill:"#1b2432"});
- const spName=(S.sponsorName||"").trim();
- if(spName)foot.push({t:spName,size:9.5*FPT,fam:F_SANS,w:600,fill:"#334155"});
- foot.push({t:"Commemorative keepsake, not an official or government document.",size:8*FPT,fam:F_SANS,w:500,fill:"#9a9488"});
- foot.forEach(l=>{let sz=l.size;while(sz>8*FPT&&tw(l.t,sz,l.fam,l.w,l.st||"")>textW)sz-=1;l.sz=sz;});
- const footH=foot.reduce((q,l)=>q+l.sz*1.15,0);
- let fy=sqY+(sq-footH)/2;
- foot.forEach(l=>{fy+=l.sz;s+=T(textC,fy,l.t,{size:l.sz,fam:l.fam,w:l.w,st:l.st,fill:l.fill,max:textW});fy+=l.sz*0.15;});
- if(trib)reg("tribute","Tribute",textL,sqY,textW,sq*0.4);
- if(spName)reg("sponsor","Sponsor",textL,sqY+sq*0.28,textW,sq*0.3);
- reg("disclaimer","Disclaimer",textL,sqY+sq*0.62,textW,sq*0.34);
+ const FPT=300/72,fsz=7*FPT,floor=6*FPT,msz=8*FPT;
+ const spName=(S.sponsorName||"").trim(),qrUrl=(S.qrUrl||"").trim();
+ const packLines=(text,sz,wide)=>{const words=String(text).split(/\s+/).filter(Boolean);const lines=[];let cur="";words.forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(!cur||tw(tt,sz,F_SANS,500,"")<=wide)cur=tt;else{if(cur)lines.push(cur);cur=wd;}});if(cur)lines.push(cur);return lines;};
+ const fitBlock=(text,wide)=>{let sz=fsz,lines=packLines(text,sz,wide);while(lines.length>4&&sz>floor){sz-=0.25;lines=packLines(text,sz,wide);}return {sz,lines};};
+ const gap=k(16),markW=k(48);
+ const qrSize=qrUrl?k(48):0;
+ const innerL=M+k(4),innerR=W-M-k(4),half=W/2;
+ const x1=innerL,leftR=half-gap/2;
+ const attrX=x1+markW+k(6),attrW=Math.max(40,leftR-attrX);
+ const qrSlot=qrUrl?qrSize+k(8):(S.guides?k(28)+k(6):0);
+ const discX=half+gap/2,discW=Math.max(40,innerR-qrSlot-discX);
+ const attrText=spName||(S.guides?"Sponsor attribution (Honor Guard, Funeral Home, Veteran Service Organization, Family Member, etc)":"");
+ const disc=fitBlock(DISC,discW-k(4)),attr=attrText?fitBlock(attrText,attrW):{sz:fsz,lines:[]};
+ const blockH=b=>b.lines.length?(b.lines.length-1)*b.sz*1.48+b.sz:0;
+ const rowH=Math.max(blockH(attr),blockH(disc),qrSize||k(22),k(36));
+ const rowBot=H-M-k(10),rowTop=rowBot-rowH,mid=(rowTop+rowBot)/2,footTop=rowTop;
+ const bases=b=>{if(!b.lines.length)return [];const lead=b.sz*1.48,h=blockH(b),b1=mid-h/2+b.sz*0.8;return b.lines.map((_,i)=>b1+i*lead);};
+ const drawBlock=(b,x,anc)=>bases(b).forEach((y,i)=>s+=T(x,y,b.lines[i],{size:b.sz,fam:F_SANS,w:500,fill:"#000000",anc:anc}));
  if(S.sponsorKind==="family"){const ini=(S.sponsorInitials||"").trim().slice(0,4).toUpperCase();
-  s+=T(logoX+sq/2,sqY+sq/2+16,ini||(S.guides?"ABC":""),{size:ini?52:28,fam:F_TITLE,w:700,fill:ini?"#1b2432":"#9a9488",max:sq-18});}
- else{const g=sl.sponsorLogo;if(g&&g.src){const ar=g.ar||1;let iw=sq-18,ih=iw/ar;if(ih>sq-18){ih=sq-18;iw=ih*ar;}s+=imgEl(g.src,logoX+(sq-iw)/2,sqY+(sq-ih)/2,iw,ih,"xMidYMid meet");}
-  else if(S.guides)s+=T(logoX+sq/2,sqY+sq/2+8,"SPO",{size:28,fam:F_TITLE,w:700,fill:"#9a9488"});}
- reg("sponsorMark","Sponsor mark",logoX,sqY,sq,sq);
- s+=plateQR(qrX,sqY,sq);
- reg("qr","QR code",qrX,sqY,sq,sq);
- const zTop=nameBot+16,zBot=sqY-22,Z=Math.max(80,zBot-zTop),GND=22;
+  if(ini||S.guides)s+=T(x1,mid+msz*0.32,ini||"SPO",{size:msz,fam:F_SANS,w:600,fill:"#000000",anc:"start",max:markW});}
+ else{const g=sl.sponsorLogo;if(g&&g.src){const ar=g.ar||1;let ih=k(48),iw=ih*ar;if(iw>markW){iw=markW;ih=iw/ar;}
+  s+=imgEl(g.src,x1,mid-ih/2,iw,ih,"xMidYMid meet");}
+  else if(S.guides)s+=T(x1,mid+msz*0.32,"SPO",{size:msz,fam:F_SANS,w:600,fill:"#000000",anc:"start"});}
+ reg("sponsorMark","Sponsor mark",x1,rowTop,markW,rowH);
+ drawBlock(attr,attrX,"start");
+ if(attr.lines.length)reg("sponsor","Sponsor",attrX,rowTop,attrW,rowH);
+ drawBlock(disc,discX+discW/2,"middle");
+ reg("disclaimer","Disclaimer",discX,rowTop,discW,rowH);
+ if(qrUrl)s+=plateQR(innerR-qrSize,mid-qrSize/2,qrSize);
+ else if(S.guides)s+=T(innerR,mid+msz*0.32,"QR",{size:msz,fam:F_SANS,w:600,fill:"#000000",anc:"end"});
+ reg("qr","QR code",qrUrl?innerR-qrSize:innerR-k(28),qrUrl?mid-qrSize/2:rowTop,qrUrl?qrSize:k(28),qrUrl?qrSize:rowH);
+ const zTop=nameBot+16,zBot=footTop-k(8),Z=Math.max(80,zBot-zTop),GND=22;
  const paras=narrParas();
  const wrapN=pt=>{const size=pt*300/72,lh=size*1.28,wide=BOXW-36;const linesN=[];paras.forEach(para=>{let cur="";para.split(/\s+/).filter(Boolean).forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(!cur||tw(tt,size,F_SERIF,500,"")<=wide)cur=tt;else{linesN.push(cur);cur=wd;}});if(cur)linesN.push(cur);});return {lines:linesN,size,lh,pt,h:linesN.length?(linesN.length-1)*lh+size:0};};
  const PTS=[13,12.5,12,11.5,11,10.5,10];
@@ -791,7 +805,7 @@ function updateCertUI(){const b=borderEff();const pt=v=>(v*72/300).toFixed(2)+" 
  const sp=$("splitSlider"),sv=$("splitV");if(sp){if(SPLITINFO){sp.disabled=false;sp.min=SPLITINFO.min.toFixed(2);sp.max=SPLITINFO.max.toFixed(2);sp.value=SPLITINFO.val.toFixed(3);sv.textContent="narrative "+SPLITINFO.val.toFixed(2)+" in · "+SPLITINFO.pt+" pt"+(SPLITINFO.auto?" · Auto":"");}else{sp.disabled=true;sv.textContent="— (no narrative)";}}
  const cn=$("certNote");if(cn)cn.textContent=CERTNOTE;
  {const zv=$("photoZoomV");if(zv)zv.textContent=photoZoom().toFixed(2)+"×";const rv=$("ovalRuleV");if(rv)rv.textContent=(parseFloat(S.ovalRule)||1.25)+" pt";
-  const sg=$("silGrid");if(sg){sg.style.setProperty("--sil",(Math.round(16+(168-16)*silLevel())/255).toFixed(3));sg.style.setProperty("--sil-a",silAlpha().toFixed(3));}const sbv=$("silBrightV");if(sbv)sbv.textContent=Math.round(silLevel()*100)+"%";const sav=$("silAlphaV");if(sav)sav.textContent=Math.round(silAlpha()*100)+"%";
+  const sg=$("silGrid");if(sg){sg.style.setProperty("--sil",(Math.round(16+(211-16)*silLevel())/255).toFixed(3));sg.style.setProperty("--sil-a",silAlpha().toFixed(3));}const sbv=$("silBrightV");if(sbv)sbv.textContent=Math.round(silLevel()*100)+"%";const sav=$("silAlphaV");if(sav)sav.textContent=Math.round(silAlpha()*100)+"%";
   const tn=$("titleNote");if(tn)tn.textContent=S.titleAuto!==false?"Opening line is automatic: “"+autoTitle()+"” (picked by the In Memoriam switch). Type or choose a wording to override; Auto restores it. Keep it free of “honor”, “service” and “grateful”, which the closing line already uses.":"Opening line set by you. Auto restores the default for the In Memoriam switch.";
   const tp=$("titlePreset");if(tp)tp.value="";
   const cnote=$("crestNote");if(cnote){const a=crestInfo("leftSeal",S.slots.leftSeal),b=crestInfo("rightSeal",S.slots.rightSeal);const w={color:"Full color.",navy:"Navy single-tone version of the real seals.",gray:"Grayscale, reduced contrast and opacity.",traced:"Outline traced from the full-color seals (edge detection). This is a stand-in until line art is supplied.",uploaded:"Supplied line art in use.",repo:"Line art from assets/crest-line in use.",mono:"Mono outline line art from assets/crest-line, tinted with the outer border colour.",custom:"Custom uploaded seal, drawn as supplied (tone styles apply to the built-in seals only)."};
@@ -838,7 +852,7 @@ function summaryParas(W,drop){const out=[];const br=S.branch;const bname=BRANCH_
  if(rack.length){const order=["personal","unit","campaign","conduct","marksman","foreign"];
   const lab=k=>{const base={personal:"personal decoration",unit:"unit award",campaign:"campaign and service medal",conduct:"good conduct award",marksman:"marksmanship and qualification award",foreign:"foreign or international award"}[k];return nWord(cats[k],W)+" "+base+(cats[k]===1?"":"s");};
   const ps=order.filter(k=>cats[k]).map(lab);
-  p1.push("The record lists "+nWord(total,W)+(total===1?" award":" awards")+": "+joinAnd(ps)+".");}
+  if(total&&ps.length)p1.push("The record lists "+nWord(total,W)+(total===1?" award":" awards")+": "+joinAnd(ps)+".");}
  // --- foreign war campaigns
  const fw=rack.filter(it=>(AWC.awards[it.id]||{}).foreignWar);
  if(fw.length){const items=fw.map(it=>{const st=(AWC.awards[it.id]||{}).stars==="campaign"?campStars(it.dev):0;return "the "+AW[it.id].name.replace(/\s*\(.*\)$/,"")+(st?" with "+nWord(st,W)+" campaign "+(st===1?"star":"stars"):"");});
@@ -907,20 +921,20 @@ function headerSummaryParas(){const W=true;const br=S.branch;const bname=BRANCH_
  if(fw.length){const items=fw.map(it=>{const st=(AWC.awards[it.id]||{}).stars==="campaign"?campStars(it.dev):0;return "the "+AW[it.id].name.replace(/\s*\(.*\)$/,"")+(st?" with "+nWord(st,W)+" campaign "+(st===1?"star":"stars"):"");});
   out.push((fw.length===1?"The campaign medal for service in foreign wars and operations is ":"Campaign medals for service in foreign wars and operations include ")+joinAnd(items)+".");}
  return [out.join(" ")];}
-function summaryText(){if(S.summaryOn===false||!S.counters||!hasRecord())return [];return summaryParas(true).map(s=>(s||"").trim()).filter(Boolean);}
+function summaryText(){if(S.summaryOn===false||!S.counters||!hasRecord())return [];const paras=summaryParas(true,{gc:true,rank:true}).map(s=>(s||"").trim()).filter(Boolean);return paras.length>1?paras.slice(0,-1):paras;}
 let COMPACTUSED=false,ROWPLAN=null,ROWFORCE="",STAGE_PREV=0,RIGHTMODE="stack",RIGHTNOTE="",ROWINFO=null,STAGEW=0,STAGEPAD=0;let PHOTO_PX=900,PHOTO_AUTO=true,ROWCLEAR=false,LAYOUT="row",LAYNOTE="",STAGE_NEED=0,FITSLACK=0,STAGEOVR="",MODENOTE="",PHOTONOTE="";let P1SUMNOTE="",HDRNOTE="",HDRINFO=null,HDRON_LAST=false;
 
 /* ---------- explanations ---------- */
 function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map(([k,v])=>(k==="battleE"&&v>=4?"1 wreathed":v)+" "+DEVMEAN[k]);return parts.length?"Devices: "+parts.join("; ")+".":"";}
 function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.key;const who=S.name.trim()||"the service member";
- if(k==="flag")return "A folded United States flag, centered above the heading.";
- if(k==="heading")return "In Memoriam. Veteran of the "+((BRANCHES[S.branch]||BRANCHES.NAVY).title).replace(/^UNITED STATES /,"United States ")+".";
+ if(k==="flag")return "A bowed United States flag, centered above the heading.";
+ if(k==="heading")return "In remembrance of a veteran of the "+((BRANCHES[S.branch]||BRANCHES.NAVY).title).replace(/^UNITED STATES /,"United States ")+", now in heavenly ranks.";
  if(k==="silhouette"){const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];const hit=list.find(x=>x.id===S.silhouette);return "Silhouette chosen by the family"+(hit?" ("+hit.label+")":"")+", at "+Math.round(silLevel()*100)+"% brightness and "+Math.round(silAlpha()*100)+"% opacity. From the ground line of that scene, the same shade covers the page downward.";}
  if(k==="narrative")return narrParas().join(" ")||"Narrative extracted from the DD-214: service time, awards, schools, and specialty count.";
  if(k==="dates"){const life=[(S.born||"").trim(),(S.died||"").trim()].filter(Boolean).join(" – ");const svc=[(S.joined||"").trim(),(S.retired||"").trim()].filter(Boolean).join(" – ");return [life&&"Born and died: "+life+".",svc&&"Entered service and separated: "+svc+"."].filter(Boolean).join(" ");}
- if(k==="disclaimer")return "Commemorative keepsake, not an official or government document.";
+ if(k==="disclaimer")return DISC;
  if(k==="qr"){const u=(S.qrUrl||"").trim();return u?"Short link, encoded at the lowest QR error correction: "+u+".":"Space for a short link, encoded as a QR code.";}
- if(k==="photo")return (sl.photo&&sl.photo.note)||(sl.photo&&sl.photo.src?"Portrait of "+(displayName()||who)+", cropped inside the 2 by 3 inch oval.":"Space for a portrait. The oval stays 2 by 3 inches; the photograph pans and zooms inside it.");
+ if(k==="photo")return (sl.photo&&sl.photo.note)||(sl.photo&&sl.photo.src?"Portrait of "+(displayName()||who)+", 2 by 3 inches.":"Space for a 2 by 3 inch portrait. The photograph pans and zooms inside it.");
  if(k==="name"){let t="Rank and name: "+(displayName()||"not yet entered")+".";if((S.callsign||"").trim())t+=" Nickname or callsign: "+S.callsign.trim()+".";return t;}
  if(k==="sponsor"||k==="sponsorMark"){const kind={honor:"an honor guard",funeral:"a funeral home",vso:"a veteran service organization",family:"a family member",other:"the sponsor"}[S.sponsorKind]||"the sponsor";const nm=(S.sponsorName||"").trim();return "Certificate sponsor"+(nm?": "+nm:": "+kind)+". "+(S.sponsorKind==="family"?"A family sponsor is shown by initials.":"An organization is shown by its logo.");}
  if(k==="collar"||k==="warfare1"||k==="warfare2")return (sl[k]&&sl[k].note)||"Insignia placed with the decorations at the family's request.";
@@ -930,7 +944,7 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="leftSeal")return sl.leftSeal.note||((sl.leftSeal.src||builtinSeal("leftSeal"))?"Seal of the Department of War, the cabinet department that oversees every branch of the U.S. armed forces.":"Reserved for the Department of War seal — the cabinet department that oversees every branch. Artwork not yet supplied.");
  if(k==="rightSeal")return sl.rightSeal.note||((sl.rightSeal.src||builtinSeal("rightSeal"))?b.seal:"Reserved for the branch seal. Artwork not yet supplied.");
  if(k==="heading")return (S.titleOn!==false&&(S.title||"").trim()?"Opening line: “"+S.title.trim()+"”. ":"")+"The branch "+who+" served in: "+S.branchTitle+(S.motto.trim()?", with its motto “"+S.motto.trim()+"”"+(b.meaning&&S.motto===b.motto?" — "+b.meaning:""):"")+". From DD-214 Block 2.";
- if(k==="photo")return sl.photo.note||(sl.photo.src?(S.memoriam?"Oval portrait of ":"Portrait of ")+(displayName()||who)+".":"Space for a 2:3 portrait photograph. Photo not yet supplied.");
+ if(k==="photo")return sl.photo.note||(sl.photo.src?"Portrait of "+(displayName()||who)+", 2 by 3 inches.":"Space for a 2 by 3 inch portrait. Photo not yet supplied.");
  if(k==="memoriam")return "Marks this plate as a memorial tribute.";
  if(k==="name"){let t="Name and grade as recorded on the DD-214 (Block 1, Blocks 4a/4b): "+(displayName()||"not yet entered")+".";if(S.callsign.trim())t+=" Known to "+({ARMY:"fellow soldiers",USMC:"fellow Marines",USAF:"fellow Airmen",USSF:"fellow Guardians"}[S.branch]||"shipmates")+" and friends as "+S.callsign.trim()+".";if(S.born.trim()||S.died.trim())t+=" "+[S.born.trim()&&"Born "+S.born.trim(),S.died.trim()&&"died "+S.died.trim()].filter(Boolean).join(", ")+".";return t;}
  if(k==="counters"&&HDRON_LAST)return "Plain-language summary of the service record (the narrative on the plate). "+summaryParas(false).join(" ");
@@ -1043,12 +1057,30 @@ function qrColophonSVG(){const url=(S.qrUrl||"").trim();if(!url)return "";
  s+='</svg>';
  const shown=url.replace(/^https?:\/\//,"").replace(/\/$/,"");
  return '<div class="qrcolo">'+s+'<div class="qrtext"><div class="qrcap">'+esc(S.qrCaption||"Scan with Smartphone for Digital Copy")+'</div><div class="qrurl">'+esc(shown)+'</div><div class="qrscan">Scan or type the address</div></div></div>';}
+
+function qrSvgMarkup(url){const q=QR.encode(url);const n=q.modules.length,quiet=4,total=n+quiet*2,ms=2,Q=total*ms;
+ let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+Q+' '+Q+'" shape-rendering="crispEdges"><rect width="'+Q+'" height="'+Q+'" fill="#fff"/>';
+ s+=qrModulesSVG(q,quiet*ms,quiet*ms,ms);return s+"</svg>";}
+function footerQrHtml(){const url=(S.qrUrl||"").trim();if(!url)return S.guides?'<span class="nf-qr nf-guide">QR</span>':"";
+ try{return '<span class="nf-qr">'+qrSvgMarkup(url)+'</span>';}catch(e){return '<span class="nf-qr nf-guide">QR</span>';}}
+function notesFoot(){return '<div class="notesfoot"><span class="nf-ver">214V · ver. '+esc(APP_VERSION)+'</span><span class="nf-disc">'+esc(DISC)+'</span>'+footerQrHtml()+'</div>';}
+function syncPrintFoot(){let el=document.getElementById("printFootStyle");if(!el){el=document.createElement("style");el.id="printFootStyle";document.head.appendChild(el);}
+ const url=(S.qrUrl||"").trim();let corner="",qrOn=false;
+ if(url){try{const uri="data:image/svg+xml,"+encodeURIComponent(qrSvgMarkup(url));corner='@bottom-right-corner{content:url("'+uri+'");width:.46in;height:.46in;vertical-align:middle}';qrOn=true;}catch(e){corner='@bottom-right-corner{content:"QR";font-family:Montserrat,Arial,sans-serif;font-size:8pt;font-weight:600;color:#1b2432;vertical-align:middle}';qrOn=true;}}
+ else if(S.guides){corner='@bottom-right-corner{content:"QR";font-family:Montserrat,Arial,sans-serif;font-size:8pt;font-weight:600;color:#1b2432;vertical-align:middle}';qrOn=true;}
+ const margin=qrOn?".45in .58in .64in .5in":".45in .5in .4in .5in";
+ el.textContent="@page notes{margin:"+margin+";"
+  +'@bottom-left{content:"214V  ·  ver. '+APP_VERSION+'";font-family:Montserrat,Arial,sans-serif;font-size:6pt;font-weight:600;letter-spacing:.2px;color:#475569;vertical-align:middle}'
+  +'@bottom-center{content:"'+DISC.replace(/"/g,"")+'";font-family:Montserrat,Arial,sans-serif;font-size:6pt;font-weight:500;color:#64748b;vertical-align:middle}'
+  +'@bottom-right{content:"page " counter(page) " of " counter(pages);font-family:Montserrat,Arial,sans-serif;font-size:6pt;font-weight:600;letter-spacing:.2px;color:#475569;vertical-align:middle}'
+  +corner+"}";}
 function renderPage2(){const p2=$("page-2");const back=document.body.classList.contains("exp-p2")?'<a class="back" href="#page-2-top">↑ Map</a>':'<a class="back" href="#page-1-plate">← Back</a>';
- let h='<div id="page-2-top" class="p2head"><h2>'+esc(S.p2title||"Understanding This Shadowbox")+'</h2><div>'+esc(displayName()||"Service member")+(S.branchTitle?" · "+esc(S.branchTitle):"")+'</div></div>';
+ let h='<div id="page-2-top" class="p2head"><h2>'+esc(S.p2title||"Understanding This Shadowbox")+'</h2><div>'+esc(p2Sub())+'</div></div>';
  h+='<div class="mapwrap"><div class="mapbox" id="mapbox"></div><div class="key"><div class="keytitle">Key to the plate</div>'+REGIONS.map(r=>'<a href="#exp-'+r.num+'"><b>'+r.num+'</b><span>'+esc(r.title)+'</span></a>').join("")+'</div></div>';
  {const sp=summaryText();if(sp.length)h+='<div class="summary" id="service-summary"><h3>Service Summary</h3>'+sp.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';}
  h+='<div class="exps">'+REGIONS.map(r=>'<div class="exp" id="exp-'+r.num+'">'+back+'<h3><span class="num">'+r.num+'</span>'+esc(r.title)+'</h3><p>'+esc(noteFor(r))+'</p></div>').join("")+'</div>';
- h+='<div class="p2foot"><div class="p2disc">Commemorative keepsake, not an official or government document.</div>Numbers refer to the map above. The narrative is extracted from the DD-214. A family note is added after an award description and does not replace it.</div>';
+ h+='<div class="p2foot">Numbers refer to the map above. The narrative is extracted from the DD-214. A family note is added after an award description and does not replace it.</div>';
+ h+=notesFoot();
  p2.innerHTML=h;$("mapbox").appendChild(cloneForMap());}
 /* ---------- Google preset color picker ---------- */
 const GP_NAMES=["red berry","red","orange","yellow","green","cyan","cornflower blue","blue","purple","magenta"];
@@ -1132,7 +1164,7 @@ let PINOVR="",RACKSCALED=false,GAPMIN=54;
 // Above & below needs ~0.9 in more stage height than a single row. If the page cannot carry it (ribbons would have to shrink, or the
 // page is still short at the minimum cutout size), fall back to Side by side above automatically, and keep it only if that fits.
 function render(notesOnly){renderCore(!!notesOnly);}
-function renderCore(notesOnly){if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateStripeUI();if(!notesOnly){PINOVR="";renderPlate();}renderPage2();buildNotes();updateSummaryUI();updateLayoutNote();updateCertUI();updateSponsorUI();updateInsigniaUI();}
+function renderCore(notesOnly){if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateStripeUI();if(!notesOnly){PINOVR="";renderPlate();}renderPage2();buildNotes();updateSummaryUI();updateLayoutNote();updateCertUI();updateSponsorUI();updateInsigniaUI();syncPrintFoot();}
 function PHONOTE_RESET(){PHOTONOTE="";}
 function updateLayoutNote(){const n=$("layoutNote");if(n)n.textContent=[PHOTONOTE,LAYNOTE,RIGHTNOTE,MODENOTE,PINOVR?"Pin layout: Above & below does not fit this page (ribbons would shrink or the page would run short), so the pins were placed side by side above the ribbons.":"",RIGHTMODE==="stack"?collarSizeNote():""].filter(Boolean).join(" ");const v=$("photoSizeV");if(v)v.textContent=((+S.photoSizeIn||3)).toFixed(3).replace(/0$/,"")+" in tall";const sl=document.querySelector('[data-k="photoSizeIn"]');if(sl)sl.disabled=S.photoSizeMode!=="manual";
  const rc=$("rightCut");if(rc){const B=badgeInfo();const o=[...rc.options].find(x=>x.value==="badge");if(o){o.disabled=!B.ok;o.title=B.ok?"":B.why;}rc.value=(S.rightCut!=="collar"&&B.ok)?"badge":"collar";const w=$("rightCutWhy");if(w)w.textContent=B.ok?B.why:("Rating badge unavailable: "+B.why);}}
@@ -1169,9 +1201,11 @@ function badgeInfo(){const no=why=>({ok:false,why});
 function collarSizeNote(){const o=OFFICIAL_COLLAR();const g=S.slots.collar;if(!g||!g.src)return "";const inch=Math.min(g.h,GFX_MAXH)/300;return o?("Collar device drawn at "+inch.toFixed(2)+" in box height — official size "+o.in+" in ("+o.src+").")+" Rating/specialty mark: no official standalone size found; drawn at the size set in Imported Graphics.":"Collar device drawn at the size set in Imported Graphics ("+inch.toFixed(2)+" in); no official size on file for this branch/rank.";}
 function OFFICIAL_COLLAR(){const T=(typeof ASSETS!=="undefined"&&ASSETS.collarSizes)||{rules:[]};return (T.rules||[]).find(r=>r.branch===S.branch&&(r.corps||"enlisted")===(S.corps||"enlisted")&&r.grades.includes(S.payGrade))||null;}
 /* ---------- preset / json ---------- */
-async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",memoriam:true,decoMode:"both",insigniaOn:true,silhouette:"gulf-naval",payGrade:"E7"});
+async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",memoriam:true,decoMode:"both",insigniaOn:true,silhouette:"gulf-naval",payGrade:"E7",sponsorKind:"honor",sponsorName:"United as 1 Honor Guard",qrUrl:"zs"});
  const imgs=ASSETS.images;const load=(k,key,note)=>imgs[key]?loadSlotImage(k,imgs[key].src,imgs[key].ar).then(()=>{if(note)S.slots[k].note=note;}):null;
- await Promise.all([load("photo","portrait","Portrait of Chief Electronics Technician Sergio Schickler."),
+ const ua1=(typeof ASSETS!=="undefined"&&ASSETS.images&&ASSETS.images.ua1);
+ const logoP=ua1&&ua1.src?loadSlotImage("sponsorLogo",ua1.src,ua1.ar):fetch("assets/united-as-1-honor-guard.png").then(r=>r.ok?r.blob():null).then(b=>b?new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b);}):"").then(src=>src?loadSlotImage("sponsorLogo",src,1000/1028):null);
+ await Promise.all([logoP,load("photo","portrait","Portrait of Chief Electronics Technician Sergio Schickler."),
   load("collar","collar","Chief Petty Officer collar device — a gold fouled anchor with a silver “USN,” worn by Chiefs (pay grade E-7, DD-214 Block 4b)."),
   load("rating","rating","Electronics Technician (ET) rating mark — the specialty shown in DD-214 Block 4a as “ETC,” Chief Electronics Technician."),
   load("warfare1","esws","Enlisted Surface Warfare Specialist (ESWS) insignia — earned by qualifying in a ship's systems, damage control and warfighting."),
@@ -1182,13 +1216,13 @@ async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S
 function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox-builder",v:2,state:S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((S.name||"shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_shadowbox.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);delete S.qrMark;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
  if(st.rackScale===undefined||st.rackScale==="fit"||st.rackScale==="true")S.rackScale="actual";
- if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ww2-ground";if(S.silBright===undefined||S.silBright==="")S.silBright=0.62;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;if(S.stock!=="plain"&&S.stock!=="cream"&&S.stock!=="marble")S.stock="marble";if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
+ if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ww2-ground";if(S.silBright===undefined||S.silBright==="")S.silBright=1;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;if(S.stock!=="plain"&&S.stock!=="cream")S.stock="plain";if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
  S.slots=Object.assign(blankSlots(),st.slots||{});
  ["leftSeal","rightSeal"].forEach(k=>{const g=S.slots[k];if(g.custom===undefined){const b=builtinSeal(k);g.custom=!!g.src&&!(b&&g.src===b.src)&&!(k==="rightSeal"&&g.src===(ASSETS.images.navySeal||{}).src);}if(k==="rightSeal"&&!g.custom&&g.src===(ASSETS.images.navySeal||{}).src)g.src="";});
  applyBuiltinSeals();S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>AW[r.id]);noteSig="";selRack=null;syncInputs();buildChart();render();}
 /* ---------- PNG export ---------- */
 async function fontCSS(){try{const css=await (await fetch($("gfonts").href)).text();const urls=[...new Set(css.match(/url\([^)]+\)/g)||[])];let out=css;for(const u of urls){const href=u.slice(4,-1).replace(/["']/g,"");const b=await (await fetch(new URL(href,new URL($("gfonts").href,location.href)).href)).blob();const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});out=out.split(href).join(d);}return out;}catch(e){return "";}}
-async function pngDataURL(){const svg=$("plate").cloneNode(true);svg.querySelectorAll(".plateMarble,.plateStock").forEach(n=>n.remove());svg.setAttribute("width","2550");svg.setAttribute("height","3300");const css=await Promise.race([fontCSS(),new Promise(r=>setTimeout(()=>r(""),6000))]);
+async function pngDataURL(){const svg=$("plate").cloneNode(true);svg.querySelectorAll(".plateStock").forEach(n=>n.remove());svg.setAttribute("width","2550");svg.setAttribute("height","3300");const css=await Promise.race([fontCSS(),new Promise(r=>setTimeout(()=>r(""),6000))]);
  if(css){const st=document.createElementNS("http://www.w3.org/2000/svg","style");st.textContent=css;svg.insertBefore(st,svg.firstChild);}
  const str=new XMLSerializer().serializeToString(svg);const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);
  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("SVG rasterize failed"));img.src=url;});
@@ -1200,7 +1234,7 @@ function setView(v){view=v;document.body.classList.remove("view-p1","view-p2","v
 function setExport(m){document.body.classList.remove("exp-both","exp-p1","exp-p2");document.body.classList.add("exp-"+m);renderPage2();}
 // ---- Preview-only zoom & pan (never changes the exported PDF: print CSS forces zoom 1) ----
 const PV={fit:true,z:1,ZMIN:.1,ZMAX:6};
-function pvFitZ(){const a=$("previewArea");return Math.min(1,Math.max(.05,(a.clientWidth-48)/816));}
+function pvFitZ(){const a=$("previewArea");return Math.max(.05,Math.max(1,a.clientHeight-48)/1056);}
 function pvCur(){return PV.fit?pvFitZ():PV.z;}
 let printing=false;
 function pvApply(){if(printing)return;const z=pvCur();$("pages").style.zoom=z;pvCenter(z);const p=$("zPct");if(p)p.textContent=Math.round(z*100)+"%";}
@@ -1275,7 +1309,20 @@ $("btnBlank").onclick=()=>{S=blankState();selRack=null;noteSig="";syncInputs();b
 $("btnResort").onclick=()=>{sortRack();buildRack();render();};$("btnClearRack").onclick=()=>{S.rack=[];selRack=null;buildRack();buildChart();render();};
 $("search").oninput=buildChart;document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setView(t.dataset.view));
 $("exportMode").onchange=e=>setExport(e.target.value);$("btnPrint").onclick=()=>window.print();$("btnPng").onclick=exportPNG;
-bindInputs();buildChips();syncInputs();buildChart();render();scalePreview();
+bindInputs();buildChips();syncInputs();buildChart();render();
+(function(){const bar=document.querySelector(".sidebar"),h=$("sideResize");if(!bar||!h)return;
+ const KEY="memorial-sidebar-w",MIN=260,max=()=>Math.max(MIN+40,window.innerWidth-280);
+ const apply=w=>{w=Math.round(Math.max(MIN,Math.min(max(),w)));document.documentElement.style.setProperty("--side",w+"px");h.setAttribute("aria-valuenow",String(w));h.setAttribute("aria-valuemax",String(max()));return w;};
+ try{const s=+localStorage.getItem(KEY);if(s)apply(s);}catch(e){}
+ let drag=null;
+ h.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;e.preventDefault();try{h.setPointerCapture(e.pointerId);}catch(_){}drag={x:e.clientX,w:bar.getBoundingClientRect().width};h.classList.add("on");document.body.classList.add("side-drag");});
+ h.addEventListener("pointermove",e=>{if(!drag)return;apply(drag.w+(e.clientX-drag.x));scalePreview();});
+ const end=()=>{if(!drag)return;const w=apply(bar.getBoundingClientRect().width);drag=null;h.classList.remove("on");document.body.classList.remove("side-drag");try{localStorage.setItem(KEY,String(w));}catch(e){}scalePreview();};
+ h.addEventListener("pointerup",end);h.addEventListener("pointercancel",end);
+ h.addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();const w=apply(bar.getBoundingClientRect().width+(e.key==="ArrowRight"?1:-1)*(e.shiftKey?48:16));try{localStorage.setItem(KEY,String(w));}catch(err){}scalePreview();});
+ window.addEventListener("resize",()=>{const w=bar.getBoundingClientRect().width;if(w<MIN||w>max())apply(w);});
+})();
+scalePreview();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
 
 

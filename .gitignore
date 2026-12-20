@@ -13,3 +13,10 @@ kv-*.png
 ww2-*.png
 united as 1 memorial plaque.svg
 Sergio_Schickler_shadowbox.json
+proposed.svg
+
+# Draft medal art. Not drawn on the certificate.
+assets/tentative-medals/
+assets/templates/medal-circle-x2.svg
+assets/templates/medal-hex-x2.svg
+assets/templates/medal-square-snipped.svg

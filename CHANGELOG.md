@@ -1,3 +1,63 @@
+## 3.3.11 — 2026-12-20
+
+Patch: smaller footer type.
+
+- **Plate footer:** Montserrat at 7 pt, and no smaller than 6 pt. The mark and the QR guide are 8 pt.
+- **Notes footer:** the disclaimer, the version, and the page count are 6 pt.
+
+## 3.3.10 — 2026-12-20
+
+Patch: footer face.
+
+- **Footer:** the QR guide uses Montserrat, the same sans face as the sponsor line and the disclaimer.
+
+## 3.3.9 — 2026-12-20
+
+Patch: footer type and sample sponsor.
+
+- **Plate footer:** Montserrat, 8 pt, and no smaller than 7 pt.
+- **Sample:** sponsor is United as 1 Honor Guard, with its logo. The QR link placeholder is “zs”.
+
+## 3.3.8 — 2026-12-20
+
+Patch: plate footer split.
+
+- **Plate footer:** the sponsor fills the left half of the page. The disclaimer and the QR fill the right half. The split is the center of the sheet.
+
+## 3.3.7 — 2026-12-20
+
+Patch: notes title and footer.
+
+- **Page 2 title:** EB Garamond, the same face as the plate. A post-nominal that already names the branch is not repeated, so USN is not followed by United States Navy.
+- **Disclaimer:** one shorter line. Commemorative keepsake from the DD-214 provided. Not an official document; we accept no responsibility for its accuracy.
+- **Pages 2 on:** that line and the QR repeat in the footer with the version and the page count. Type is 7 pt.
+
+## 3.3.6 — 2026-12-20
+
+Patch: page 1 footer.
+
+- **Plate footer:** three parts, left to right: the sponsor, the keepsake line, and the DD-214 line. Type is 10 pt and does not go below 9 pt.
+
+## 3.3.5 — 2026-12-20
+
+Patch: notes footer.
+
+- **Footer:** the left side reads “214V · ver.” plus the version. The right side reads “page N of M”.
+
+## 3.3.4 — 2026-12-20
+
+Patch: Service Summary count.
+
+- **Service Summary:** the award total again counts every award on the rack, including good conduct. The Good Conduct Medal is not named, and the highest rank is not stated.
+
+## 3.3.3 — 2026-12-20
+
+Minor: plate and notes since 3.2.4. `version.json` moves with `APP_VERSION`.
+
+- **Plate:** 0.25 in margin, no page border, 2×3 portrait with a black ribbon, bowed flag, three-line remembrance header, and the proposal footer. Marble stock is gone. Above the footer: we work from the DD-214 provided to us and accept no responsibility for its legitimacy or accuracy.
+- **Notes:** pages after the plate read “page N of M pages”. Back links stay on screen and do not print. The Service Summary is one paragraph, with no Good Conduct Medal and no highest rank.
+- **Preview:** one page height by default. Silhouette starts at the light print gray. The sidebar width can be dragged.
+
 ## 3.2.4 — 2026-12-16
 
 Patch: header matches reference.

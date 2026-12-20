@@ -18,7 +18,7 @@ Open `memorial-shadowbox-builder.html` in a browser. It is standalone and works 
 - Narrative extracted from the DD-214
 - Ribbons with medals below
 - Sponsor mark (left) and QR code (right) in the footer
-- Marble stock shown in preview only; print/PNG omit the texture (certificate is printed on marble paper)
+- Plain or cream paper in the preview; print and the PNG leave the stock off
 - Scalloped plaque background
 
 ## Sidebar
@@ -40,8 +40,8 @@ All sections start collapsed. Labels use plain data names.
 
 `assets/` holds the source graphics the build embeds:
 
-- `folded-flag.png`
-- `marble.webp` (preview only)
+- `folded-flag.svg` — header flag (`folded-flag.png` is the fallback)
+- `united-as-1-honor-guard.png` — sample sponsor mark
 - `silhouettes/` — nine era/branch crops
 - `collar/` — officer collar devices
 - seals and ribbons (kept for the build; seals are not drawn on the current plate)
