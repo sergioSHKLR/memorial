@@ -1,3 +1,18 @@
+## 3.3.16 — 2026-12-20
+
+### Changed
+- Plate right footer is three editable lines (right-aligned), with sidebar fields for each line. Defaults keep the commemorative disclaimer wording.
+
+## 3.3.15 — 2026-12-20
+
+### Changed
+- Plate footer left text is three lines: “Sponsored by:”, the sponsor name, and City, ST. City and state fields are in the Footer sidebar. The disclaimer on the right is right-aligned.
+
+## 3.3.14 — 2026-12-20
+
+### Changed
+- App icon fills the canvas edge to edge (no tile padding).
+
 ## 3.3.13 — 2026-12-20
 
 ### Changed
