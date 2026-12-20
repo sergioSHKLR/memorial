@@ -1,3 +1,8 @@
+## 3.3.17 — 2026-12-20
+
+### Changed
+- Favicon and app icons use a transparent canvas (gold Lucide stroke only). Maskable / apple-touch keep a dark tile for install surfaces.
+
 ## 3.3.16 — 2026-12-20
 
 ### Changed
