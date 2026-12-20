@@ -1,3 +1,8 @@
+## 3.3.13 — 2026-12-20
+
+### Changed
+- App icon is Lucide square-star (gold on slate), replacing the Lucide medal mark.
+
 ## 3.3.12 — 2026-12-20
 
 ### Changed
