@@ -3,7 +3,7 @@ import hashlib,json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from version import APP_VERSION
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-files=['./','./index.html','./memorial-shadowbox-builder.html','./manifest.webmanifest']
+files=['./','./index.html','./manifest.webmanifest']
 for d in ('icons','fonts'):
     files+=['./'+d+'/'+f for f in sorted(os.listdir(os.path.join(ROOT,d)))]
 h=hashlib.sha256()
@@ -16,7 +16,7 @@ const VERSION=%s;
 const APP_VERSION=%s;
 const CACHE='memorial-shadowbox-v'+APP_VERSION+'-'+VERSION;
 const PRECACHE=%s;
-const PAGE=new URL('./memorial-shadowbox-builder.html',self.location.href).href;
+const PAGE=new URL('./index.html',self.location.href).href;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PRECACHE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('memorial-shadowbox-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{

@@ -4,9 +4,7 @@ Single-file web app that builds an In Memoriam certificate plate for a deceased 
 
 ## Use it
 
-Open `memorial-shadowbox-builder.html` in a browser. It is standalone and works offline. Enter the member’s data or load the practice preset, then Print / Save PDF.
-
-`index.html` redirects to the builder for GitHub Pages.
+Open `index.html` in a browser (or the site root). It is standalone and works offline. Enter the member’s data or load the practice preset, then Print / Save PDF.
 
 ## Plate (current)
 
