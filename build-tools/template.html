@@ -12,7 +12,7 @@
 <style>
 :root{--bg:#0f172a;--panel:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#d4af37;--side:460px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Montserrat,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden}
 .sidebar{width:var(--side);min-width:260px;max-width:calc(100vw - 280px);flex:0 0 auto;background:var(--panel);border-right:1px solid var(--border);padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 #sideResize{flex:0 0 8px;margin-left:-4px;cursor:col-resize;touch-action:none;position:relative;z-index:4;background:transparent}
 #sideResize::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:var(--border)}
@@ -93,7 +93,7 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 #photoDrag{position:absolute;z-index:6;display:none;cursor:grab;touch-action:none;box-sizing:border-box}
 #photoDrag:hover,#photoDrag.on,#photoDrag.dragging{outline:2px dashed rgba(201,162,63,.95);outline-offset:3px}
 #photoDrag.dragging{cursor:grabbing}
-#photoDrag::after{content:"Drag to pan · wheel to zoom";position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);white-space:nowrap;font:600 11px Montserrat,Arial,sans-serif;color:#7a5c14;background:#fff8e1;border:1px solid #c9a23f;border-radius:4px;padding:2px 6px;opacity:0;pointer-events:none}
+#photoDrag::after{content:"Drag to pan · wheel to zoom";position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);white-space:nowrap;font:600 11px Inter,Arial,sans-serif;color:#7a5c14;background:#fff8e1;border:1px solid #c9a23f;border-radius:4px;padding:2px 6px;opacity:0;pointer-events:none}
 #photoDrag:hover::after,#photoDrag.on::after,#photoDrag.dragging::after{opacity:1}
 #page-2{padding:.5in;min-height:11in;font-family:'EB Garamond',Georgia,serif}
 .p2head{text-align:center;border-bottom:2px solid #b8933e;padding-bottom:8px;margin-bottom:12px}
@@ -101,9 +101,9 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 .p2head div{font-size:12pt;font-style:italic;color:#475569}
 .mapwrap{display:grid;grid-template-columns:3.3in 1fr;gap:.22in;align-items:start;margin-bottom:.18in;break-inside:avoid}
 .mapbox{border:1px solid #d6c7a1;background:#fbfaf6}.mapbox svg{display:block;width:100%;height:auto}
-.key{font-family:Montserrat,Arial,sans-serif;font-size:9pt;column-count:2;column-gap:.15in;line-height:1.4}
+.key{font-family:Inter,Arial,sans-serif;font-size:9pt;column-count:2;column-gap:.15in;line-height:1.4}
 .key a{display:flex;gap:4px;color:#1b2432;text-decoration:none;break-inside:avoid;margin-bottom:2px}
-.key b,.num{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;border-radius:8px;background:#1b2432;color:#f3dc8d;font-size:8pt;font-weight:700;padding:0 3px;flex:0 0 auto;font-family:Montserrat,Arial,sans-serif}
+.key b,.num{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;border-radius:8px;background:#1b2432;color:#f3dc8d;font-size:8pt;font-weight:700;padding:0 3px;flex:0 0 auto;font-family:Inter,Arial,sans-serif}
 .keytitle{font-family:Cinzel,Georgia,serif;font-size:11pt;color:#7a5d1f;margin-bottom:4px;column-span:all}
 .summary{margin:.05in 0 .2in;padding:.12in .2in;border-top:1px solid #d8cdb4;border-bottom:1px solid #d8cdb4;font-family:'EB Garamond',Georgia,serif;font-size:12pt;line-height:1.45;color:#1b2432}.summary h3{font-family:Cinzel,Georgia,serif;font-size:13pt;letter-spacing:1.5px;text-align:center;margin:0 0 6px;color:#5c4415}.summary p{margin:0 0 6px;text-align:justify}.summary p:last-child{margin:0}
 .exps{display:flex;flex-direction:column;gap:7px}
@@ -111,21 +111,21 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 .exp h3{font-size:13pt;display:flex;align-items:center;gap:7px;color:#1b2432}
 .exp h3 .num{min-width:22px;height:22px;border-radius:11px;font-size:9pt}
 .exp p{font-size:12pt;line-height:1.4;margin-top:3px;color:#24303f}
-.exp .back{float:right;font-family:Montserrat,Arial,sans-serif;font-size:7.5pt;font-weight:700;color:#7a5d1f;text-decoration:none;border:1px solid #d6c7a1;border-radius:9px;padding:1px 7px;margin-left:8px}
+.exp .back{float:right;font-family:Inter,Arial,sans-serif;font-size:7.5pt;font-weight:700;color:#7a5d1f;text-decoration:none;border:1px solid #d6c7a1;border-radius:9px;padding:1px 7px;margin-left:8px}
 .qrcolo{display:flex;flex-direction:column;align-items:center;gap:5px;break-inside:avoid;page-break-inside:avoid;margin:14px auto 2px;width:fit-content}
 .qrcolo svg{display:block}
-.qrtext{text-align:center;font-family:Montserrat,Arial,sans-serif}
+.qrtext{text-align:center;font-family:Inter,Arial,sans-serif}
 .qrcap{font-size:7.4pt;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#7a5d1f}
 .qrurl{font-size:8.6pt;color:#1b2432;letter-spacing:.4px;margin-top:1px}
 .qrscan{font-size:6.4pt;color:#8a8170;font-style:italic;font-family:'EB Garamond',Georgia,serif}
-.p2foot{margin-top:10px;font-size:9pt;color:#64748b;text-align:center;font-family:Montserrat,Arial,sans-serif}
+.p2foot{margin-top:10px;font-size:9pt;color:#64748b;text-align:center;font-family:Inter,Arial,sans-serif}
 .p2disc{font-size:8pt;color:#9a9488;margin-bottom:4px}
-.dd214disc{margin:.12in 0 .16in;font-family:Montserrat,Arial,sans-serif;font-size:8.5pt;line-height:1.4;color:#475569;text-align:center}
-.notesfoot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.08in .12in;align-items:center;margin-top:.2in;padding-top:.06in;font-family:Montserrat,Arial,sans-serif;font-size:6pt;line-height:1.3;color:#475569}
+.dd214disc{margin:.12in 0 .16in;font-family:Inter,Arial,sans-serif;font-size:8.5pt;line-height:1.4;color:#475569;text-align:center}
+.notesfoot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.08in .12in;align-items:center;margin-top:.2in;padding-top:.06in;font-family:Inter,Arial,sans-serif;font-size:6pt;line-height:1.3;color:#475569}
 .nf-ver{font-weight:600;white-space:nowrap;letter-spacing:.2px}
 .nf-disc{text-align:center;color:#64748b}
 .nf-qr svg{display:block;width:.42in;height:.42in}
-.nf-guide{font-family:Montserrat,Arial,sans-serif;font-size:8pt;font-weight:600;color:#1b2432;width:.42in;text-align:center}
+.nf-guide{font-family:Inter,Arial,sans-serif;font-size:8pt;font-weight:600;color:#1b2432;width:.42in;text-align:center}
 
 body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 #measure{position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden}
@@ -225,7 +225,7 @@ details.group[hidden]{display:none!important}
 <div id="initialsRow"><label>Initials<input type="text" data-k="sponsorInitials" maxlength="4" placeholder="ABC"></label><div class="hint">A family sponsor is shown by initials, not a logo.</div></div>
 <div id="logoRow"><label>Organization logo<input type="file" id="sponsorFile" accept="image/*"></label><button id="btnLogoClear" type="button">Clear logo</button><div class="hint">An organization is shown by its logo. An empty mark reads “SPO” only as a guide.</div></div>
 <label>QR link<input type="text" data-k="qrUrl" placeholder="zs"></label>
-<div class="hint">The page 1 footer is split at the middle of the page. The sponsor fills the left half. The short disclaimer and the QR fill the right half. Type is Montserrat at 7 pt and does not go below 6 pt. An empty mark reads “SPO”. Leave the link blank to show the QR guide. From page 2 on, that disclaimer and the QR repeat with the version and the page count, at 6 pt.</div>
+<div class="hint">The page 1 footer is split at the middle of the page. The sponsor fills the left half. The short disclaimer and the QR fill the right half. Type is Inter at 7 pt and does not go below 6 pt. An empty mark reads “SPO”. Leave the link blank to show the QR guide. From page 2 on, that disclaimer and the QR repeat with the version and the page count, at 6 pt.</div>
 </div></details>
 
 <details class="group"><summary>Page 2 notes</summary><div class="gbody">
@@ -332,7 +332,7 @@ function sortRack(){S.rack.sort((x,y)=>sortKey(AW[x.id])-sortKey(AW[y.id]));S.ma
 /* ---------- text measure ---------- */
 function tw(str,size,fam,weight,style){const t=$("mtext");t.setAttribute("font-size",size);t.setAttribute("font-family",fam);t.setAttribute("font-weight",weight||400);t.setAttribute("font-style",style||"normal");t.textContent=str;return t.getComputedTextLength();}
 function fit(str,base,max,fam,weight,style,min){let s=base;while(s>(min||14)&&tw(str,s,fam,weight,style)>max)s-=1;return s;}
-const F_TITLE="Cinzel, Georgia, serif",F_SERIF="'EB Garamond', Georgia, serif",F_SANS="Montserrat, Arial, sans-serif";
+const F_TITLE="Cinzel, Georgia, serif",F_SERIF="'EB Garamond', Georgia, serif",F_SANS="Inter, Arial, sans-serif";
 const DISC="Commemorative keepsake from the DD-214 provided. Not an official document; we accept no responsibility for its accuracy.";
 const INKMAP={"#1b2432":"#f6f1e4","#334155":"#e6dfcf","#475569":"#d9d1bf","#64748b":"#bdb6a5","#94a3b8":"#bdb6a5"};
 function ink(f){return MATDARK&&INKMAP[f]?INKMAP[f]:f;}
@@ -969,7 +969,7 @@ function cloneForMap(){const src=$("plate");const cl=src.cloneNode(true);cl.remo
  cl.querySelectorAll("*").forEach(e=>{for(const at of ["fill","stroke","clip-path","filter","mask"]){const v=e.getAttribute(at);if(v&&v.includes("url(#"))e.setAttribute(at,v.replace(re,"url(#$1-m)"));}});
  const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("opacity","0.3");while(cl.firstChild){if(cl.firstChild.nodeName==="defs"){cl.firstChild.remove&&g.parentNode;break;}break;}
  const kids=[...cl.childNodes];kids.forEach(n=>{if(n.nodeName!=="defs")g.appendChild(n);});cl.appendChild(g);
- let b="";REGIONS.forEach(r=>{const x=r.badge==="center"?r.x+r.w/2:r.badge==="left"?r.x+8:r.badge==="leftIn"?r.x+70:r.x+r.w-8,y=(r.badge==="center"||r.badge==="leftIn")?r.y+r.h/2:r.y+8;const rad=r.badge==="center"?50:62;b+='<a href="#exp-'+r.num+'"><circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#1b2432" stroke="#f3dc8d" stroke-width="7"/><text x="'+x+'" y="'+(y+rad*0.36)+'" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="'+(rad*(r.num>9?0.95:1.1))+'" fill="#f3dc8d" text-anchor="middle">'+r.num+'</text></a>';});
+ let b="";REGIONS.forEach(r=>{const x=r.badge==="center"?r.x+r.w/2:r.badge==="left"?r.x+8:r.badge==="leftIn"?r.x+70:r.x+r.w-8,y=(r.badge==="center"||r.badge==="leftIn")?r.y+r.h/2:r.y+8;const rad=r.badge==="center"?50:62;b+='<a href="#exp-'+r.num+'"><circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#1b2432" stroke="#f3dc8d" stroke-width="7"/><text x="'+x+'" y="'+(y+rad*0.36)+'" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="'+(rad*(r.num>9?0.95:1.1))+'" fill="#f3dc8d" text-anchor="middle">'+r.num+'</text></a>';});
  const bg=document.createElementNS("http://www.w3.org/2000/svg","g");bg.innerHTML=b;cl.appendChild(bg);cl.setAttribute("viewBox","0 0 2550 3300");return cl;}
 /* Self-contained QR encoder — Level L (lowest error correction), byte mode, versions 1–10. A longer link is refused. Offline, no network. */
 const QR=(function(){
@@ -1066,13 +1066,13 @@ function footerQrHtml(){const url=(S.qrUrl||"").trim();if(!url)return S.guides?'
 function notesFoot(){return '<div class="notesfoot"><span class="nf-ver">214V · ver. '+esc(APP_VERSION)+'</span><span class="nf-disc">'+esc(DISC)+'</span>'+footerQrHtml()+'</div>';}
 function syncPrintFoot(){let el=document.getElementById("printFootStyle");if(!el){el=document.createElement("style");el.id="printFootStyle";document.head.appendChild(el);}
  const url=(S.qrUrl||"").trim();let corner="",qrOn=false;
- if(url){try{const uri="data:image/svg+xml,"+encodeURIComponent(qrSvgMarkup(url));corner='@bottom-right-corner{content:url("'+uri+'");width:.46in;height:.46in;vertical-align:middle}';qrOn=true;}catch(e){corner='@bottom-right-corner{content:"QR";font-family:Montserrat,Arial,sans-serif;font-size:8pt;font-weight:600;color:#1b2432;vertical-align:middle}';qrOn=true;}}
- else if(S.guides){corner='@bottom-right-corner{content:"QR";font-family:Montserrat,Arial,sans-serif;font-size:8pt;font-weight:600;color:#1b2432;vertical-align:middle}';qrOn=true;}
+ if(url){try{const uri="data:image/svg+xml,"+encodeURIComponent(qrSvgMarkup(url));corner='@bottom-right-corner{content:url("'+uri+'");width:.46in;height:.46in;vertical-align:middle}';qrOn=true;}catch(e){corner='@bottom-right-corner{content:"QR";font-family:Inter,Arial,sans-serif;font-size:8pt;font-weight:600;color:#1b2432;vertical-align:middle}';qrOn=true;}}
+ else if(S.guides){corner='@bottom-right-corner{content:"QR";font-family:Inter,Arial,sans-serif;font-size:8pt;font-weight:600;color:#1b2432;vertical-align:middle}';qrOn=true;}
  const margin=qrOn?".45in .58in .64in .5in":".45in .5in .4in .5in";
  el.textContent="@page notes{margin:"+margin+";"
-  +'@bottom-left{content:"214V  ·  ver. '+APP_VERSION+'";font-family:Montserrat,Arial,sans-serif;font-size:6pt;font-weight:600;letter-spacing:.2px;color:#475569;vertical-align:middle}'
-  +'@bottom-center{content:"'+DISC.replace(/"/g,"")+'";font-family:Montserrat,Arial,sans-serif;font-size:6pt;font-weight:500;color:#64748b;vertical-align:middle}'
-  +'@bottom-right{content:"page " counter(page) " of " counter(pages);font-family:Montserrat,Arial,sans-serif;font-size:6pt;font-weight:600;letter-spacing:.2px;color:#475569;vertical-align:middle}'
+  +'@bottom-left{content:"214V  ·  ver. '+APP_VERSION+'";font-family:Inter,Arial,sans-serif;font-size:6pt;font-weight:600;letter-spacing:.2px;color:#475569;vertical-align:middle}'
+  +'@bottom-center{content:"'+DISC.replace(/"/g,"")+'";font-family:Inter,Arial,sans-serif;font-size:6pt;font-weight:500;color:#64748b;vertical-align:middle}'
+  +'@bottom-right{content:"page " counter(page) " of " counter(pages);font-family:Inter,Arial,sans-serif;font-size:6pt;font-weight:600;letter-spacing:.2px;color:#475569;vertical-align:middle}'
   +corner+"}";}
 function renderPage2(){const p2=$("page-2");const back=document.body.classList.contains("exp-p2")?'<a class="back" href="#page-2-top">↑ Map</a>':'<a class="back" href="#page-1-plate">← Back</a>';
  let h='<div id="page-2-top" class="p2head"><h2>'+esc(S.p2title||"Understanding This Shadowbox")+'</h2><div>'+esc(p2Sub())+'</div></div>';

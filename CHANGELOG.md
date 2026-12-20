@@ -1,3 +1,8 @@
+## 3.3.12 — 2026-12-20
+
+### Changed
+- UI sans is Inter. Cinzel and EB Garamond stay on the plate.
+
 ## 3.3.11 — 2026-12-20
 
 Patch: smaller footer type.
