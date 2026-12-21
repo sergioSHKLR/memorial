@@ -1,3 +1,30 @@
+## v3b 12/26 — 2026-12-20
+
+### Changed
+- Page 1 footer is one subdued watermark line plus QR (no sponsor logo): “Sponsored by {name} | Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.”
+
+## v3a 12/26 — 2026-12-20
+
+### Changed
+- App version mark uses the awards scheme: `v3a 12/26` (major digit, lowercase minor, month/year).
+- Default right footer line 2: “Not an official nor a government document.”
+- Plate footer type is slate `#64748b`; sponsor logo draws at 70% opacity.
+
+## 3.3.20 — 2026-12-20
+
+### Changed
+- Default right footer line 2 reads “Not an official nor a government document.”
+
+## 3.3.19 — 2026-12-20
+
+### Changed
+- Sponsor logo on the plate footer draws at 70% opacity so it matches the quieter slate footer type.
+
+## 3.3.18 — 2026-12-20
+
+### Changed
+- Plate footer type uses slate `#64748b` instead of black, so sponsor and right-footer lines sit quieter on the page.
+
 ## 3.3.17 — 2026-12-20
 
 ### Changed

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Memorial Shadowbox Builder v2 (300 DPI, 2-part)</title>
-<meta name="generator" content="Memorial Shadowbox Builder v3.3.17"><meta name="application-name" content="Memorial Shadowbox Builder">
+<meta name="generator" content="Memorial Shadowbox Builder v3b 12/26"><meta name="application-name" content="Memorial Shadowbox Builder">
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
@@ -151,7 +151,7 @@ details.group[hidden]{display:none!important}
 </style></head><body class="view-both exp-both">
 <svg id="measure"><text id="mtext">x</text></svg>
 <aside class="sidebar">
-<h1>Memorial Shadowbox Builder <span style="font-size:.7rem;color:#94a3b8" id="appVer">v3.3.17 · 300 DPI</span></h1>
+<h1>Memorial Shadowbox Builder <span style="font-size:.7rem;color:#94a3b8" id="appVer">v3b 12/26 · 300 DPI</span></h1>
 <div class="btnrow"><button id="btnSave">Save JSON</button><button id="btnLoadJson">Load JSON</button><button id="btnBlank">Blank</button><button id="btnPreset">Load sample rack</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div>
 
 <details class="group"><summary>Branch</summary><div class="gbody">
@@ -221,15 +221,11 @@ details.group[hidden]{display:none!important}
 <label>Pronoun in the tribute<select data-k="pronoun"><option value="his">his</option><option value="her">her</option><option value="their">their</option></select></label>
 <label>Tribute<input type="text" data-k="tribute" placeholder="On behalf of a grateful community, we honor his/her selfless service to our country."></label>
 <label>Sponsor<select data-k="sponsorKind"><option value="honor">Honor guard</option><option value="funeral">Funeral home</option><option value="vso">Veteran service organization</option><option value="family">Family member</option><option value="other">Other</option></select></label>
-<label>Sponsor name<input type="text" data-k="sponsorName" placeholder="Name on the second footer line"></label>
+<label>Sponsor name<input type="text" data-k="sponsorName" placeholder="United as 1 Honor Guard"></label>
 <div class="row2"><label>City<input type="text" data-k="sponsorCity" placeholder="City"></label><label>State<input type="text" data-k="sponsorState" maxlength="2" placeholder="ST" style="text-transform:uppercase"></label></div>
-<div id="initialsRow"><label>Initials<input type="text" data-k="sponsorInitials" maxlength="4" placeholder="ABC"></label><div class="hint">A family sponsor is shown by initials, not a logo.</div></div>
-<div id="logoRow"><label>Organization logo<input type="file" id="sponsorFile" accept="image/*"></label><button id="btnLogoClear" type="button">Clear logo</button><div class="hint">An organization is shown by its logo. An empty mark reads “SPO” only as a guide.</div></div>
 <label>QR link<input type="text" data-k="qrUrl" placeholder="zs"></label>
-<label>Right footer line 1<input type="text" data-k="footRight1" placeholder="Commemorative keepsake from the DD-214 provided."></label>
-<label>Right footer line 2<input type="text" data-k="footRight2" placeholder="Not an official document;"></label>
-<label>Right footer line 3<input type="text" data-k="footRight3" placeholder="we accept no responsibility for its accuracy."></label>
-<div class="hint">The page 1 footer is split at the middle of the page. The left half is the sponsor mark plus three lines: “Sponsored by:”, the sponsor name, and City, ST. The right half is three editable lines (right-aligned) and the QR. Type is Inter at 7 pt and does not go below 6 pt. An empty mark reads “SPO”. Leave the link blank to show the QR guide. From page 2 on, the short legal disclaimer and the QR repeat with the version and the page count, at 6 pt.</div>
+<label>Watermark after “|”<input type="text" data-k="footLine" placeholder="Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy."></label>
+<div class="hint">Page 1 footer is one subdued watermark line plus the QR: “Sponsored by {name} | {watermark}”. No logo. Type is Inter about 5.5 pt in slate. Leave the link blank to show the QR guide. From page 2 on, the short disclaimer and the QR still repeat with the version and the page count, at 6 pt.</div>
 </div></details>
 
 <details class="group"><summary>Page 2 notes</summary><div class="gbody">
@@ -322,11 +318,11 @@ function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("righ
 /* Opening dedication line above the branch name. Change the wording here; it is also editable per plate in the builder. */
 const DEFAULT_TITLE="Proudly Served in the",TITLE_OLD="In Honor of Faithful Service in the",TITLE_MEM="In Memoriam";
 const TRIBUTE_OLD="On behalf of a grateful community, we honor your selfless service to our nation.",TRIBUTE_DEF="On behalf of a grateful community, we honor his/her selfless service to our country.";
-const APP_VERSION="3.3.17";
+const APP_VERSION="3b 12/26";
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ww2-ground",silBright:1,silAlpha:1,stock:"plain",sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
- tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footRight1:"Commemorative keepsake from the DD-214 provided.",footRight2:"Not an official document;",footRight3:"we accept no responsibility for its accuracy.",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true};}
+ tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -687,52 +683,27 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  const nameBot=y+8;
  if(nameDrawn)reg("name",rn||"Name",boxX,nameTop,BOXW,Math.max(28,(dateDrawn?dateTop:nameBot)-nameTop));
  if(dateDrawn)reg("dates","Dates",boxX,dateTop-4,BOXW,nameBot-dateTop);
- const FPT=300/72,fsz=7*FPT,floor=6*FPT,msz=8*FPT;
+ const FPT=300/72,fsz=5.5*FPT,floor=4.5*FPT,msz=7*FPT;
+ const FOOT_INK="#94a3b8";
  const spName=(S.sponsorName||"").trim(),qrUrl=(S.qrUrl||"").trim();
- const spCity=(S.sponsorCity||"").trim();
- const spState=(S.sponsorState||"").trim().toUpperCase();
- const spPlace=[spCity,spState].filter(Boolean).join(spCity&&spState?", ":"");
- const packLines=(text,sz,wide)=>{const words=String(text).split(/\s+/).filter(Boolean);const lines=[];let cur="";words.forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(!cur||tw(tt,sz,F_SANS,500,"")<=wide)cur=tt;else{if(cur)lines.push(cur);cur=wd;}});if(cur)lines.push(cur);return lines;};
- const fitBlock=(text,wide)=>{let sz=fsz,lines=packLines(text,sz,wide);while(lines.length>4&&sz>floor){sz-=0.25;lines=packLines(text,sz,wide);}return {sz,lines};};
- const gap=k(16),markW=k(48);
- const qrSize=qrUrl?k(48):0;
- const innerL=M+k(4),innerR=W-M-k(4),half=W/2;
- const x1=innerL,leftR=half-gap/2;
- const attrX=x1+markW+k(6),attrW=Math.max(40,leftR-attrX);
- const qrSlot=qrUrl?qrSize+k(8):(S.guides?k(28)+k(6):0);
- const discX=half+gap/2,discW=Math.max(40,innerR-qrSlot-discX);
- const rightRaw=[S.footRight1,S.footRight2,S.footRight3].map(v=>(v||"").trim());
- const rightHas=rightRaw.some(Boolean);
- const rightLines=rightHas?rightRaw:(S.guides?["Right footer line 1","Right footer line 2","Right footer line 3"]:[]);
- let rightSz=fsz;
- while(rightLines.some(line=>line&&tw(line,rightSz,F_SANS,500,"")>discW-k(4))&&rightSz>floor)rightSz-=0.25;
- const disc={sz:rightSz,lines:rightLines};
- const showSponsorText=!!(spName||spPlace||S.guides);
- const attrLines=showSponsorText?[
-  "Sponsored by:",
-  spName||(S.guides?"Sponsor name":""),
-  spPlace||(S.guides?"City, ST":"")
- ]:[];
- let attrSz=fsz;
- while(attrLines.some(line=>line&&tw(line,attrSz,F_SANS,500,"")>attrW)&&attrSz>floor)attrSz-=0.25;
- const attr={sz:attrSz,lines:attrLines};
- const blockH=b=>b.lines.length?(b.lines.length-1)*b.sz*1.48+b.sz:0;
- const rowH=Math.max(blockH(attr),blockH(disc),qrSize||k(22),k(36));
- const rowBot=H-M-k(10),rowTop=rowBot-rowH,mid=(rowTop+rowBot)/2,footTop=rowTop;
- const bases=b=>{if(!b.lines.length)return [];const lead=b.sz*1.48,h=blockH(b),b1=mid-h/2+b.sz*0.8;return b.lines.map((_,i)=>b1+i*lead);};
- const drawBlock=(b,x,anc)=>bases(b).forEach((y,i)=>{if(b.lines[i])s+=T(x,y,b.lines[i],{size:b.sz,fam:F_SANS,w:500,fill:"#000000",anc:anc});});
- if(S.sponsorKind==="family"){const ini=(S.sponsorInitials||"").trim().slice(0,4).toUpperCase();
-  if(ini||S.guides)s+=T(x1,mid+msz*0.32,ini||"SPO",{size:msz,fam:F_SANS,w:600,fill:"#000000",anc:"start",max:markW});}
- else{const g=sl.sponsorLogo;if(g&&g.src){const ar=g.ar||1;let ih=k(48),iw=ih*ar;if(iw>markW){iw=markW;ih=iw/ar;}
-  s+=imgEl(g.src,x1,mid-ih/2,iw,ih,"xMidYMid meet");}
-  else if(S.guides)s+=T(x1,mid+msz*0.32,"SPO",{size:msz,fam:F_SANS,w:600,fill:"#000000",anc:"start"});}
- reg("sponsorMark","Sponsor mark",x1,rowTop,markW,rowH);
- drawBlock(attr,attrX,"start");
- if(attr.lines.length)reg("sponsor","Sponsor",attrX,rowTop,attrW,rowH);
- drawBlock(disc,discX+discW,"end");
- if(disc.lines.some(Boolean))reg("disclaimer","Right footer",discX,rowTop,discW,rowH);
+ const legalDefault="Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.";
+ const legal=(S.footLine||"").trim()||legalDefault;
+ const sponsorBit=spName?("Sponsored by "+spName):(S.guides?"Sponsored by Sponsor name":"");
+ const markLine=[sponsorBit,legal].filter(Boolean).join(" | ");
+ const qrSize=qrUrl?k(40):0;
+ const innerL=M+k(4),innerR=W-M-k(4);
+ const qrSlot=qrUrl?qrSize+k(10):(S.guides?k(28)+k(8):0);
+ const lineX=innerL,lineW=Math.max(40,innerR-qrSlot-lineX);
+ let lineSz=fsz;
+ while(markLine&&tw(markLine,lineSz,F_SANS,500,"")>lineW&&lineSz>floor)lineSz-=0.2;
+ const rowH=Math.max(lineSz*1.2,qrSize||k(22),k(28));
+ const rowBot=H-M-k(8),rowTop=rowBot-rowH,mid=(rowTop+rowBot)/2,footTop=rowTop;
+ if(markLine){
+  s+=T(lineX,mid+lineSz*0.32,markLine,{size:lineSz,fam:F_SANS,w:500,fill:FOOT_INK,anc:"start",max:lineW});
+  reg("sponsor","Footer watermark",lineX,rowTop,lineW,rowH);
+ }
  if(qrUrl)s+=plateQR(innerR-qrSize,mid-qrSize/2,qrSize);
- else if(S.guides)s+=T(innerR,mid+msz*0.32,"QR",{size:msz,fam:F_SANS,w:600,fill:"#000000",anc:"end"});
+ else if(S.guides)s+=T(innerR,mid+msz*0.32,"QR",{size:msz,fam:F_SANS,w:600,fill:FOOT_INK,anc:"end"});
  reg("qr","QR code",qrUrl?innerR-qrSize:innerR-k(28),qrUrl?mid-qrSize/2:rowTop,qrUrl?qrSize:k(28),qrUrl?qrSize:rowH);
  const zTop=nameBot+16,zBot=footTop-k(8),Z=Math.max(80,zBot-zTop),GND=22;
  const paras=narrParas();
@@ -952,11 +923,10 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="silhouette"){const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];const hit=list.find(x=>x.id===S.silhouette);return "Silhouette chosen by the family"+(hit?" ("+hit.label+")":"")+", at "+Math.round(silLevel()*100)+"% brightness and "+Math.round(silAlpha()*100)+"% opacity. From the ground line of that scene, the same shade covers the page downward.";}
  if(k==="narrative")return narrParas().join(" ")||"Narrative extracted from the DD-214: service time, awards, schools, and specialty count.";
  if(k==="dates"){const life=[(S.born||"").trim(),(S.died||"").trim()].filter(Boolean).join(" – ");const svc=[(S.joined||"").trim(),(S.retired||"").trim()].filter(Boolean).join(" – ");return [life&&"Born and died: "+life+".",svc&&"Entered service and separated: "+svc+"."].filter(Boolean).join(" ");}
- if(k==="disclaimer"){const lines=[S.footRight1,S.footRight2,S.footRight3].map(v=>(v||"").trim()).filter(Boolean);return lines.length?lines.join(" "):DISC;}
+ if(k==="disclaimer"||k==="sponsor"||k==="sponsorMark"){const nm=(S.sponsorName||"").trim();const legal=(S.footLine||"").trim()||"Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.";return "Page 1 footer watermark"+(nm?": Sponsored by "+nm+" | "+legal:": "+legal)+". The QR sits at the right. No sponsor logo is drawn on the plate.";}
  if(k==="qr"){const u=(S.qrUrl||"").trim();return u?"Short link, encoded at the lowest QR error correction: "+u+".":"Space for a short link, encoded as a QR code.";}
  if(k==="photo")return (sl.photo&&sl.photo.note)||(sl.photo&&sl.photo.src?"Portrait of "+(displayName()||who)+", 2 by 3 inches.":"Space for a 2 by 3 inch portrait. The photograph pans and zooms inside it.");
  if(k==="name"){let t="Rank and name: "+(displayName()||"not yet entered")+".";if((S.callsign||"").trim())t+=" Nickname or callsign: "+S.callsign.trim()+".";return t;}
- if(k==="sponsor"||k==="sponsorMark"){const kind={honor:"an honor guard",funeral:"a funeral home",vso:"a veteran service organization",family:"a family member",other:"the sponsor"}[S.sponsorKind]||"the sponsor";const nm=(S.sponsorName||"").trim();const city=(S.sponsorCity||"").trim();const st=(S.sponsorState||"").trim().toUpperCase();const place=[city,st].filter(Boolean).join(city&&st?", ":"");return "Certificate sponsor"+(nm?": "+nm:": "+kind)+(place?", "+place:"")+". Left footer lines read “Sponsored by:”, the name, and City, ST. "+(S.sponsorKind==="family"?"A family sponsor is shown by initials.":"An organization is shown by its logo.");}
  if(k==="collar"||k==="warfare1"||k==="warfare2")return (sl[k]&&sl[k].note)||"Insignia placed with the decorations at the family's request.";
  if(k==="svcdates"){const j=(S.joined||"").trim(),r=(S.retired||"").trim();let t="Service dates from the DD-214 Record of Service. ";if(j)t+="Joined: "+who+" entered active duty on "+j+" (Block 12a, Date Entered AD This Period). ";if(r)t+="Retired: "+who+" retired or separated from active duty on "+r+" (Block 12b, Separation Date This Period). ";return t.trim();}
  if(k==="title")return "Opening dedication line: “"+S.title.trim()+"”. It leads into the branch name directly beneath it, so the two read as one phrase: “"+S.title.trim()+" "+S.branchTitle+"”.";
@@ -1221,11 +1191,9 @@ function badgeInfo(){const no=why=>({ok:false,why});
 function collarSizeNote(){const o=OFFICIAL_COLLAR();const g=S.slots.collar;if(!g||!g.src)return "";const inch=Math.min(g.h,GFX_MAXH)/300;return o?("Collar device drawn at "+inch.toFixed(2)+" in box height — official size "+o.in+" in ("+o.src+").")+" Rating/specialty mark: no official standalone size found; drawn at the size set in Imported Graphics.":"Collar device drawn at the size set in Imported Graphics ("+inch.toFixed(2)+" in); no official size on file for this branch/rank.";}
 function OFFICIAL_COLLAR(){const T=(typeof ASSETS!=="undefined"&&ASSETS.collarSizes)||{rules:[]};return (T.rules||[]).find(r=>r.branch===S.branch&&(r.corps||"enlisted")===(S.corps||"enlisted")&&r.grades.includes(S.payGrade))||null;}
 /* ---------- preset / json ---------- */
-async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",memoriam:true,decoMode:"both",insigniaOn:true,silhouette:"gulf-naval",payGrade:"E7",sponsorKind:"honor",sponsorName:"United as 1 Honor Guard",sponsorCity:"Rosenberg",sponsorState:"TX",footRight1:"Commemorative keepsake from the DD-214 provided.",footRight2:"Not an official document;",footRight3:"we accept no responsibility for its accuracy.",qrUrl:"zs"});
+async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",memoriam:true,decoMode:"both",insigniaOn:true,silhouette:"gulf-naval",payGrade:"E7",sponsorKind:"honor",sponsorName:"United as 1 Honor Guard",sponsorCity:"Rosenberg",sponsorState:"TX",footLine:"Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.",qrUrl:"zs"});
  const imgs=ASSETS.images;const load=(k,key,note)=>imgs[key]?loadSlotImage(k,imgs[key].src,imgs[key].ar).then(()=>{if(note)S.slots[k].note=note;}):null;
- const ua1=(typeof ASSETS!=="undefined"&&ASSETS.images&&ASSETS.images.ua1);
- const logoP=ua1&&ua1.src?loadSlotImage("sponsorLogo",ua1.src,ua1.ar):fetch("assets/united-as-1-honor-guard.png").then(r=>r.ok?r.blob():null).then(b=>b?new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b);}):"").then(src=>src?loadSlotImage("sponsorLogo",src,1000/1028):null);
- await Promise.all([logoP,load("photo","portrait","Portrait of Chief Electronics Technician Sergio Schickler."),
+ await Promise.all([load("photo","portrait","Portrait of Chief Electronics Technician Sergio Schickler."),
   load("collar","collar","Chief Petty Officer collar device — a gold fouled anchor with a silver “USN,” worn by Chiefs (pay grade E-7, DD-214 Block 4b)."),
   load("rating","rating","Electronics Technician (ET) rating mark — the specialty shown in DD-214 Block 4a as “ETC,” Chief Electronics Technician."),
   load("warfare1","esws","Enlisted Surface Warfare Specialist (ESWS) insignia — earned by qualifying in a ship's systems, damage control and warfighting."),
@@ -1313,9 +1281,9 @@ $("decoScale").oninput=e=>{S.decoAuto=false;S.decoScale=parseFloat(e.target.valu
 $("splitSlider").oninput=e=>{S.splitAuto=false;S.splitIn=parseFloat(e.target.value);render();};$("btnSplitAuto").onclick=()=>{S.splitAuto=true;render();};
 $("btnPhotoReset").onclick=()=>{S.photoZoom=1;S.photoOx=0;S.photoOy=0;syncInputs();render();};
 function readSlotFile(id,slot){const el=$(id);if(!el)return;el.addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{loadSlotImage(slot,ev.target.result).then(()=>render());};rd.readAsDataURL(f);});}
-readSlotFile("photoFile","photo");readSlotFile("sponsorFile","sponsorLogo");readSlotFile("insCollar","collar");readSlotFile("insWar1","warfare1");readSlotFile("insWar2","warfare2");
+readSlotFile("photoFile","photo");readSlotFile("insCollar","collar");readSlotFile("insWar1","warfare1");readSlotFile("insWar2","warfare2");
 $("btnPhotoClear").onclick=()=>{S.slots.photo.src="";S.photoZoom=1;S.photoOx=0;S.photoOy=0;render();};
-$("btnLogoClear").onclick=()=>{if(S.slots.sponsorLogo)S.slots.sponsorLogo.src="";render();};
+const _btnLogo=$("btnLogoClear");if(_btnLogo)_btnLogo.onclick=()=>{if(S.slots.sponsorLogo)S.slots.sponsorLogo.src="";render();};
 (function(){const o=$("photoDrag");if(!o)return;let drag=null,tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(render,200);};
  const clampO=()=>{const F=PHOTOFRAME;const L=photoLayout(F.w,F.h,F.ar);S.photoOx=Math.max(-L.mx/F.w,Math.min(L.mx/F.w,S.photoOx));S.photoOy=Math.max(-L.my/F.h,Math.min(L.my/F.h,S.photoOy));};
  o.addEventListener("pointerdown",e=>{if(!PHOTOFRAME||!PHOTOFRAME.has)return;if(e.pointerType==="mouse"&&e.button!==0)return;e.stopPropagation();e.preventDefault();try{o.setPointerCapture(e.pointerId);}catch(_){}drag={x:e.clientX,y:e.clientY,ox:+S.photoOx||0,oy:+S.photoOy||0};o.classList.add("dragging");});
