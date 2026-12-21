@@ -256,7 +256,21 @@ details.group[hidden]{display:none!important}
 const C={R:"#c8102e",W:"#ffffff",OG:"#0a3161",NB:"#13274f",UB:"#1f4fa3",LB:"#6cace4",BB:"#418fde",Y:"#ffcd00",GD:"#c9a227",GR:"#00843d",DG:"#1e4d2b",MR:"#7a1f2b",BK:"#111111",BR:"#7b4a2a",OR:"#f2a900",PU:"#5b2c86",CR:"#a6192e",BU:"#d8c28a",GY:"#8a8d8f"};
 const BR_LABEL={dod:"Joint / DoD",army:"Army",don:"Navy / USMC",daf:"Air & Space Force",uscg:"Coast Guard",intl:"Foreign / Intl"};
 const AWARD_TXT=String.raw‹AW›;
-const AWARDS=AWARD_TXT.trim().split("\n").map((l,i)=>{const [id,abbr,name,br,tier,st,fr,d]=l.split("|");return {id,abbr,name,br,tier:+tier,st,framed:fr==="1",d,seq:i,repo:st==="repo"};});
+const LEGACY_AWARDS=AWARD_TXT.trim().split("\n").map((l,i)=>{const [id,abbr,name,br,tier,st,fr,d]=l.split("|");return {id,abbr,name,br,tier:+tier,st,framed:fr==="1",d,seq:i,repo:st==="repo"};});
+const LEGACY_AW=Object.fromEntries(LEGACY_AWARDS.map(a=>[a.id,a]));
+const CATALOG=(typeof ASSETS!=="undefined"&&ASSETS.ribbonCatalog&&ASSETS.ribbonCatalog.records)||[];
+const CATALOG_BRANCH={dod:"dod",army:"army",navy:"don",usmc:"don",don:"don",daf:"daf",afsf:"daf",usaf:"daf",ussf:"daf",uscg:"uscg",foreign:"intl",intl:"intl"};
+function catalogStripeRecipe(recipe){
+ if(!recipe||recipe.kind==="pending")return "";
+ const mode=recipe.kind==="horizontal"?"H":"F";
+ return mode+":"+recipe.stripes.map(([fraction,color])=>color+((Number(fraction)*131.5275590551181).toFixed(4).replace(/0+$/,"").replace(/\.$/,""))).join(" ");
+}
+const AWARDS=CATALOG.length?CATALOG.map((r,i)=>{
+ const legacy=LEGACY_AW[r.id];
+ return {id:r.id,abbr:r.abbreviation,name:r.name,br:CATALOG_BRANCH[r.branch&&r.branch.id]||"dod",tier:r.precedence*10,
+  st:catalogStripeRecipe(r.recipe),framed:!!(legacy&&legacy.framed),d:(legacy&&legacy.d)||"Shared Awards catalog record.",
+  seq:r.precedence||i,pending:r.recipe_status==="pending",recipeNote:r.recipe_note||"",repo:false};
+}):LEGACY_AWARDS;
 const AW=Object.fromEntries(AWARDS.map(a=>[a.id,a]));
 const DEVTYPES=[["starB","Bronze star","star","bronze"],["starS","Silver star","star","silver"],["starG","Gold star","star","gold"],["oakB","Bronze oak leaf","oak","bronze"],["oakS","Silver oak leaf","oak","silver"],["v","“V” device","letter","bronze","V"],["c","“C” device","letter","bronze","C"],["r","“R” device","letter","bronze","R"],["battleE","Battle “E” (1–4)","battle","silver","E"],["expertE","Expert “E”","letter","silver","E"],["arrow","Arrowhead","arrow","bronze"],["m","“M” device","letter","bronze","M"],["hgB","Bronze hourglass","hg","bronze"],["hgS","Silver hourglass","hg","silver"],["hgG","Gold hourglass","hg","gold"]];
 const DEVMEAN={starB:"bronze star(s) — each marks an additional award, or a campaign/operation credited on a campaign or service medal",starS:"silver star(s) — each is worn in place of five bronze stars",starG:"gold star(s) — each marks an additional award of a Navy, Marine Corps or Coast Guard personal decoration",oakB:"bronze oak leaf cluster(s) — each marks an additional award (joint, Army and Air & Space Force awards)",oakS:"silver oak leaf cluster(s) — each is worn in place of five bronze oak leaf clusters",v:"“V” device — the award recognizes valor in combat",c:"“C” device — the award was earned under combat conditions",r:"“R” device — the work had a direct, hands-on impact on combat operations from a remote location",battleE:"silver “E” device(s) — each marks an additional Battle Efficiency award (a wreathed E marks four or more)",expertE:"silver “E” device — Expert qualification",arrow:"arrowhead — participation in an airborne, amphibious or other initial assault",m:"“M” device — service as a mobilized Reserve member",hgB:"bronze hourglass — 10 years of Reserve service",hgS:"silver hourglass — 20 years of Reserve service",hgG:"gold hourglass — 30 years of Reserve service"};
@@ -328,7 +342,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const brRank=(br,p)=>br==="dod"||br==="intl"?0:br===p?1:2+["army","don","daf","uscg"].indexOf(br);
 const sortKey=a=>a.tier*100+brRank(a.br,S.perspective)*10+a.seq/1000;
-function sortRack(){S.rack.sort((x,y)=>sortKey(AW[x.id])-sortKey(AW[y.id]));S.manualOrder=false;}
+function sortRack(){S.rack.sort((x,y)=>{const ax=AW[x.id],ay=AW[y.id];if(!ax&&!ay)return 0;if(!ax)return 1;if(!ay)return -1;return sortKey(ax)-sortKey(ay);});S.manualOrder=false;}
 /* ---------- text measure ---------- */
 function tw(str,size,fam,weight,style){const t=$("mtext");t.setAttribute("font-size",size);t.setAttribute("font-family",fam);t.setAttribute("font-weight",weight||400);t.setAttribute("font-style",style||"normal");t.textContent=str;return t.getComputedTextLength();}
 function fit(str,base,max,fam,weight,style,min){let s=base;while(s>(min||14)&&tw(str,s,fam,weight,style)>max)s-=1;return s;}
@@ -348,7 +362,7 @@ function counterLines(){const c=S.counters;let a=ymd(c.active);if(S.addPrior){co
  add("Active Service",a,S.addPrior&&ymd(c.prior).some(n=>n)?"12c + 12d":"12c");add("Foreign Service",ymd(c.foreign),"12f");add("Sea Service",ymd(c.sea),"12g");return out;}
 /* ---------- ribbons & devices ---------- */
 function parseStripes(st){let mode="M";if(st.startsWith("F:")){mode="F";st=st.slice(2);}else if(st.startsWith("H:")){mode="H";st=st.slice(2);}
- let arr=st.trim().split(/\s+/).map(t=>{const m=t.match(/^([A-Z]+)([\d.]+)$/);return [C[m[1]]||"#888",parseFloat(m[2])];});
+ let arr=st.trim().split(/\s+/).map(t=>{const m=t.match(/^(#[0-9A-Fa-f]{6})([\d.]+)$/)||t.match(/^([A-Z]+)([\d.]+)$/);return [m?(m[1].startsWith("#")?m[1].toUpperCase():C[m[1]]||"#888"): "#888",m?parseFloat(m[2]):0];});
  if(mode==="M")arr=arr.concat(arr.slice().reverse());return {mode,arr};}
 function stripesSVG(a){let s="";if(a.st==="*moh"){s+='<rect width="'+RW+'" height="'+RH+'" fill="#5aa0dc"/>';const pts=[[30,10],[45,10],[60,10],[75,10],[90,10],[105,10],[37,18],[52,18],[67,18],[82,18],[97,18],[45,26],[87,26]];pts.forEach(p=>s+=starPath(p[0]+(RW/2-67),p[1]+1,3.6,"#fff","#fff"));return s;}
  const {mode,arr}=parseStripes(a.st);const tot=arr.reduce((t,x)=>t+x[1],0);let pos=0;
@@ -381,7 +395,9 @@ function deviceRow(dev){const nz=Object.entries(dev||{}).filter(([k,v])=>v>0);if
  const sc=tot>room?room/tot:1;let x=RW/2-tot*sc/2;let o='';
  seq.forEach((k,i)=>{const w=ws[i]*sc;const c=x+w/2;o+='<g transform="translate('+(c).toFixed(2)+' '+(RH/2).toFixed(2)+') scale('+sc.toFixed(4)+') translate('+(-RW/2).toFixed(2)+' '+(-RH/2).toFixed(2)+')">'+ASSETS.devices[DEV1[k][0]]+'</g>';x+=w+gap*sc;});
  return o;}
-function ribbonInner(a,dev){let s=a.repo&&ASSETS.ribbons[a.id]?ASSETS.ribbons[a.id]:stripesSVG(a)+'<rect x="0.25" y="0.25" width="'+(RW-0.5)+'" height="'+(RH-0.5)+'" fill="none" stroke="#000" stroke-opacity="0.55" stroke-width="0.5"/>';
+function ribbonInner(a,dev){let s;
+ if(a.pending){s='<rect width="'+RW+'" height="'+RH+'" fill="#d9dde3"/><path d="M0 '+RH+'L'+RW+' 0" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="8 6"/><rect x="0.25" y="0.25" width="'+(RW-0.5)+'" height="'+(RH-0.5)+'" fill="none" stroke="#7b8794" stroke-width="0.5"/>'; }
+ else s=a.repo&&ASSETS.ribbons[a.id]?ASSETS.ribbons[a.id]:stripesSVG(a)+'<rect x="0.25" y="0.25" width="'+(RW-0.5)+'" height="'+(RH-0.5)+'" fill="none" stroke="#000" stroke-opacity="0.55" stroke-width="0.5"/>';
  if(a.framed)s+='<rect x="1.6" y="1.6" width="'+(RW-3.2)+'" height="'+(RH-3.2)+'" fill="none" stroke="#c9a227" stroke-width="3.2"/>';
  s+='<rect width="'+RW+'" height="'+RH+'" fill="url(#rSheen) none"/>';
  // Ribbon weave (shadowbox overlay assets/ribbons/weave-mask.svg): above the ribbon colours and sheen, below the devices.
@@ -714,9 +730,9 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  const medalOK=it=>{if(!ASSETS.medals||!ASSETS.medals[it.id])return false;const e=normDev(it.dev);if(["rifle","pistol"].includes(it.id)&&e==="expertE:1"&&normDev(MEDDEV[it.id])==="")return true;return normDev(MEDDEV[it.id])===e;};
  const devLabel=d=>{const n=Object.entries(d||{}).filter(([q,v])=>+v>0);return n.length?n.map(([q,v])=>{const t=DEVTYPES.find(x=>x[0]===q);return v+" "+(t?t[1].replace(/[“”]/g,""):q);}).join(", "):"no devices";};
  const mode=S.decoMode==="medals"?"medals":S.decoMode==="ribbons"?"ribbons":"both";
- const hanging=it=>MEDAL_IDS.includes(it.id)||!!(typeof ASSETS!=="undefined"&&ASSETS.medals&&ASSETS.medals[it.id]);
- const ribs=mode==="medals"?[]:mode==="ribbons"?S.rack.slice():S.rack.filter(it=>!hanging(it));
- const medals=mode==="ribbons"?[]:S.rack.filter(hanging);
+ const hanging=it=>!!AW[it.id]&&(MEDAL_IDS.includes(it.id)||!!(typeof ASSETS!=="undefined"&&ASSETS.medals&&ASSETS.medals[it.id]));
+ const ribs=mode==="medals"?[]:mode==="ribbons"?S.rack.filter(it=>AW[it.id]):S.rack.filter(it=>AW[it.id]&&!hanging(it));
+ const medals=mode==="ribbons"?[]:S.rack.filter(it=>AW[it.id]&&hanging(it));
  MISSINGMEDALS=medals.filter(it=>!(ASSETS.medals&&ASSETS.medals[it.id])).map(it=>AW[it.id].name);
  MISMATCHMEDALS=medals.filter(it=>ASSETS.medals&&ASSETS.medals[it.id]&&!medalOK(it)).map(it=>AW[it.id].name+" (photo shows "+devLabel(MEDDEV[it.id])+"; record has "+devLabel(it.dev)+")");
  const mAr=it=>medalOK(it)?ASSETS.medals[it.id].ar:0.42;
@@ -1136,11 +1152,11 @@ function fitDefault(k){const g=S.slots[k],d=SLOTDEF[k];if(k==="photo"){g.w=d.w;g
 function loadSlotImage(k,src,ar){return new Promise(res=>{const g=S.slots[k];g.src=src;if(ar){g.ar=ar;fitDefault(k);return res();}const im=new Image();im.onload=()=>{g.ar=(im.naturalWidth&&im.naturalHeight)?im.naturalWidth/im.naturalHeight:SLOTDEF[k].w/SLOTDEF[k].h;fitDefault(k);res();};im.onerror=()=>res();im.src=src;});}
 function buildChips(){const L=[["all","All"],["don","Navy-USMC"],["army","Army"],["daf","USAF-USSF"],["uscg","USCG"],["dod","Joint"],["intl","Foreign"]];$("chips").innerHTML=L.map(([k,l])=>'<button class="chip'+(filt===k?" on":"")+'" data-ch="'+k+'">'+l+'</button>').join("");$("chips").querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{filt=b.dataset.ch;buildChips();buildChart();});}
 function buildChart(){const q=$("search").value.trim().toLowerCase();const list=AWARDS.slice().sort((a,b)=>sortKey(a)-sortKey(b)).filter(a=>(filt==="all"||a.br===filt)&&(!q||(a.name+" "+a.abbr).toLowerCase().includes(q)));
- $("chart").innerHTML=list.map(a=>'<div class="ci'+(S.rack.some(r=>r.id===a.id)?" on":"")+'" data-id="'+a.id+'">'+thumb(a)+'<span>'+esc(a.name)+'</span><span class="tag'+(a.repo?" repo":"")+'">'+(a.repo?"repo":BR_LABEL[a.br].split(" ")[0])+'</span></div>').join("")||'<div class="hint" style="padding:8px">No match.</div>';
+ $("chart").innerHTML=list.map(a=>'<div class="ci'+(S.rack.some(r=>r.id===a.id)?" on":"")+'" data-id="'+a.id+'">'+thumb(a)+'<span>'+esc(a.name)+'</span><span class="tag'+(a.pending?" pending":a.repo?" repo":"")+'">'+(a.pending?"pending":a.repo?"repo":BR_LABEL[a.br].split(" ")[0])+'</span></div>').join("")||'<div class="hint" style="padding:8px">No match.</div>';
  $("chart").querySelectorAll(".ci").forEach(el=>el.onclick=()=>{const id=el.dataset.id;const i=S.rack.findIndex(r=>r.id===id);if(i>=0){S.rack.splice(i,1);if(selRack===id)selRack=null;}else{S.rack.push({id,dev:{}});selRack=id;if(!S.manualOrder)sortRack();else S.rack.sort((x,y)=>0);}buildRack();buildChart();render();});}
-function buildRack(){$("rackUI").innerHTML=S.rack.length?S.rack.map((it,i)=>{const a=AW[it.id];return '<div class="ri'+(selRack===it.id?" sel":"")+'" data-id="'+it.id+'">'+thumb(a,it.dev)+'<span class="sp">'+(i+1)+'. '+esc(a.abbr)+(awardCount(a,it.dev||{})>1?' ('+awardCount(a,it.dev)+')':'')+'</span><button data-mv="-1">↑</button><button data-mv="1">↓</button><button data-rm="1">×</button></div>';}).join(""):'<div class="hint">Rack is empty — click ribbons above.</div>';
+function buildRack(){$("rackUI").innerHTML=S.rack.length?S.rack.map((it,i)=>{const a=AW[it.id];if(!a)return '<div class="ri'+(selRack===it.id?" sel":"")+'" data-id="'+it.id+'"><span class="sp">'+(i+1)+'. Unknown saved award ID: '+esc(it.id)+'</span><button data-mv="-1">↑</button><button data-mv="1">↓</button><button data-rm="1">×</button></div>';return '<div class="ri'+(selRack===it.id?" sel":"")+'" data-id="'+it.id+'">'+thumb(a,it.dev)+'<span class="sp">'+(i+1)+'. '+esc(a.abbr)+(a.pending?" (pending)":awardCount(a,it.dev||{})>1?' ('+awardCount(a,it.dev)+')':'')+'</span><button data-mv="-1">↑</button><button data-mv="1">↓</button><button data-rm="1">×</button></div>';}).join(""):'<div class="hint">Rack is empty — click ribbons above.</div>';
  $("rackUI").querySelectorAll(".ri").forEach(el=>{const id=el.dataset.id;el.onclick=e=>{const t=e.target;const i=S.rack.findIndex(r=>r.id===id);if(t.dataset.mv){const j=i+ +t.dataset.mv;if(j>=0&&j<S.rack.length){[S.rack[i],S.rack[j]]=[S.rack[j],S.rack[i]];S.manualOrder=true;}}else if(t.dataset.rm){S.rack.splice(i,1);if(selRack===id)selRack=null;buildChart();}else selRack=selRack===id?null:id;buildRack();render();};});buildDev();}
-function buildDev(){const it=S.rack.find(r=>r.id===selRack);if(!it){$("devUI").innerHTML="";return;}const a=AW[it.id];it.dev=it.dev||{};
+function buildDev(){const it=S.rack.find(r=>r.id===selRack);if(!it){$("devUI").innerHTML="";return;}const a=AW[it.id];if(!a){$("devUI").innerHTML='<div class="devpanel"><b>Unknown saved award</b><div class="hint">ID '+esc(it.id)+' is preserved from your JSON. It is not assigned any catalog device or recipe.</div><button data-clr="1">Remove all devices</button></div>';const clr=$("devUI").querySelector("[data-clr]");if(clr)clr.onclick=()=>{it.dev={};buildRack();render();};return;}it.dev=it.dev||{};
  $("devUI").innerHTML='<div class="devpanel"><b style="font-size:.74rem">Devices · '+esc(a.name)+'</b><div style="background:#0b1220;padding:6px;border-radius:5px">'+'<svg viewBox="0 0 '+RW+' '+RH+'" style="width:100%;height:auto"><defs>'+defs().slice(6,-7)+'</defs>'+ribbonInner(a,it.dev)+'</svg></div><div class="hint">Represents ≈ '+awardCount(a,it.dev)+' award(s). '+esc(devText(it.dev))+'</div>'+
  DEVTYPES.map(([k,l])=>'<div class="dv"><span>'+l+'</span><button data-dk="'+k+'" data-d="-1">−</button><span class="n">'+(it.dev[k]||0)+'</span><button data-dk="'+k+'" data-d="1">+</button></div>').join("")+'<button data-clr="1">Remove all devices</button></div>';
  $("devUI").querySelectorAll("[data-dk]").forEach(b=>b.onclick=()=>{const k=b.dataset.dk;it.dev[k]=Math.max(0,Math.min(k==="battleE"?4:9,(it.dev[k]||0)+ +b.dataset.d));if(!it.dev[k])delete it.dev[k];buildRack();render();});
@@ -1207,7 +1223,7 @@ function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const bas
  if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ww2-ground";if(S.silBright===undefined||S.silBright==="")S.silBright=1;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;if(S.stock!=="plain"&&S.stock!=="cream")S.stock="plain";if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
  S.slots=Object.assign(blankSlots(),st.slots||{});
  ["leftSeal","rightSeal"].forEach(k=>{const g=S.slots[k];if(g.custom===undefined){const b=builtinSeal(k);g.custom=!!g.src&&!(b&&g.src===b.src)&&!(k==="rightSeal"&&g.src===(ASSETS.images.navySeal||{}).src);}if(k==="rightSeal"&&!g.custom&&g.src===(ASSETS.images.navySeal||{}).src)g.src="";});
- applyBuiltinSeals();S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>AW[r.id]);noteSig="";selRack=null;syncInputs();buildChart();render();}
+ applyBuiltinSeals();S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>r&&typeof r.id==="string").map(r=>({id:r.id,dev:(r.dev&&typeof r.dev==="object"&&!Array.isArray(r.dev))?r.dev:{}}));noteSig="";selRack=null;syncInputs();buildChart();render();}
 /* ---------- PNG export ---------- */
 async function fontCSS(){try{const css=await (await fetch($("gfonts").href)).text();const urls=[...new Set(css.match(/url\([^)]+\)/g)||[])];let out=css;for(const u of urls){const href=u.slice(4,-1).replace(/["']/g,"");const b=await (await fetch(new URL(href,new URL($("gfonts").href,location.href)).href)).blob();const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});out=out.split(href).join(d);}return out;}catch(e){return "";}}
 async function pngDataURL(){const svg=$("plate").cloneNode(true);svg.querySelectorAll(".plateStock").forEach(n=>n.remove());svg.setAttribute("width","2550");svg.setAttribute("height","3300");const css=await Promise.race([fontCSS(),new Promise(r=>setTimeout(()=>r(""),6000))]);

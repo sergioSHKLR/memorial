@@ -24,6 +24,14 @@ sys_path_added=__import__('sys').path.insert(0,HERE)
 from version import APP_VERSION
 tpl=open(os.path.join(HERE,'template.html')).read().replace('/*__APP_VERSION__*/',APP_VERSION)
 aw=open(os.path.join(HERE,'awards.txt')).read()
+catalog_path=os.path.join(HERE,'ribbon-catalog.json')
+catalog=json.load(open(catalog_path))
+records=catalog['records']
+if len(records)!=150 or len({r['id'] for r in records})!=150:
+    sys.exit('Shared ribbon catalog must contain 150 unique records.')
+pending=[r['id'] for r in records if r['recipe_status']=='pending']
+if pending!=['unm']:
+    sys.exit('Shared ribbon catalog pending IDs changed unexpectedly: '+','.join(pending))
 def inner(p):
     s=open(p).read()
     s=re.sub(r'<\?xml.*?\?>','',s)
@@ -246,7 +254,19 @@ for _sid,_label in SIL_ORDER:
     _im=_PI.open(_fp)
     silhouettes.append({'id':_sid,'label':_label,'src':uri(_fp),'ar':_im.width/max(1,_im.height)})
 print('silhouettes',len(silhouettes),'flag',round(flag['ar'],3),flush=True)
-assets={'sleeve':sleeve,'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'weave':weave,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
+award_cats=json.load(open(os.path.join(HERE,'award-categories.json')))
+catalog_category_map={
+ 'personal decorations':'personal','unit awards':'unit','campaign/service':'campaign',
+ 'campaign':'campaign','service':'campaign','good conduct':'conduct','marksmanship':'marksman',
+ 'foreign':'foreign','foreign/international':'foreign','unknown':'campaign'
+}
+for r in catalog['records']:
+    local=award_cats['awards'].get(r['id'])
+    if not local:
+        cat=r['category'].lower()
+        cat=catalog_category_map.get(cat,catalog_category_map.get(cat.replace(' medals',''), 'campaign'))
+        award_cats['awards'][r['id']]={'cat':cat,'stars':'repeat' if r['recipe_status']=='available' else 'none'}
+assets={'sleeve':sleeve,'finished':finished,'awardCats':award_cats,'ribbonCatalog':catalog,'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'weave':weave,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'index.html'),'w').write(out)

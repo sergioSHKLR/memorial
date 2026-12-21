@@ -54,6 +54,12 @@ python3 make_sw.py
 
 `build.py` reads ribbon and medal assets from a local Shadowbox checkout (`SHADOWBOX_ROOT` or the sibling `shadowbox` repo). Requires the packages in `build-tools/requirements.txt` (use a virtual environment).
 
+## Shared award catalog
+
+`build-tools/ribbon-catalog.json` is a pinned offline snapshot of the shared 150-ribbon Awards catalog. `build.py` embeds it in `index.html`; it does not request the Awards repository or preview server at runtime. Memorial-specific category and narrative metadata remain in `award-categories.json` and are merged by stable catalog ID.
+
+The catalog supplies canonical IDs, names, precedence and ribbon recipes. `UNM` remains explicitly pending and renders as pending because no universal United Nations mission ribbon recipe is defined. Imported JSON v2 rack entries preserve unknown IDs and their devices without guessing a catalog match.
+
 ## Version
 
 `build-tools/version.py` holds `APP_VERSION`. Record every release in `CHANGELOG.md`. The version appears in the builder header and on page 2+; it is never printed on the plate.

@@ -262,3 +262,8 @@ Patch: plate footer logo and QR squares from United as 1 mock-up.
 Patch: ribbon fabric weave overlay.
 
 - **Ribbon weave:** drawn ribbons now carry the ribbon fabric weave overlay from the shadowbox repo (assets/ribbons/weave-mask.svg, copied from shadowbox public/ribbons/weave-mask.svg: 15 thin horizontal stripes at 15% black, stretched to each ribbon). It is painted inside the ribbon SVG, above the ribbon colours and sheen and below the devices, so it shows on screen, in the 300 dpi PNG export and in print/PDF. It applies to the page-1 ribbon rack, the unit / ribbon-only ribbons in miniature-medal mode, the page-2 map and the builder's ribbon lists. Miniature medal photos are unchanged, since their ribbons already show fabric. The overlay is embedded in the builder, so it stays offline and needs no external URL.
+## v3c 12/26 — 2026-12-21
+
+### Changed
+- Embedded the pinned 150-record shared Awards ribbon catalog, including 149 confirmed recipes.
+- Kept `UNM` explicitly pending and preserved unknown saved rack IDs/devices without silent filtering or cross-ID substitution.
