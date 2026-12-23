@@ -1,4 +1,41 @@
-# Medal and Ribbon Style Guide
+# Memorial plate style
+
+## Certificate print stock (locked)
+
+US Letter (8.5 × 11 in). Print the plate PDF at **actual size** with **background graphics on**. The plate keeps a **0.25 in** margin (Office Depot letter unprintable edge). Preview Plain/Cream is screen-only; print and PNG leave stock off so real paper shows through.
+
+### Shared stock (both paths)
+| Spec | Lock |
+|------|------|
+| Color | Off-white / natural / ivory / cream (not stark white) |
+| Surface | Light **linen** or light laid certificate texture |
+| Finish | Uncoated or light vellum — laser/toner compatible |
+| Avoid | Heavy emboss, inkjet-only packs, bright optical-white bond, glossy photo |
+
+Warm off-white matches silhouette `#DAD4CA` better than cool gray or pure white.
+
+### Walk-in (Office Depot / retail letter laser)
+| Spec | Lock |
+|------|------|
+| Weight | **~100–120 gsm** (about **28–32 lb** text/bond) |
+| Target | **~110 gsm** off-white linen, laser-rated |
+| Ceiling | Stay at or under the machine’s listed text weight; many walk-ups refuse cover stock |
+| Feed | Single Letter sheets; no card-path unless the counter confirms it |
+| Settings | Actual size, no “fit to page,” one-sided |
+
+### Online print (upload / web-to-print)
+| Spec | Lock |
+|------|------|
+| Weight | **~110–160 gsm** preferred; **~170–200 gsm** (≈65 lb cover) only if the product page lists laser/digital Letter certificate or cover stock |
+| Product | “Certificate,” “linen,” or “resume/certificate” Letter — not photo paper |
+| Color mode | As uploaded (RGB PDF is fine for these vendors); do not soft-proof to stark white |
+| Bleed | None required — art is already inset 0.25 in |
+| Proof | Order one sheet first when trying a new SKU |
+
+### Why this range
+The silhouette curtain is a large light warm field (~15% coverage at 100% brightness). Too light a stock or cool white makes it vanish; too heavy or heavily textured stock prints that field blotchy on retail lasers.
+
+## Medal and ribbon guide
 
 ## Ribbons
 - Use Wikimedia hex values as the source of truth for stripe colors.

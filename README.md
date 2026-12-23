@@ -8,7 +8,7 @@ Open `index.html` in a browser (or the site root). It is standalone and works of
 
 ## Plate (current)
 
-- Fixed header: IN MEMORIAM / Veteran of the United States [Branch]
+- Fixed header: Veteran of the United States [Branch] / Now in heavenly ranks; “In Memoriam” on the portrait mourning sash
 - Folded flag above the heading
 - One era/branch silhouette
 - Oval portrait with double black rule
@@ -17,6 +17,7 @@ Open `index.html` in a browser (or the site root). It is standalone and works of
 - Ribbons with medals below
 - Sponsor mark (left) and QR code (right) in the footer
 - Plain or cream paper in the preview; print and the PNG leave the stock off
+- Locked print stock (walk-in and online): see `STYLE.md` — off-white linen, ~110 gsm walk-in / ~110–160 gsm online
 - Scalloped plaque background
 
 ## Sidebar

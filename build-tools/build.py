@@ -245,8 +245,25 @@ for _sid,_label in SIL_ORDER:
     if not os.path.isfile(_fp): continue
     _im=_PI.open(_fp)
     silhouettes.append({'id':_sid,'label':_label,'src':uri(_fp),'ar':_im.width/max(1,_im.height)})
-print('silhouettes',len(silhouettes),'flag',round(flag['ar'],3),flush=True)
-assets={'sleeve':sleeve,'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'weave':weave,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
+_sil_parts_dir=os.path.join(ASSET_DIR,'silhouettes','parts')
+_sil_man_path=os.path.join(_sil_parts_dir,'manifest.json')
+silParts=[]; silScenePresets={}; silEras=[]; silForces=[]
+if os.path.isfile(_sil_man_path):
+    _sil_man=json.load(open(_sil_man_path))
+    silEras=_sil_man.get('eras') or []
+    silForces=_sil_man.get('forces') or []
+    silScenePresets=_sil_man.get('scene_presets') or {}
+    for _p in (_sil_man.get('parts') or []):
+        _pid=_p.get('id') or ''
+        _pfp=os.path.join(_sil_parts_dir,_pid+'.png')
+        if not _pid or not os.path.isfile(_pfp): continue
+        _pim=_PI.open(_pfp)
+        _ent=dict(_p)
+        _ent['src']=uri(_pfp)
+        _ent['ar']=_pim.width/max(1,_pim.height)
+        silParts.append(_ent)
+print('silhouettes',len(silhouettes),'silParts',len(silParts),'flag',round(flag['ar'],3),flush=True)
+assets={'sleeve':sleeve,'finished':finished,'awardCats':json.load(open(os.path.join(HERE,'award-categories.json'))),'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'badges':badges,'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'medalDevs':json.load(open(os.path.join(HERE,'medal-photo-devices.json'))),'medals':medals,'medalIds':list(MJ.keys()),'ribbons':ribbons,'weave':weave,'devices':devs,'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'silParts':silParts,'silScenePresets':silScenePresets,'silEras':silEras,'silForces':silForces,'flag':flag}
 data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'index.html'),'w').write(out)

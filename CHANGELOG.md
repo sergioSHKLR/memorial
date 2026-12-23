@@ -1,3 +1,152 @@
+## v3ad 12/26 — 2026-12-21
+
+### Added
+- **Vertical placement**: per-band nudges (flag → footer) with lock/unlock, Reset / Lock all / Unlock all; saved in plate JSON as `layoutY` / `layoutLock`.
+
+### Changed
+- Sidebar: **Portrait** and **Silhouette** are separate groups (silhouette no longer nested under portrait).
+
+## v3ac 12/26 — 2026-12-21
+
+### Added
+- Composable silhouettes: era × force part library (characters and equipment, including female service members) with open center behind the portrait; whole-scene presets still available under Silhouette.
+
+## v3ab 12/26 — 2026-12-21
+
+### Changed
+- Portrait **Mourning sash** controls: show/hide, label text, font size, letter spacing, label color, satin-center brightness, ridge white, edge darkening, and Reset sash defaults (saved in JSON).
+
+## v3aa 12/26 — 2026-12-21
+
+### Changed
+- Portrait sash: radial center darkened (`#6e6e6e`→`#4a4a4a`; ridge peak 0.16→0.09); “In Memoriam” fitted size +5% (then `textLength` keeps width on the sash).
+
+## v3z 12/26 — 2026-12-21
+
+### Changed
+- Service member: checkboxes to hide birth–death and/or entry–separation date lines on the plate (values stay in the sidebar).
+
+## v3y 12/26 — 2026-12-21
+
+### Changed
+- Plate and Service Summary narrative again names all four DD-214 counters when present: active-duty total (12c, plus 12d when Include prior is on), prior active service, foreign service, and sea service.
+
+## v3x 12/26 — 2026-12-21
+
+### Fixed
+- Born / Died (and other sidebar fields) now flush into state on Save JSON; text inputs also listen for `change` (autofill). Load accepts alternate keys `dob`/`DOB`/`dateOfBirth` and `dod`/`DOD`/`dateOfDeath`, and opens the Service member group when dates are present.
+
+## v3w 12/26 — 2026-12-21
+
+### Changed
+- Portrait sash “In Memoriam”: font size −10% (7.2→6.48 pt base); center satin/ridge white reduced (ridge peak 0.34→0.16); label fitted with `textLength` on the sash centerline so ends stay on the fabric.
+
+## v3v 12/26 — 2026-12-21
+
+### Changed
+- Plate header remembrance lines and portrait moved up 20 px.
+
+## v3u 12/26 — 2026-12-21
+
+### Changed
+- Default footer watermark: “Commemorative keepsake, not an official document, not responsible for accuracy or legitimacy.”
+
+## v3t 12/26 — 2026-12-21
+
+### Changed
+- Sidebar: removed Page stock group; Footer no longer has tribute lines or City/State. Tribute stays off the plate (`tributeOn` false).
+
+## v3s 12/26 — 2026-12-21
+
+### Changed
+- Portrait mourning sash lettering is sentence case: “In Memoriam”.
+
+## v3r 12/26 — 2026-12-21
+
+### Changed
+- Portrait mourning sash carries silver “IN MEMORIAM” lettering along the diagonal; plate header drops “IN REMEMBRANCE OF” and keeps the veteran/branch and heavenly-ranks lines.
+
+## v3q 12/26 — 2026-12-21
+
+### Changed
+- Portrait mourning sash uses a stronger 3D satin: brighter center highlight, deeper edge blacks, a cross-band ridge sheen, edge darkening against the portrait, and slightly brighter silver edge dashes (same sash shape).
+
+## v3p 12/26 — 2026-12-21
+
+### Changed
+- Footer version mark is a QR-sized stacked box (214V / ver. {mark} / {MM/YY}) in the left corner, opposite the QR, on page 1 and page 2+.
+
+## v3o 12/26 — 2026-12-21
+
+### Changed
+- Page 1 and page 2+ footers match: `214V · ver.` | sponsor watermark | QR, ink `#9a948a`. Print notes pages keep `page N of M`.
+
+## v3n 12/26 — 2026-12-21
+
+### Changed
+- Portrait mourning sash dotted silver edge lines moved inboard ~1/32 in from the satin edges.
+
+## v3m 12/26 — 2026-12-21
+
+### Changed
+- Portrait mourning sash uses a center radial charcoal-to-black satin gradient (matches root screenshot), with soft silver edge dashes.
+
+## v3l 12/26 — 2026-12-20
+
+### Changed
+- Page 2 visual map no longer numbers In remembrance, Portrait, Dates, Footer watermark, or QR code; those stay on the plate without map badges.
+- Removed the page 2 note that began “Numbers refer to the map above…”.
+
+## v3k 12/26 — 2026-12-20
+
+### Changed
+- Page-1 service summary drops the last paragraph.
+- Header bowed flag enlarged 30% (still clamped inside the 0.25 in margin); remembrance lines nudge down if needed.
+- Portrait mourning sash uses a satin black gradient with dotted silver edge lines on both diagonals.
+- Plate footer dropped another 10px (total +15px from the prior baseline).
+
+## v3j 12/26 — 2026-12-20
+
+### Changed
+- Locked certificate print-stock specs for walk-in and online in `STYLE.md`; Page stock UI hint and README point to them (off-white linen; ~110 gsm walk-in; ~110–160 gsm online).
+
+## v3i 12/26 — 2026-12-20
+
+### Changed
+- Header bowed flag replaced from root `flag-bowed.svg` into `assets/folded-flag.svg` (PNG fallback regenerated).
+
+## v3h 12/26 — 2026-12-20
+
+### Changed
+- Portrait mourning corner restored to the prior flat black sash (`k(35)`, solid `#000`).
+- Bowed flag restored to the prior original `folded-flag.svg` / `.png` (pre–star-completion pass).
+
+## v3g 12/26 — 2026-12-20
+
+### Changed
+- Portrait mourning ribbon keeps satin sheen and gold edge only (no gold frame around the portrait).
+- Plate footer is one centered watermark line, dropped 5px, in a darker silhouette gray (`#9a948a`).
+
+## v3f 12/26 — 2026-12-20
+
+### Changed
+- Bowed flag stars: incomplete / clipped white stars marked in the review screenshot are completed as full five-point stars (clipped to the blue field).
+
+## v3e 12/26 — 2026-12-20
+
+### Changed
+- Portrait mourning ribbon redone with stronger satin sheen and a gold edge; portrait gets a gold frame border (reference-style sash + gilt rim).
+
+## v3d 12/26 — 2026-12-20
+
+### Changed
+- Plate narrative uses the full service-summary prose (who served, dates, totals, awards). Service Summary is removed from page 2 so it is not duplicated.
+
+## v3c 12/26 — 2026-12-20
+
+### Changed
+- Portrait mourning corner is a thicker satin black ribbon with sheen gradients and light/dark edge borders.
+
 ## v3b 12/26 — 2026-12-20
 
 ### Changed

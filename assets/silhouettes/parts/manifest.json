@@ -1,0 +1,620 @@
+{
+  "schema_version": 1,
+  "style": "cleaner-raster-silhouette",
+  "eras": [
+    {
+      "id": "ww2",
+      "label": "World War II"
+    },
+    {
+      "id": "kv",
+      "label": "Korea / Vietnam"
+    },
+    {
+      "id": "gulf",
+      "label": "Gulf War to today"
+    }
+  ],
+  "forces": [
+    {
+      "id": "ground",
+      "label": "Ground"
+    },
+    {
+      "id": "naval",
+      "label": "Naval"
+    },
+    {
+      "id": "air",
+      "label": "Air"
+    }
+  ],
+  "parts": [
+    {
+      "id": "ww2-ground-rifleman",
+      "era": "ww2",
+      "force": "ground",
+      "kind": "character",
+      "sex": "male",
+      "label": "Rifleman",
+      "eraLabel": "World War II",
+      "forceLabel": "Ground",
+      "height": 1.0,
+      "sort": 10
+    },
+    {
+      "id": "ww2-ground-riflewoman",
+      "era": "ww2",
+      "force": "ground",
+      "kind": "character",
+      "sex": "female",
+      "label": "Riflewoman",
+      "eraLabel": "World War II",
+      "forceLabel": "Ground",
+      "height": 0.96,
+      "sort": 20
+    },
+    {
+      "id": "ww2-ground-medic-female",
+      "era": "ww2",
+      "force": "ground",
+      "kind": "character",
+      "sex": "female",
+      "label": "Medic",
+      "eraLabel": "World War II",
+      "forceLabel": "Ground",
+      "height": 0.95,
+      "sort": 30
+    },
+    {
+      "id": "ww2-ground-nco",
+      "era": "ww2",
+      "force": "ground",
+      "kind": "character",
+      "sex": "male",
+      "label": "NCO / radioman",
+      "eraLabel": "World War II",
+      "forceLabel": "Ground",
+      "height": 1.0,
+      "sort": 40
+    },
+    {
+      "id": "ww2-ground-jeep",
+      "era": "ww2",
+      "force": "ground",
+      "kind": "equipment",
+      "sex": "n/a",
+      "label": "Jeep",
+      "eraLabel": "World War II",
+      "forceLabel": "Ground",
+      "height": 0.72,
+      "sort": 50
+    },
+    {
+      "id": "ww2-naval-sailor",
+      "era": "ww2",
+      "force": "naval",
+      "kind": "character",
+      "sex": "male",
+      "label": "Sailor",
+      "eraLabel": "World War II",
+      "forceLabel": "Naval",
+      "height": 1.0,
+      "sort": 60
+    },
+    {
+      "id": "ww2-naval-sailor-female",
+      "era": "ww2",
+      "force": "naval",
+      "kind": "character",
+      "sex": "female",
+      "label": "Sailor (female)",
+      "eraLabel": "World War II",
+      "forceLabel": "Naval",
+      "height": 0.96,
+      "sort": 70
+    },
+    {
+      "id": "ww2-naval-officer",
+      "era": "ww2",
+      "force": "naval",
+      "kind": "character",
+      "sex": "male",
+      "label": "Officer",
+      "eraLabel": "World War II",
+      "forceLabel": "Naval",
+      "height": 1.02,
+      "sort": 80
+    },
+    {
+      "id": "ww2-naval-ship",
+      "era": "ww2",
+      "force": "naval",
+      "kind": "equipment",
+      "sex": "n/a",
+      "label": "Ship",
+      "eraLabel": "World War II",
+      "forceLabel": "Naval",
+      "height": 0.7,
+      "sort": 90
+    },
+    {
+      "id": "ww2-air-pilot",
+      "era": "ww2",
+      "force": "air",
+      "kind": "character",
+      "sex": "male",
+      "label": "Pilot",
+      "eraLabel": "World War II",
+      "forceLabel": "Air",
+      "height": 1.0,
+      "sort": 100
+    },
+    {
+      "id": "ww2-air-pilot-female",
+      "era": "ww2",
+      "force": "air",
+      "kind": "character",
+      "sex": "female",
+      "label": "Pilot (female)",
+      "eraLabel": "World War II",
+      "forceLabel": "Air",
+      "height": 0.96,
+      "sort": 110
+    },
+    {
+      "id": "ww2-air-crew",
+      "era": "ww2",
+      "force": "air",
+      "kind": "character",
+      "sex": "male",
+      "label": "Crew / mechanic",
+      "eraLabel": "World War II",
+      "forceLabel": "Air",
+      "height": 0.98,
+      "sort": 120
+    },
+    {
+      "id": "ww2-air-fighter",
+      "era": "ww2",
+      "force": "air",
+      "kind": "equipment",
+      "sex": "n/a",
+      "label": "Fighter",
+      "eraLabel": "World War II",
+      "forceLabel": "Air",
+      "height": 0.68,
+      "sort": 130
+    },
+    {
+      "id": "kv-ground-rifleman",
+      "era": "kv",
+      "force": "ground",
+      "kind": "character",
+      "sex": "male",
+      "label": "Rifleman",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Ground",
+      "height": 1.0,
+      "sort": 140
+    },
+    {
+      "id": "kv-ground-riflewoman",
+      "era": "kv",
+      "force": "ground",
+      "kind": "character",
+      "sex": "female",
+      "label": "Riflewoman",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Ground",
+      "height": 0.96,
+      "sort": 150
+    },
+    {
+      "id": "kv-ground-medic-female",
+      "era": "kv",
+      "force": "ground",
+      "kind": "character",
+      "sex": "female",
+      "label": "Medic",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Ground",
+      "height": 0.95,
+      "sort": 160
+    },
+    {
+      "id": "kv-ground-nco",
+      "era": "kv",
+      "force": "ground",
+      "kind": "character",
+      "sex": "male",
+      "label": "NCO / radioman",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Ground",
+      "height": 1.0,
+      "sort": 170
+    },
+    {
+      "id": "kv-ground-apc",
+      "era": "kv",
+      "force": "ground",
+      "kind": "equipment",
+      "sex": "n/a",
+      "label": "APC",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Ground",
+      "height": 0.75,
+      "sort": 180
+    },
+    {
+      "id": "kv-naval-sailor",
+      "era": "kv",
+      "force": "naval",
+      "kind": "character",
+      "sex": "male",
+      "label": "Sailor",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Naval",
+      "height": 1.0,
+      "sort": 190
+    },
+    {
+      "id": "kv-naval-sailor-female",
+      "era": "kv",
+      "force": "naval",
+      "kind": "character",
+      "sex": "female",
+      "label": "Sailor (female)",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Naval",
+      "height": 0.96,
+      "sort": 200
+    },
+    {
+      "id": "kv-naval-officer",
+      "era": "kv",
+      "force": "naval",
+      "kind": "character",
+      "sex": "male",
+      "label": "Officer",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Naval",
+      "height": 1.02,
+      "sort": 210
+    },
+    {
+      "id": "kv-naval-ship",
+      "era": "kv",
+      "force": "naval",
+      "kind": "equipment",
+      "sex": "n/a",
+      "label": "Ship",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Naval",
+      "height": 0.7,
+      "sort": 220
+    },
+    {
+      "id": "kv-air-pilot",
+      "era": "kv",
+      "force": "air",
+      "kind": "character",
+      "sex": "male",
+      "label": "Pilot",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Air",
+      "height": 1.0,
+      "sort": 230
+    },
+    {
+      "id": "kv-air-pilot-female",
+      "era": "kv",
+      "force": "air",
+      "kind": "character",
+      "sex": "female",
+      "label": "Pilot (female)",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Air",
+      "height": 0.96,
+      "sort": 240
+    },
+    {
+      "id": "kv-air-crew",
+      "era": "kv",
+      "force": "air",
+      "kind": "character",
+      "sex": "male",
+      "label": "Crew / mechanic",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Air",
+      "height": 0.98,
+      "sort": 250
+    },
+    {
+      "id": "kv-air-helo",
+      "era": "kv",
+      "force": "air",
+      "kind": "equipment",
+      "sex": "n/a",
+      "label": "Helicopter",
+      "eraLabel": "Korea / Vietnam",
+      "forceLabel": "Air",
+      "height": 0.7,
+      "sort": 260
+    },
+    {
+      "id": "gulf-ground-rifleman",
+      "era": "gulf",
+      "force": "ground",
+      "kind": "character",
+      "sex": "male",
+      "label": "Rifleman",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Ground",
+      "height": 1.0,
+      "sort": 270
+    },
+    {
+      "id": "gulf-ground-riflewoman",
+      "era": "gulf",
+      "force": "ground",
+      "kind": "character",
+      "sex": "female",
+      "label": "Riflewoman",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Ground",
+      "height": 0.96,
+      "sort": 280
+    },
+    {
+      "id": "gulf-ground-medic-female",
+      "era": "gulf",
+      "force": "ground",
+      "kind": "character",
+      "sex": "female",
+      "label": "Medic",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Ground",
+      "height": 0.95,
+      "sort": 290
+    },
+    {
+      "id": "gulf-ground-nco",
+      "era": "gulf",
+      "force": "ground",
+      "kind": "character",
+      "sex": "male",
+      "label": "NCO / radioman",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Ground",
+      "height": 1.0,
+      "sort": 300
+    },
+    {
+      "id": "gulf-ground-humvee",
+      "era": "gulf",
+      "force": "ground",
+      "kind": "equipment",
+      "sex": "n/a",
+      "label": "Humvee",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Ground",
+      "height": 0.74,
+      "sort": 310
+    },
+    {
+      "id": "gulf-naval-sailor",
+      "era": "gulf",
+      "force": "naval",
+      "kind": "character",
+      "sex": "male",
+      "label": "Sailor",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Naval",
+      "height": 1.0,
+      "sort": 320
+    },
+    {
+      "id": "gulf-naval-sailor-female",
+      "era": "gulf",
+      "force": "naval",
+      "kind": "character",
+      "sex": "female",
+      "label": "Sailor (female)",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Naval",
+      "height": 0.96,
+      "sort": 330
+    },
+    {
+      "id": "gulf-naval-officer",
+      "era": "gulf",
+      "force": "naval",
+      "kind": "character",
+      "sex": "male",
+      "label": "Officer",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Naval",
+      "height": 1.02,
+      "sort": 340
+    },
+    {
+      "id": "gulf-naval-ship",
+      "era": "gulf",
+      "force": "naval",
+      "kind": "equipment",
+      "sex": "n/a",
+      "label": "Ship",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Naval",
+      "height": 0.7,
+      "sort": 350
+    },
+    {
+      "id": "gulf-air-pilot",
+      "era": "gulf",
+      "force": "air",
+      "kind": "character",
+      "sex": "male",
+      "label": "Pilot",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Air",
+      "height": 1.0,
+      "sort": 360
+    },
+    {
+      "id": "gulf-air-pilot-female",
+      "era": "gulf",
+      "force": "air",
+      "kind": "character",
+      "sex": "female",
+      "label": "Pilot (female)",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Air",
+      "height": 0.96,
+      "sort": 370
+    },
+    {
+      "id": "gulf-air-crew",
+      "era": "gulf",
+      "force": "air",
+      "kind": "character",
+      "sex": "male",
+      "label": "Crew / mechanic",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Air",
+      "height": 0.98,
+      "sort": 380
+    },
+    {
+      "id": "gulf-air-fighter",
+      "era": "gulf",
+      "force": "air",
+      "kind": "equipment",
+      "sex": "n/a",
+      "label": "Fighter",
+      "eraLabel": "Gulf War to today",
+      "forceLabel": "Air",
+      "height": 0.68,
+      "sort": 390
+    }
+  ],
+  "sheets": {
+    "ww2-ground": [
+      "ww2-ground-rifleman",
+      "ww2-ground-riflewoman",
+      "ww2-ground-medic-female",
+      "ww2-ground-nco",
+      "ww2-ground-jeep"
+    ],
+    "ww2-naval": [
+      "ww2-naval-sailor",
+      "ww2-naval-sailor-female",
+      "ww2-naval-officer",
+      "ww2-naval-ship"
+    ],
+    "ww2-air": [
+      "ww2-air-pilot",
+      "ww2-air-pilot-female",
+      "ww2-air-crew",
+      "ww2-air-fighter"
+    ],
+    "kv-ground": [
+      "kv-ground-rifleman",
+      "kv-ground-riflewoman",
+      "kv-ground-medic-female",
+      "kv-ground-nco",
+      "kv-ground-apc"
+    ],
+    "kv-naval": [
+      "kv-naval-sailor",
+      "kv-naval-sailor-female",
+      "kv-naval-officer",
+      "kv-naval-ship"
+    ],
+    "kv-air": [
+      "kv-air-pilot",
+      "kv-air-pilot-female",
+      "kv-air-crew",
+      "kv-air-helo"
+    ],
+    "gulf-ground": [
+      "gulf-ground-rifleman",
+      "gulf-ground-riflewoman",
+      "gulf-ground-medic-female",
+      "gulf-ground-nco",
+      "gulf-ground-humvee"
+    ],
+    "gulf-naval": [
+      "gulf-naval-sailor",
+      "gulf-naval-sailor-female",
+      "gulf-naval-officer",
+      "gulf-naval-ship"
+    ],
+    "gulf-air": [
+      "gulf-air-pilot",
+      "gulf-air-pilot-female",
+      "gulf-air-crew",
+      "gulf-air-fighter"
+    ]
+  },
+  "scene_presets": {
+    "ww2-ground": [
+      "ww2-ground-jeep",
+      "ww2-ground-rifleman",
+      "ww2-ground-riflewoman",
+      "ww2-ground-medic-female",
+      "ww2-ground-nco"
+    ],
+    "kv-ground": [
+      "kv-ground-apc",
+      "kv-ground-rifleman",
+      "kv-ground-riflewoman",
+      "kv-ground-medic-female",
+      "kv-ground-nco"
+    ],
+    "gulf-ground": [
+      "gulf-ground-humvee",
+      "gulf-ground-rifleman",
+      "gulf-ground-riflewoman",
+      "gulf-ground-medic-female",
+      "gulf-ground-nco"
+    ],
+    "ww2-naval": [
+      "ww2-naval-ship",
+      "ww2-naval-sailor",
+      "ww2-naval-sailor-female",
+      "ww2-naval-officer"
+    ],
+    "kv-naval": [
+      "kv-naval-ship",
+      "kv-naval-sailor",
+      "kv-naval-sailor-female",
+      "kv-naval-officer"
+    ],
+    "gulf-naval": [
+      "gulf-naval-ship",
+      "gulf-naval-sailor",
+      "gulf-naval-sailor-female",
+      "gulf-naval-officer"
+    ],
+    "ww2-air": [
+      "ww2-air-fighter",
+      "ww2-air-pilot",
+      "ww2-air-pilot-female",
+      "ww2-air-crew"
+    ],
+    "kv-air": [
+      "kv-air-helo",
+      "kv-air-pilot",
+      "kv-air-pilot-female",
+      "kv-air-crew"
+    ],
+    "gulf-air": [
+      "gulf-air-fighter",
+      "gulf-air-pilot",
+      "gulf-air-pilot-female",
+      "gulf-air-crew"
+    ]
+  }
+}
