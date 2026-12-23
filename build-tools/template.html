@@ -140,7 +140,7 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
  main,.preview{display:block;padding:0;overflow:visible;background:#fff}
  .pages{zoom:1!important;transform:none!important;display:block;width:auto!important;gap:0;margin:0!important}
  .sheet{box-shadow:none}
- .plateStock,.p2disc,.notesfoot,.back{display:none!important}
+ .plateStock,.p2disc,.notesfoot{display:none!important}
  #page-1-plate{page:plate;break-after:page;page-break-after:always;display:block!important}
  #page-2{page:notes;padding:0;min-height:0;display:block!important;width:auto}
  body.exp-p1 #page-2{display:none!important}
@@ -166,6 +166,16 @@ details.group[hidden]{display:none!important}
 <div class="row2"><label>Born<input type="text" data-k="born" placeholder="DD MMM YYYY"></label><label>Died<input type="text" data-k="died" placeholder="DD MMM YYYY"></label></div>
 <div class="row2"><label>Entered service<input type="text" data-k="joined" placeholder="DD MMM YYYY"></label><label>Separated<input type="text" data-k="retired" placeholder="DD MMM YYYY"></label></div>
 <div class="hint">Both ranges print under the name, each as DD MMM YYYY – DD MMM YYYY. The whole block shrinks to fit on the plate. A separation record has no date of death; enter that separately.</div>
+</div></details>
+
+<details class="group"><summary>Rank insignia and battle streamers</summary><div class="gbody">
+<label>Pay grade (Blocks 4a/4b)<select id="gradeSel"></select></label>
+<label class="chk"><input type="checkbox" data-k="showRank" checked> Show the rank insignia beside the portrait</label>
+<div class="hint" id="rankStatus"></div>
+<div class="row2"><label>Your own rank art (optional)<input type="file" id="rankFile" accept="image/*"></label><button id="btnRankClear" style="align-self:end">Use automatic</button></div>
+<div class="hint">The service branch and pay grade pick the insignia. These are current designs: check that they match the member's era, and upload era-correct art if not.</div>
+<label class="chk"><input type="checkbox" data-k="streamersOn" checked> Show battle streamers for Block 13 campaign awards</label>
+<div id="streamerUI"></div>
 </div></details>
 
 <details class="group"><summary>Portrait and silhouette</summary><div class="gbody">
@@ -252,6 +262,9 @@ details.group[hidden]{display:none!important}
 </div></div>
 </main>
 <script>
+/*__STREAMER_CORE__*/
+</script>
+<script>
 /*__DATA__*/
 const C={R:"#c8102e",W:"#ffffff",OG:"#0a3161",NB:"#13274f",UB:"#1f4fa3",LB:"#6cace4",BB:"#418fde",Y:"#ffcd00",GD:"#c9a227",GR:"#00843d",DG:"#1e4d2b",MR:"#7a1f2b",BK:"#111111",BR:"#7b4a2a",OR:"#f2a900",PU:"#5b2c86",CR:"#a6192e",BU:"#d8c28a",GY:"#8a8d8f"};
 const BR_LABEL={dod:"Joint / DoD",army:"Army",don:"Navy / USMC",daf:"Air & Space Force",uscg:"Coast Guard",intl:"Foreign / Intl"};
@@ -261,7 +274,7 @@ const LEGACY_AW=Object.fromEntries(LEGACY_AWARDS.map(a=>[a.id,a]));
 const CATALOG=(typeof ASSETS!=="undefined"&&ASSETS.ribbonCatalog&&ASSETS.ribbonCatalog.records)||[];
 const CATALOG_BRANCH={dod:"dod",army:"army",navy:"don",usmc:"don",don:"don",daf:"daf",afsf:"daf",usaf:"daf",ussf:"daf",uscg:"uscg",foreign:"intl",intl:"intl"};
 function catalogStripeRecipe(recipe){
- if(!recipe||recipe.kind==="pending")return "";
+ if(!recipe||!recipe.stripes)return ""; /* pending, or a non-striped design (AFCA is diagonal) not drawn yet */
  const mode=recipe.kind==="horizontal"?"H":"F";
  return mode+":"+recipe.stripes.map(([fraction,color])=>color+((Number(fraction)*131.5275590551181).toFixed(4).replace(/0+$/,"").replace(/\.$/,""))).join(" ");
 }
@@ -269,7 +282,7 @@ const AWARDS=CATALOG.length?CATALOG.map((r,i)=>{
  const legacy=LEGACY_AW[r.id];
  return {id:r.id,abbr:r.abbreviation,name:r.name,br:CATALOG_BRANCH[r.branch&&r.branch.id]||"dod",tier:r.precedence*10,
   st:catalogStripeRecipe(r.recipe),framed:!!(legacy&&legacy.framed),d:(legacy&&legacy.d)||"Shared Awards catalog record.",
-  seq:r.precedence||i,pending:r.recipe_status==="pending",recipeNote:r.recipe_note||"",repo:false};
+  seq:r.precedence||i,pending:r.recipe_status==="pending"||!!(r.recipe&&!r.recipe.stripes),recipeNote:r.recipe_note||(r.recipe&&!r.recipe.stripes?"This ribbon design is not drawn yet.":""),repo:false};
 }):LEGACY_AWARDS;
 const AW=Object.fromEntries(AWARDS.map(a=>[a.id,a]));
 const DEVTYPES=[["starB","Bronze star","star","bronze"],["starS","Silver star","star","silver"],["starG","Gold star","star","gold"],["oakB","Bronze oak leaf","oak","bronze"],["oakS","Silver oak leaf","oak","silver"],["v","“V” device","letter","bronze","V"],["c","“C” device","letter","bronze","C"],["r","“R” device","letter","bronze","R"],["battleE","Battle “E” (1–4)","battle","silver","E"],["expertE","Expert “E”","letter","silver","E"],["arrow","Arrowhead","arrow","bronze"],["m","“M” device","letter","bronze","M"],["hgB","Bronze hourglass","hg","bronze"],["hgS","Silver hourglass","hg","silver"],["hgG","Gold hourglass","hg","gold"]];
@@ -336,7 +349,7 @@ const APP_VERSION="/*__APP_VERSION__*/";
 function blankState(){return {branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ww2-ground",silBright:1,silAlpha:1,stock:"plain",sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
- tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true};}
+ tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:true,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true,showRank:true,streamersOn:true,streamerOff:{},streamerText:{}};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -639,6 +652,43 @@ function silLevel(){const t=parseFloat(S.silBright);return Math.max(0,Math.min(1
 function silAlpha(){const t=parseFloat(S.silAlpha);return Math.max(0,Math.min(1,isFinite(t)?t:1));}
 function silTone(){const t=silLevel(),mix=(a,b)=>Math.round(a+(b-a)*t),h=n=>n.toString(16).padStart(2,"0");return "#"+h(mix(17,218))+h(mix(16,212))+h(mix(14,202));}
 const SIL_GROUND={"ww2-ground":0.830,"kv-ground":0.868,"gulf-ground":0.891,"ww2-naval":0.751,"kv-naval":0.785,"gulf-naval":0.785,"ww2-air":0.872,"kv-air":0.875,"gulf-air":0.860};
+/* ---------- vendored rank insignia (nametag) and battle streamers (streamer-core) ---------- */
+const VENDOR=ASSETS.vendor,RANKCACHE={};
+function payGradeKey(){const m=(S.payGrade||"").toUpperCase().replace(/[^A-Z0-9]/g,"").match(/^(CWO|WO|W|E|O)0?(\d{1,2})$/);return m?((m[1]==="E"||m[1]==="O")?m[1]:"W")+"-"+(+m[2]):"";}
+function rankPath(){const c=VENDOR.branchCodes[S.branch],g=payGradeKey();return (c&&g&&VENDOR.ranks[c]&&VENDOR.ranks[c][g])||"";}
+function customRank(){const g=S.slots.collar;return !!(g&&g.src&&!g.preset);}
+/* Fetched as a data URI so the plate stays self-contained for the PNG. Over file:// fetch is refused, so the relative path is used (preview and print only). */
+function loadRank(path){if(RANKCACHE[path])return RANKCACHE[path].ready;const c=RANKCACHE[path]={};
+ const size=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok((im.naturalWidth/im.naturalHeight)||1);im.onerror=no;im.src=src;});
+ c.ready=fetch(path).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob();}).then(b=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(new Blob([b],{type:"image/svg+xml"}));}))
+  .catch(()=>{c.external=true;return path;}).then(src=>size(src).then(ar=>{c.src=src;c.ar=ar;})).catch(()=>{c.failed=true;}).then(()=>{render();});
+ return c.ready;}
+function rankArt(){if(customRank()){const g=S.slots.collar;return {src:g.src,ar:g.ar||1,custom:true};}
+ const path=rankPath();if(!path)return null;const c=RANKCACHE[path];if(!c){loadRank(path);return {pending:true};}return c.src?c:c.failed?null:{pending:true};}
+function rankLabel(){const b=({ARMY:"Army",NAVY:"Navy",USMC:"Marine Corps",USAF:"Air Force",USSF:"Space Force",USCG:"Coast Guard"})[S.branch]||S.branch;return b+" "+payGradeKey();}
+function campaignMatches(){return VENDOR.streamers.filter(m=>S.rack.some(it=>it.id===m.award));}
+function activeStreamers(){return S.streamersOn===false?[]:campaignMatches().filter(m=>!(S.streamerOff||{})[m.award]);}
+function streamerTitle(m){const p=StreamerCore.listPresets().find(x=>x.id===m.preset);return ((S.streamerText||{})[m.award])||(p&&p.title)||m.keyword;}
+function streamerLayout(boxw){const list=activeStreamers(),n=list.length;if(!n)return {list,total:0};
+ const cols=n>6?3:Math.min(2,n),gx=30,gy=10,w=n===1?Math.min(1300,boxw-200):(boxw-40-gx*(cols-1))/cols,h=w*100/872,rows=Math.ceil(n/cols);
+ return {list,cols,w,h,gx,gy,rows,total:rows*h+(rows-1)*gy+24};}
+function streamersSVG(L,cx,top){let s="";L.list.forEach((m,i)=>{const row=Math.floor(i/L.cols),inRow=Math.min(L.cols,L.list.length-row*L.cols),col=i-row*L.cols;
+ const x=cx-(inRow*L.w+(inRow-1)*L.gx)/2+col*(L.w+L.gx),y=top+row*(L.h+L.gy);
+ s+=StreamerCore.buildStreamerSVG(m.preset,{flat:true,inscription:streamerTitle(m),fontFamily:F_SANS,measureText:(t,f)=>tw(t,f.fontSize,f.fontFamily,f.fontWeight,"")+t.length*f.letterSpacing*f.fontSize})
+  .replace(/ width="[\d.]+" height="[\d.]+"/,' x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'"');});return s;}
+let streamerSig="";
+function updateRankUI(){const sel=$("gradeSel"),g=payGradeKey(),have=VENDOR.ranks[VENDOR.branchCodes[S.branch]]||{};
+ const opts='<option value="">Choose…</option>'+["E","W","O"].map(c=>'<optgroup label="'+({E:"Enlisted",W:"Warrant",O:"Officer"})[c]+'">'+Object.keys(have).filter(k=>k[0]===c).map(k=>'<option value="'+k+'">'+k+'</option>').join("")+'</optgroup>').join("");
+ if(sel.dataset.br!==S.branch){sel.innerHTML=opts;sel.dataset.br=S.branch;}sel.value=have[g]?g:"";
+ $("rankStatus").textContent=customRank()?"Showing your own rank art.":!g?"No pay grade yet.":!have[g]?"No "+rankLabel()+" insignia on file. Upload your own art.":"Automatic: "+rankLabel()+" insignia.";
+ const found=campaignMatches(),sig=JSON.stringify([found.map(m=>m.award),S.streamerOff,S.streamerText]);if(sig===streamerSig)return;streamerSig=sig;
+ const host=$("streamerUI");host.innerHTML=found.length?found.map(m=>{const p=StreamerCore.listPresets().find(x=>x.id===m.preset),cur=(S.streamerText||{})[m.award]||"";
+  return '<label class="chk"><input type="checkbox" data-st="'+m.award+'" '+((S.streamerOff||{})[m.award]?"":"checked")+'> '+esc(m.keyword)+'</label><label>Wording<select data-sw="'+m.award+'"><option value="">'+esc(p.title)+' (campaign name)</option>'+p.phases.filter(t=>t!==p.title).map(t=>'<option'+(t===cur?" selected":"")+'>'+esc(t)+'</option>').join("")+'</select></label>';}).join("")+'<div class="hint">Pick a campaign phase only if the member\'s records show it.</div>':'<div class="hint">No Block 13 campaign award in the rack yet.</div>';
+ host.querySelectorAll("[data-st]").forEach(el=>el.onchange=()=>{S.streamerOff=Object.assign({},S.streamerOff,{[el.dataset.st]:!el.checked});render();});
+ host.querySelectorAll("[data-sw]").forEach(el=>el.onchange=()=>{S.streamerText=Object.assign({},S.streamerText,{[el.dataset.sw]:el.value});render();});}
+$("gradeSel").onchange=e=>{S.payGrade=e.target.value;if(!e.target.value)S.corps="enlisted";syncInputs();render();};
+$("rankFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{loadSlotImage("collar",ev.target.result).then(()=>{buildSlots();render();});};rd.readAsDataURL(f);});
+$("btnRankClear").onclick=()=>{if(customRank())S.slots.collar.src="";$("rankFile").value="";buildSlots();render();};
 function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
  if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";
  const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});const sl=S.slots;const notes=[];
@@ -678,6 +728,12 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
   if(S.guides)s+=T(cx,py0+ph/2-6,"Photograph",{size:32,fam:F_SANS,w:600,fill:"#7b7368"})+T(cx,py0+ph/2+28,"2 × 3 in",{size:22,fam:F_SANS,w:500,fill:"#8a8276"});}
  {const rb=k(35);s+='<path class="photoRibbon" d="M'+(px0+rb).toFixed(1)+' '+py0.toFixed(1)+' L'+(px0+2*rb).toFixed(1)+' '+py0.toFixed(1)+' L'+px0.toFixed(1)+' '+(py0+2*rb).toFixed(1)+' L'+px0.toFixed(1)+' '+(py0+rb).toFixed(1)+' Z" fill="#000000" clip-path="url(#cPhoto)"/>';}
  reg("photo","Portrait",px0,py0,pw,ph,"center");
+ if(S.showRank!==false){const art=rankArt(),g=payGradeKey(),bw=k(170),bh=k(200),bx=(boxX+px0)/2-bw/2,by=py0+ph/2-bh/2,pad=k(10),cap=g?k(22):0;
+  if(art&&art.src){s+='<rect class="rankBox" x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" fill="#ffffff" stroke="#1b2432" stroke-width="3"/>';
+   s+='<image class="rankArt" href="'+art.src+'" x="'+(bx+pad)+'" y="'+(by+pad)+'" width="'+(bw-2*pad)+'" height="'+(bh-2*pad-cap)+'" preserveAspectRatio="xMidYMid meet"/>';
+   if(g)s+=T(bx+bw/2,by+bh-k(9),g,{size:36,fam:F_SANS,w:600,fill:"#334155"});
+   reg("rank","Rank insignia",bx,by,bw,bh,"center");}
+  else if(S.guides&&!(art&&art.pending))s+='<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" fill="none" stroke="#9aa3ad" stroke-width="4" stroke-dasharray="18 12"/>'+T(bx+bw/2,by+bh/2,g?"Rank art needed":"Rank",{size:32,fam:F_SANS,w:600,fill:"#7b7368"});}
  const lines=[];
  const rn=[(S.rankTitle||"").trim(),(S.name||"").trim()].filter(Boolean).join(" ")+((S.suffix||"").trim()?", "+S.suffix.trim():"");
  if(rn)lines.push({t:rn,size:20*PT,fam:F_SERIF,w:700,fill:"#1b2432",kind:"name"});
@@ -721,7 +777,8 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  if(qrUrl)s+=plateQR(innerR-qrSize,mid-qrSize/2,qrSize);
  else if(S.guides)s+=T(innerR,mid+msz*0.32,"QR",{size:msz,fam:F_SANS,w:600,fill:FOOT_INK,anc:"end"});
  reg("qr","QR code",qrUrl?innerR-qrSize:innerR-k(28),qrUrl?mid-qrSize/2:rowTop,qrUrl?qrSize:k(28),qrUrl?qrSize:rowH);
- const zTop=nameBot+16,zBot=footTop-k(8),Z=Math.max(80,zBot-zTop),GND=22;
+ const STM=streamerLayout(BOXW);
+ const zTop=nameBot+16,zBot=footTop-k(8)-STM.total,Z=Math.max(80,zBot-zTop),GND=22;
  const paras=narrParas();
  const wrapN=pt=>{const size=pt*300/72,lh=size*1.28,wide=BOXW-36;const linesN=[];paras.forEach(para=>{let cur="";para.split(/\s+/).filter(Boolean).forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(!cur||tw(tt,size,F_SERIF,500,"")<=wide)cur=tt;else{linesN.push(cur);cur=wd;}});if(cur)linesN.push(cur);});return {lines:linesN,size,lh,pt,h:linesN.length?(linesN.length-1)*lh+size:0};};
  const PTS=[13,12.5,12,11.5,11,10.5,10];
@@ -736,7 +793,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  MISSINGMEDALS=medals.filter(it=>!(ASSETS.medals&&ASSETS.medals[it.id])).map(it=>AW[it.id].name);
  MISMATCHMEDALS=medals.filter(it=>ASSETS.medals&&ASSETS.medals[it.id]&&!medalOK(it)).map(it=>AW[it.id].name+" (photo shows "+devLabel(MEDDEV[it.id])+"; record has "+devLabel(it.dev)+")");
  const mAr=it=>medalOK(it)?ASSETS.medals[it.id].ar:0.42;
- const pinKeys=S.insigniaOn?["collar","warfare1","warfare2"].filter(key=>sl[key]&&sl[key].src):[];
+ const pinKeys=S.insigniaOn?["collar","warfare1","warfare2"].filter(key=>sl[key]&&sl[key].src&&!(key==="collar"&&S.showRank!==false)):[];
  const mkRows=(arr,per)=>{const out=[],n=arr.length;if(!n)return out;per=Math.max(1,per);const first=n%per||per;out.push(arr.slice(0,first));for(let i=first;i<n;i+=per)out.push(arr.slice(i,i+per));return out;};
  const metr=(kk,mPer)=>{const rowH=MINI_ROW*kk,gx=Math.max(8,24*kk),gy=Math.max(8,20*kk);
   const rw=412.5*kk,rh=112.5*kk,rg=Math.max(6,12*kk),rper=Math.max(1,+S.perRow||3);
@@ -795,8 +852,10 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
   notes.push("Decorations: "+({both:"ribbons on top, medals below",ribbons:"ribbons only",medals:"medals only"}[mode])+", "+pct+"% of full size"+(manual?" (manual)":" (auto)")+".");
   if(!b.k)notes.push("Decorations are at the smallest scale and still tight.");}
  else if(S.guides)s+=T(cx,dTop+dH/2,"Decorations",{size:28,fam:F_SANS,w:600,fill:"#a39b8c"});
+ if(STM.total){s+=streamersSVG(STM,cx,zBot+16);
+  reg("streamers",STM.list.length>1?"Battle streamers":"Battle streamer",cx-(STM.cols*STM.w+(STM.cols-1)*STM.gx)/2,zBot+16,STM.cols*STM.w+(STM.cols-1)*STM.gx,STM.total-24);}
  s=s.replace("</defs>",clips+"</defs>");$("plate").innerHTML=s;photoOverlay();
- const ord={flag:1,heading:2,silhouette:3,photo:4,name:5,dates:6,narrative:7,collar:8,warfare1:8.1,warfare2:8.2,tribute:60,sponsor:61,sponsorMark:61.5,disclaimer:62,qr:63};
+ const ord={flag:1,heading:2,silhouette:3,photo:4,rank:4.5,streamers:45,name:5,dates:6,narrative:7,collar:8,warfare1:8.1,warfare2:8.2,tribute:60,sponsor:61,sponsorMark:61.5,disclaimer:62,qr:63};
  REGIONS.forEach((r,i)=>r._i=i);REGIONS.sort((a,b)=>{const p=r=>r.key.startsWith("aw-")?20:(ord[r.key]??40);return p(a)-p(b)||a._i-b._i;});
  REGIONS.forEach((r,i)=>{r.num=i+1;delete r._i;});
  $("plateLinks").innerHTML=REGIONS.map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
@@ -934,6 +993,8 @@ let COMPACTUSED=false,ROWPLAN=null,ROWFORCE="",STAGE_PREV=0,RIGHTMODE="stack",RI
 /* ---------- explanations ---------- */
 function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map(([k,v])=>(k==="battleE"&&v>=4?"1 wreathed":v)+" "+DEVMEAN[k]);return parts.length?"Devices: "+parts.join("; ")+".":"";}
 function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.key;const who=S.name.trim()||"the service member";
+ if(k==="rank"){const own=customRank(),n=own&&sl.collar.note;return n||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+" (DD-214 Blocks 4a and 4b). "+(own?"The artwork was supplied by the family.":"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade."));}
+ if(k==="streamers"){const L=activeStreamers();return "A battle streamer is the long ribbon a military unit flies from its flag to mark a campaign. "+(L.length>1?"Each streamer here":"The streamer here")+" corresponds to a campaign award listed in Block 13 of the DD-214, in that award's colors, so the campaign can be read plainly: "+L.map(m=>"“"+streamerTitle(m)+"” for the "+((AW[m.award]&&AW[m.award].name)||m.keyword+" Medal")).join("; ")+". It is a commemorative illustration, not an additional award.";}
  if(k==="flag")return "A bowed United States flag, centered above the heading.";
  if(k==="heading")return "In remembrance of a veteran of the "+((BRANCHES[S.branch]||BRANCHES.NAVY).title).replace(/^UNITED STATES /,"United States ")+", now in heavenly ranks.";
  if(k==="silhouette"){const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];const hit=list.find(x=>x.id===S.silhouette);return "Silhouette chosen by the family"+(hit?" ("+hit.label+")":"")+", at "+Math.round(silLevel()*100)+"% brightness and "+Math.round(silAlpha()*100)+"% opacity. From the ground line of that scene, the same shade covers the page downward.";}
@@ -1149,7 +1210,7 @@ function buildSlots(){const host=$("slotUI");if(!host)return;host.innerHTML=Obje
   else if(f==="note")el.oninput=()=>{g.note=el.value;g.autoNote=false;render(true);};
   else el.addEventListener("input",()=>{const v=parseFloat(el.value);if(isNaN(v))return;const px=v*300;if(f==="w"){g.w=px;if(g.lock){g.h=px/g.ar;box.querySelector('[data-f=h]').value=(g.h/300).toFixed(3);}}else if(f==="h"){g.h=px;if(g.lock){g.w=px*g.ar;box.querySelector('[data-f=w]').value=(g.w/300).toFixed(3);}}else g[f]=px;render();});});});}
 function fitDefault(k){const g=S.slots[k],d=SLOTDEF[k];if(k==="photo"){g.w=d.w;g.h=d.h;return;}const ar=g.ar||d.w/d.h;if(ar>d.w/d.h){g.w=d.w;g.h=d.w/ar;}else{g.h=d.h;g.w=d.h*ar;}}
-function loadSlotImage(k,src,ar){return new Promise(res=>{const g=S.slots[k];g.src=src;if(ar){g.ar=ar;fitDefault(k);return res();}const im=new Image();im.onload=()=>{g.ar=(im.naturalWidth&&im.naturalHeight)?im.naturalWidth/im.naturalHeight:SLOTDEF[k].w/SLOTDEF[k].h;fitDefault(k);res();};im.onerror=()=>res();im.src=src;});}
+function loadSlotImage(k,src,ar){return new Promise(res=>{const g=S.slots[k];g.src=src;g.preset=false;if(ar){g.ar=ar;fitDefault(k);return res();}const im=new Image();im.onload=()=>{g.ar=(im.naturalWidth&&im.naturalHeight)?im.naturalWidth/im.naturalHeight:SLOTDEF[k].w/SLOTDEF[k].h;fitDefault(k);res();};im.onerror=()=>res();im.src=src;});}
 function buildChips(){const L=[["all","All"],["don","Navy-USMC"],["army","Army"],["daf","USAF-USSF"],["uscg","USCG"],["dod","Joint"],["intl","Foreign"]];$("chips").innerHTML=L.map(([k,l])=>'<button class="chip'+(filt===k?" on":"")+'" data-ch="'+k+'">'+l+'</button>').join("");$("chips").querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{filt=b.dataset.ch;buildChips();buildChart();});}
 function buildChart(){const q=$("search").value.trim().toLowerCase();const list=AWARDS.slice().sort((a,b)=>sortKey(a)-sortKey(b)).filter(a=>(filt==="all"||a.br===filt)&&(!q||(a.name+" "+a.abbr).toLowerCase().includes(q)));
  $("chart").innerHTML=list.map(a=>'<div class="ci'+(S.rack.some(r=>r.id===a.id)?" on":"")+'" data-id="'+a.id+'">'+thumb(a)+'<span>'+esc(a.name)+'</span><span class="tag'+(a.pending?" pending":a.repo?" repo":"")+'">'+(a.pending?"pending":a.repo?"repo":BR_LABEL[a.br].split(" ")[0])+'</span></div>').join("")||'<div class="hint" style="padding:8px">No match.</div>';
@@ -1170,7 +1231,7 @@ let PINOVR="",RACKSCALED=false,GAPMIN=54;
 // Above & below needs ~0.9 in more stage height than a single row. If the page cannot carry it (ribbons would have to shrink, or the
 // page is still short at the minimum cutout size), fall back to Side by side above automatically, and keep it only if that fits.
 function render(notesOnly){renderCore(!!notesOnly);}
-function renderCore(notesOnly){if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateStripeUI();if(!notesOnly){PINOVR="";renderPlate();}renderPage2();buildNotes();updateSummaryUI();updateLayoutNote();updateCertUI();updateSponsorUI();updateInsigniaUI();syncPrintFoot();}
+function renderCore(notesOnly){if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateStripeUI();{const g=payGradeKey();if(g)S.corps=g[0]==="W"?"warrant":g[0]==="O"?"officer":"enlisted";}if(!notesOnly){PINOVR="";renderPlate();}updateRankUI();renderPage2();buildNotes();updateSummaryUI();updateLayoutNote();updateCertUI();updateSponsorUI();updateInsigniaUI();syncPrintFoot();}
 function PHONOTE_RESET(){PHOTONOTE="";}
 function updateLayoutNote(){const n=$("layoutNote");if(n)n.textContent=[PHOTONOTE,LAYNOTE,RIGHTNOTE,MODENOTE,PINOVR?"Pin layout: Above & below does not fit this page (ribbons would shrink or the page would run short), so the pins were placed side by side above the ribbons.":"",RIGHTMODE==="stack"?collarSizeNote():""].filter(Boolean).join(" ");const v=$("photoSizeV");if(v)v.textContent=((+S.photoSizeIn||3)).toFixed(3).replace(/0$/,"")+" in tall";const sl=document.querySelector('[data-k="photoSizeIn"]');if(sl)sl.disabled=S.photoSizeMode!=="manual";
  const rc=$("rightCut");if(rc){const B=badgeInfo();const o=[...rc.options].find(x=>x.value==="badge");if(o){o.disabled=!B.ok;o.title=B.ok?"":B.why;}rc.value=(S.rightCut!=="collar"&&B.ok)?"badge":"collar";const w=$("rightCutWhy");if(w)w.textContent=B.ok?B.why:("Rating badge unavailable: "+B.why);}}
@@ -1226,7 +1287,8 @@ function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const bas
  applyBuiltinSeals();S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>r&&typeof r.id==="string").map(r=>({id:r.id,dev:(r.dev&&typeof r.dev==="object"&&!Array.isArray(r.dev))?r.dev:{}}));noteSig="";selRack=null;syncInputs();buildChart();render();}
 /* ---------- PNG export ---------- */
 async function fontCSS(){try{const css=await (await fetch($("gfonts").href)).text();const urls=[...new Set(css.match(/url\([^)]+\)/g)||[])];let out=css;for(const u of urls){const href=u.slice(4,-1).replace(/["']/g,"");const b=await (await fetch(new URL(href,new URL($("gfonts").href,location.href)).href)).blob();const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});out=out.split(href).join(d);}return out;}catch(e){return "";}}
-async function pngDataURL(){const svg=$("plate").cloneNode(true);svg.querySelectorAll(".plateStock").forEach(n=>n.remove());svg.setAttribute("width","2550");svg.setAttribute("height","3300");const css=await Promise.race([fontCSS(),new Promise(r=>setTimeout(()=>r(""),6000))]);
+async function pngDataURL(){if(S.showRank!==false&&!customRank()&&rankPath()){await loadRank(rankPath());if(RANKCACHE[rankPath()].external)throw new Error("the rank insignia cannot be embedded when the page is opened as a file. Open it from a web address, or use Print / Save PDF");render();}
+ const svg=$("plate").cloneNode(true);svg.querySelectorAll(".plateStock").forEach(n=>n.remove());svg.setAttribute("width","2550");svg.setAttribute("height","3300");const css=await Promise.race([fontCSS(),new Promise(r=>setTimeout(()=>r(""),6000))]);
  if(css){const st=document.createElementNS("http://www.w3.org/2000/svg","style");st.textContent=css;svg.insertBefore(st,svg.firstChild);}
  const str=new XMLSerializer().serializeToString(svg);const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);
  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("SVG rasterize failed"));img.src=url;});
@@ -1331,5 +1393,5 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
 
 
 /* PWA: offline cache (service worker scoped to this folder, e.g. /memorial/) */
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('Service worker registration failed',e));});}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage('cache-ranks')).catch(e=>console.warn('Service worker registration failed',e));});}
 </script></body></html>

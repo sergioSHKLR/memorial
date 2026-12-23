@@ -1,0 +1,123 @@
+[
+  {
+    "id": "jscm",
+    "front": "/incoming/medals/JSCM.webp",
+    "back": null,
+    "w": 1.492,
+    "h": 1.738,
+    "drape": "flat"
+  },
+  {
+    "id": "ncm",
+    "front": "/incoming/medals/NC.webp",
+    "back": null,
+    "w": 1.322,
+    "h": 1.554,
+    "drape": "flat"
+  },
+  {
+    "id": "arcom",
+    "front": "/incoming/medals/AC.webp",
+    "back": null,
+    "w": 1.467,
+    "h": 1.793,
+    "drape": "flat"
+  },
+  {
+    "id": "jsam",
+    "front": "/incoming/medals/JSAM.webp",
+    "back": null,
+    "w": 1.334,
+    "h": 1.443,
+    "drape": "flat"
+  },
+  {
+    "id": "nam",
+    "front": "/incoming/medals/NAM.webp",
+    "back": null,
+    "w": 1.248,
+    "h": 1.488,
+    "drape": "flat"
+  },
+  {
+    "id": "aam",
+    "front": "/incoming/medals/AAM.webp",
+    "back": null,
+    "w": 1.5,
+    "h": 1.74,
+    "drape": "flat"
+  },
+  {
+    "id": "ngcm",
+    "front": "/incoming/medals/GCM.webp",
+    "back": null,
+    "w": 1.352,
+    "h": 1.435,
+    "drape": "v"
+  },
+  {
+    "id": "ndsm",
+    "front": "/incoming/medals/NDSM.webp",
+    "back": null,
+    "w": 1.204,
+    "h": 1.388,
+    "drape": "v"
+  },
+  {
+    "id": "acm",
+    "front": "/incoming/medals/ACM.webp",
+    "back": null,
+    "w": 1.379,
+    "h": 1.661,
+    "drape": "v"
+  },
+  {
+    "id": "icm",
+    "front": "/incoming/medals/ICM.webp",
+    "back": null,
+    "w": 1.39,
+    "h": 1.697,
+    "drape": "v"
+  },
+  {
+    "id": "gwotsm",
+    "front": "/incoming/medals/GWOT-SM.webp",
+    "back": null,
+    "w": 1.391,
+    "h": 1.396,
+    "drape": "flat"
+  },
+  {
+    "id": "hsm",
+    "front": "/incoming/medals/HSM.webp",
+    "back": null,
+    "w": 1.227,
+    "h": 1.445,
+    "drape": "flat"
+  },
+  {
+    "id": "nato",
+    "front": "/incoming/medals/NATO.png",
+    "back": null,
+    "w": 1.42,
+    "h": 1.42,
+    "drape": "flat",
+    "clasp": "ISAF"
+  },
+  {
+    "id": "pistol",
+    "front": "/incoming/medals/PISTOL.webp",
+    "back": null,
+    "w": 1.25,
+    "h": 1.45,
+    "drape": "flat"
+  },
+  {
+    "id": "rifle",
+    "front": "/incoming/medals/RIFLE.webp",
+    "back": null,
+    "w": 1.25,
+    "h": 1.45,
+    "drape": "flat"
+  }
+]

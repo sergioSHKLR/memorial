@@ -3,6 +3,16 @@
 ### Changed
 - Page 1 footer is one subdued watermark line plus QR (no sponsor logo): “Sponsored by {name} | Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.”
 
+## v3d 12/26
+
+- Pinned upstream sources in `build-tools/sources.lock.json`; `build-tools/sync_sources.py` vendors nametag ranks, the awards ribbon catalog, shadowbox artwork and a generated `streamer-core.js` into `assets/vendor/`. Builds no longer need a sibling shadowbox checkout.
+- Rank insignia load automatically from service branch and pay grade (enlisted, warrant, officer), shown beside the portrait, with a manual override.
+- Flat battle streamers for Block 13 campaign awards, with a picker and a page 2 explanation.
+- Service worker caches the vendor files; rank art is cached in the background.
+- Fixed: the builder stopped at load on v3c (blank plate) because the catalog's diagonal AFCA ribbon recipe has no stripe list. AFCA now shows as not yet drawn.
+- The “← Back” links now appear in the printed PDF (they were hidden by the print style).
+- Shadowbox artwork and sample data move to the current pinned commit (portrait, sample award notes, badge art).
+
 ## v3a 12/26 — 2026-12-20
 
 ### Changed

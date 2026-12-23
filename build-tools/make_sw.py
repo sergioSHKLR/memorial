@@ -8,7 +8,15 @@ CACHE_SLUG = "".join(ch if ch.isalnum() or ch in "-._" else "-" for ch in APP_VE
 files = ["./", "./index.html", "./manifest.webmanifest"]
 for d in ("icons", "fonts"):
     files += ["./" + d + "/" + f for f in sorted(os.listdir(os.path.join(ROOT, d)))]
-h = hashlib.sha256()
+files += ["./assets/vendor/" + f for f in ("manifest.json", "awards/ribbon-catalog.json", "streamer/streamer-core.js")]
+rank_dir = os.path.join(ROOT, "assets", "vendor", "nametag", "ranks")
+ranks = ["./assets/vendor/nametag/ranks/" + f for f in sorted(os.listdir(rank_dir))]
+rh = hashlib.sha256()
+for f in ranks:
+    rh.update(f.encode())
+    rh.update(open(os.path.join(ROOT, f[2:]), "rb").read())
+rank_cache = "memorial-ranks-" + rh.hexdigest()[:12]
+h = hashlib.sha256(rank_cache.encode())
 for f in files:
     p = os.path.join(ROOT, "index.html" if f == "./" else f[2:])
     h.update(f.encode())
@@ -20,8 +28,12 @@ const APP_VERSION={json.dumps(APP_VERSION)};
 const CACHE='memorial-shadowbox-v'+{json.dumps(CACHE_SLUG)}+'-'+VERSION;
 const PRECACHE={json.dumps(files, indent=1)};
 const PAGE=new URL('./index.html',self.location.href).href;
+/* Rank art is large, so it has its own cache (kept across app versions) and is filled in the background. */
+const RANK_CACHE={json.dumps(rank_cache)};
+const RANKS={json.dumps(ranks)};
+self.addEventListener('message',e=>{{if(e.data!=='cache-ranks')return;e.waitUntil(caches.open(RANK_CACHE).then(async c=>{{for(const u of RANKS){{try{{if(!await c.match(u))await c.add(u);}}catch(err){{}}}}}}));}});
 self.addEventListener('install',e=>{{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PRECACHE.map(u=>new Request(u,{{cache:'reload'}})))).then(()=>self.skipWaiting()));}});
-self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('memorial-shadowbox-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));}});
+self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('memorial-shadowbox-')&&k!==CACHE)||(k.startsWith('memorial-ranks-')&&k!==RANK_CACHE)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));}});
 self.addEventListener('fetch',e=>{{
  const req=e.request;if(req.method!=='GET')return;
  const url=new URL(req.url);if(url.origin!==self.location.origin)return;

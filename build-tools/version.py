@@ -8,4 +8,4 @@ Example: 3b 12/26 → header “v3b 12/26 · 300 DPI”.
 Bump the mark when shipping a user-facing change. Note it in CHANGELOG.md.
 Do not commit or tag unless asked.
 """
-APP_VERSION = "3c 12/26"
+APP_VERSION = "3d 12/26"
