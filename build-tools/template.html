@@ -835,7 +835,8 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  let lineSz=k(9.33);while(tw(markLine,lineSz,F_FOOT,400,"")>k(630)&&lineSz>k(6))lineSz-=0.2;
  s+=T(k(408),k(1019.02),markLine,{size:lineSz,fam:F_FOOT,w:400,fill:"#999999"});
  reg("sponsor","Footer line",k(96),k(1008),k(624),k(16));
- s+=rectO(k(36),k(972),k(48),k(48),"#ffffff","verBox");if(qrUrl||S.guides)s+=rectO(k(732),k(972),k(48),k(48),"#ffffff","qrBox");
+ /* Version and QR squares: plain white, no border. */
+ const square=(x,cls)=>'<rect class="'+cls+'" x="'+k(x)+'" y="'+k(972)+'" width="'+k(48)+'" height="'+k(48)+'" fill="#ffffff"/>';s+=square(36,"verBox");if(qrUrl||S.guides)s+=square(732,"qrBox");
  {const [vn,vd]=String(APP_VERSION).split(" ");[["214 V",988.7],["v."+vn,998.7],[vd||"",1008.8]].forEach(([t,y])=>s+=T(k(60),k(y),t,{size:k(8),fam:"Arial, Helvetica, sans-serif",w:400,fill:"#000000"}));}
  reg("version","Version stamp",k(36),k(972),k(48),k(48),"center");
  if(qrUrl)s+=plateQR(k(735),k(975),k(42));

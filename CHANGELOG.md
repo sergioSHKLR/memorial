@@ -6,6 +6,7 @@
 - Faceted bronze, gold and silver stars; redrawn oak leaf clusters; block and wreathed E devices.
 - The decorations band now follows the narrative; streamers run the full height of the band.
 - Removed the Sponsor type dropdown under Footer.
+- Removed the gray border from the version and QR squares.
 - Sample rack: National Defense Service Medal now uses its own ribbon (it was drawing the Navy Distinguished Service Medal).
 - The Navy “E” Ribbon on the sample rack now uses its catalog recipe instead of a placeholder.
 
