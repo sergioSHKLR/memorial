@@ -137,6 +137,14 @@
 
   function get(id) { return INITIAL_STREAMERS.find(x => x.id === id) || null; }
 
+  /* A phase is added after the campaign name; it never replaces it. */
+  function composeTitle(id, text) {
+    const item = get(id); if (!item) return String(text || "");
+    const base = CAMPAIGN_TITLE[item.id] || item.inscription, t = String(text || "").trim();
+    if (!t || t.toUpperCase() === base) return base;
+    return (item.presets || []).indexOf(t) >= 0 ? base + " · " + t : t;
+  }
+
   function listPresets() {
     return INITIAL_STREAMERS.map(x => ({ id: x.id, category: x.category, name: x.name, dates: x.dates,
       title: CAMPAIGN_TITLE[x.id] || x.inscription, phases: (x.presets || []).slice() }));
@@ -163,7 +171,7 @@
       y += sh;
       return rect;
     }).join("");
-    const label = String(opts.inscription || CAMPAIGN_TITLE[item.id] || item.inscription).toUpperCase();
+    const label = composeTitle(item.id, opts.inscription).toUpperCase();
     const font = { fontFamily: opts.fontFamily || DEFAULT_FONT, fontWeight: opts.fontWeight || 700, fontSize: opts.fontSize || 34, letterSpacing: opts.letterSpacing == null ? 0.05 : opts.letterSpacing };
     const gx = x0 + (pd ? 4 : 20);
     const left = gx + 20, right = x1 - cut - 10, avail = right - left, textX = (left + right) / 2;
@@ -187,7 +195,7 @@
       '<text x="' + textX.toFixed(1) + '" y="' + (midY + size * 0.35).toFixed(1) + '" text-anchor="middle" font-family="' + esc(font.fontFamily) + '" font-weight="' + font.fontWeight + '" font-size="' + size.toFixed(2) + '" letter-spacing="' + font.letterSpacing + 'em" fill="' + fill + '" stroke="' + halo + '" stroke-width="' + (size * 0.17).toFixed(2) + '" stroke-linejoin="round" paint-order="stroke">' + esc(label) + "</text></g></svg>";
   }
 
-  const api = { version: "v.1a 12/26", sha: "cbe86f1a885f9e01e44e0ed29089962fe1ecd796", listPresets: listPresets, buildStreamerSVG: buildStreamerSVG };
+  const api = { composeTitle, version: "v.1a 12/26", sha: "cbe86f1a885f9e01e44e0ed29089962fe1ecd796", listPresets: listPresets, buildStreamerSVG: buildStreamerSVG };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StreamerCore = api;
 })(typeof window !== "undefined" ? window : globalThis);

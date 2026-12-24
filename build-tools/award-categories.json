@@ -84,7 +84,7 @@
   "ww2v": {"cat": "campaign", "stars": "none"},
   "nosm": {"cat": "campaign", "stars": "none"},
   "aom": {"cat": "campaign", "stars": "none"},
-  "ndsm": {"cat": "campaign", "stars": "repeat"},
+  "ndsm-def": {"cat": "campaign", "stars": "repeat"},
   "ksm": {"cat": "campaign", "stars": "campaign", "foreignWar": true},
   "asm": {"cat": "campaign", "stars": "none"},
   "afem": {"cat": "campaign", "stars": "campaign", "foreignWar": true},

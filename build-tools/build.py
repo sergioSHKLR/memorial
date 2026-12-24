@@ -156,6 +156,12 @@ for r in catalog['records']:
         cat=catalog_category_map.get(cat,catalog_category_map.get(cat.replace(' medals',''), 'campaign'))
         award_cats['awards'][r['id']]={'cat':cat,'stars':'repeat' if r['recipe_status']=='available' else 'none'}
 assets={'sleeve':sleeve,'awardCats':award_cats,'ribbonCatalog':catalog,'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
+# Ribbon faux-fabric weave: horizontal grosgrain stripes from assets/ribbons/weave-mask.svg, inlined into every ribbon.
+_wv=open(os.path.join(ASSET_DIR,'ribbons','weave-mask.svg'),encoding='utf-8').read()
+_wvb=[float(v) for v in re.search(r'viewBox="([^"]+)"',_wv).group(1).split()]
+_wvd=''.join(re.findall(r'<path fill="#000000" fill-opacity="0.15" d="([^"]+)"',_wv))
+_wvd=re.sub(r'(?<=z)m',' M',_wvd); _wvd='M'+_wvd[1:]
+assets['weave']={'w':_wvb[2],'h':_wvb[3],'d':_wvd}
 VENDOR_DIR=os.path.join(ASSET_DIR_PRE,'assets','vendor')
 _vm=json.load(open(os.path.join(VENDOR_DIR,'manifest.json')))
 assets['vendor']={k:_vm[k] for k in ('sources','branchCodes','ranks','streamers')}

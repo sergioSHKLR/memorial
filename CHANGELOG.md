@@ -1,3 +1,14 @@
+## v3f 12/26
+
+- Ribbon faux-fabric weave restored on every drawn ribbon.
+- Rank art synced to nametag v.1i (Navy chief badges: gold chevrons and rocker, silver eagle).
+- One battle streamer per campaign star; choosing a phase adds it after the campaign name instead of replacing it.
+- Faceted bronze, gold and silver stars; redrawn oak leaf clusters; block and wreathed E devices.
+- The decorations band now follows the narrative; streamers run the full height of the band.
+- Removed the Sponsor type dropdown under Footer.
+- Sample rack: National Defense Service Medal now uses its own ribbon (it was drawing the Navy Distinguished Service Medal).
+- The Navy “E” Ribbon on the sample rack now uses its catalog recipe instead of a placeholder.
+
 ## v3e 12/26
 
 - Removed the Page stock section (the page is always white).
