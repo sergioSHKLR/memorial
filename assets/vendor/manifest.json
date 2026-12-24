@@ -10,11 +10,7 @@
   },
   "awards": {
    "sha": "cf8d6fa878bf40c217225744b0b16ef3739c4c5c",
-   "version": "branch sergioshklr-familiarize-awards"
-  },
-  "shadowbox": {
-   "sha": "ba46ff938391a416eafece5c83c322f13e7638a7",
-   "version": "main"
+   "version": "v6s 12/26"
   }
  },
  "branchCodes": {
@@ -230,7 +226,7 @@
   "catalog": "assets/vendor/awards/ribbon-catalog.json",
   "source": {
    "sha": "cf8d6fa878bf40c217225744b0b16ef3739c4c5c",
-   "version": "branch sergioshklr-familiarize-awards",
+   "version": "v6s 12/26",
    "files": [
     "11-awards-data/ribbon-catalog.json"
    ]
@@ -378,69 +374,6 @@
   "nametag/ranks/uscg_o-9.svg": "05fc4b299d7cc56dbcfb5afec631445d49dfa855baf220222f2fdc2edc39f270",
   "nametag/ranks/uscg_o-10.svg": "3bdebced92a353453ef2c3d7a46c04701c47d5c4ac7c973beb2dce110f6b7986",
   "awards/ribbon-catalog.json": "ecffb084c0b4ed0d4a3a55827fa4bca3f1e7296fec4cc8a64e66afacaf9867b9",
-  "streamer/streamer-core.js": "a580d8681f54ea978f2ba7a273b1b54f4e0314627b90cec3027e18c0bbf328df",
-  "shadowbox/public/case/navy-dept-seal.svg": "61e81d49a96b8b18154375a4e2ad9717ae3cff64fae48c75f76ddf15ab007515",
-  "shadowbox/public/case/portrait-chief.webp": "397df5155cfba69e8307d7c776b3b6e1a2469bed8283c72b1de16d43098ddaec",
-  "shadowbox/public/devices/battle-1.svg": "f1d8294e18efd91e84b3bab695352030f4b295084f6bcc14cc002ec8fb626d34",
-  "shadowbox/public/devices/battle-2.svg": "e055fda45bee30c8fb2ac79e5387a60032d7bf62dc52ace4f348a4ef3e961649",
-  "shadowbox/public/devices/battle-3.svg": "15abe529a8209c9bb69e324766b539f7f85d30e1d745f34a24216fc80912fb31",
-  "shadowbox/public/devices/bronze-1.svg": "5d844d88b4fee19ef33d05b7b7bc8b71ffbc96873e72e3a4e2fa197a6f2a469f",
-  "shadowbox/public/devices/bronze-2.svg": "88207d9bdc0e0f3f89ccae4a8c6e2388a961f35431a032abf09aab76096a50d3",
-  "shadowbox/public/devices/bronze-3.svg": "bc42b23d277591d499f1c3d936716c49156baa9828677fd7b41ee6244034c47d",
-  "shadowbox/public/devices/bronze-4.svg": "c22d8a8c2aa2d478e5f93fae0323eae5a68f4f6bb072cdb9678fe70698047ae3",
-  "shadowbox/public/devices/gold-1.svg": "2893f4fd60b1f2b7679b8b88e2bd3600e58d310295074b9886678cb9b6a92bc8",
-  "shadowbox/public/devices/gold-2.svg": "937d718fa4ac46c55de46e2157b97ccf1f253a6fee577d4fd1e5399761c86d71",
-  "shadowbox/public/devices/gold-3.svg": "516f7fa7c3df3da6d8559ef90e12df3a077a9db648e87f457928f044be3072f1",
-  "shadowbox/public/devices/gold-4.svg": "a8c41661101260000910ce072e5cc2adb652b114e6d59393f4af9467c458fb91",
-  "shadowbox/public/devices/oak-1.svg": "d8008f6d20d83d2b7eab50fc58635a347533b938ed4b4c892b05ae250b3e866a",
-  "shadowbox/public/devices/oak-2.svg": "553673a9768d3e10ac0470154d0e9bd2b464ddbc61b597f8ac004b0c9b1c0570",
-  "shadowbox/public/devices/silver-1.svg": "60f02853aec038e9d673510093d8aa00d5851dbe901231a715ee6b3d399406d3",
-  "shadowbox/public/devices/silver-bronze.svg": "9c3e7ed251f52079a6cb7f1c809ba7a3d5b12fc991fea8cda87c856799a5e577",
-  "shadowbox/public/incoming/patch-e4-red.svg": "5c6f72e761b7e230658a6ec72e3babc6bc448c18854d063755564aa409bf7b77",
-  "shadowbox/public/incoming/patch-e5-red.svg": "db9e55ab2a8ca3a47862fb814fa86a51218eb30d7b49eab80492698dec4df966",
-  "shadowbox/public/incoming/patch-e6-gold.svg": "04464f6013f88e012773dc5807a7f58ddb285f8fb7f1ff5c902a24df85e59ef4",
-  "shadowbox/public/incoming/patch-e6-red.svg": "2d4483bd9d7d2f2fb8ae9f309feb47ece5f3d8ec11205a27e7f0dc2b9cc24412",
-  "shadowbox/public/incoming/patch-e7-gold.svg": "c7e1d75f07e728c1d923ff8efe615fe41b5dd88eef4a8b3bc2eab57416b2393e",
-  "shadowbox/public/insignia/collar-chief.svg": "fa7a0d9104f03fbe222089e201182accd1328fe3686c89697a0eea1b951037d4",
-  "shadowbox/public/insignia/esws.svg": "6609bd5ddff6433522854dc6276a0dda0b967d633e88ddc903fa2a2e84be98b8",
-  "shadowbox/public/insignia/et-symbol.svg": "3fb5285640cab05edc8aa27d6346072a6bd57d58680ca73ac247745d1584703b",
-  "shadowbox/public/insignia/exw.svg": "16c7f8618655141fed359047a4a53c7ac730f1d61920e7eab9ea79333892ee87",
-  "shadowbox/public/ribbons/aam.svg": "25f8c80ebebb65cb9a8370b995bdd3240d37cadaf355fc89aea6ce6bf55ef14c",
-  "shadowbox/public/ribbons/acm.svg": "668c455783a1397fb487aa02f395081be50a607b570411a4546e420deefbb9d5",
-  "shadowbox/public/ribbons/arcom.svg": "b13d72c468a2327b5306c81780df2fba45cf7cdc8ff9e3454e856d73ba3ef2ca",
-  "shadowbox/public/ribbons/gwotsm.svg": "7c6d36d63f378f435697cfa6533c8d4694bbd0276b5535edcd80a7e112f98209",
-  "shadowbox/public/ribbons/hsm.svg": "44f971621e290587dcdc9cd9810e4b4dbceac643d9ce9239ce39b84aaf81336e",
-  "shadowbox/public/ribbons/icm.svg": "a314ba0ba2529a7c5d00b8343bdcffbcc9da9f9a3fa485fa8814e7ef57445f55",
-  "shadowbox/public/ribbons/jmua.svg": "54f68dcf5f85346693f54c33820b1887f8b39e5b9659dfcc96456f65063746e9",
-  "shadowbox/public/ribbons/jsam.svg": "2453e81272311528bbdfa5c75be616931142dace3e36f6ea862177d0d48c0603",
-  "shadowbox/public/ribbons/jscm.svg": "0b0deb8149df417621919c1969aed9badf19cbabaeb652e6055e4664569eeb3c",
-  "shadowbox/public/ribbons/nam.svg": "ed66476a319c5b396e47579deb267600f58466ca7fca7671d16a41498ba3cb7e",
-  "shadowbox/public/ribbons/nato.svg": "585e45f4b6692254333305dffcad64c575a93a991e1bb93429ee049abc21cbec",
-  "shadowbox/public/ribbons/navy-e.svg": "901c694016059929f764e54d3ad049de4fc11d29aaccaf8fa4c8d8432c596b58",
-  "shadowbox/public/ribbons/ncm.svg": "11235dc5c2db8ffcf9dca4ae818de004a7b940cde3709d1345a66faa14247ba8",
-  "shadowbox/public/ribbons/ndsm.svg": "98841c5308519b25b4abe9ae6374c666550f4058224a554f3c93385aba153e1d",
-  "shadowbox/public/ribbons/ngcm.svg": "265bdda51fe6f4f02a70921a65a2de21973c0d268faa4aecab8b965d47290aee",
-  "shadowbox/public/ribbons/nmuc.svg": "028408c06d92fba1a52edd5f2e152515c1aae052be4a1503edc45dc3d02ee2f1",
-  "shadowbox/public/ribbons/osr.svg": "c57a5394e8e94a4ac0495de4d073f745d05d22bf54a0e80c30d30cf14ca5c189",
-  "shadowbox/public/ribbons/pistol.svg": "6d3cea99b80cbc9e98c9c029ebebee5bbbbe6ce93e51c7b13b236e235f68dbd2",
-  "shadowbox/public/ribbons/rifle.svg": "abf76a473f0a976da3971fc3b80ea2f1d95ad67d73fd800f9513c5efc1364c33",
-  "shadowbox/public/ribbons/ssdr.svg": "7b8f9a30f8532e848889ba042388e49930545f1c318e8608cc6ab53896c0981e",
-  "shadowbox/src/art/medals/sheet/aam.png": "764872bdd7cff647fe6e2562b2476a592628162bb552e43ebb1a132d486fd204",
-  "shadowbox/src/art/medals/sheet/acm.png": "b7e371fd72477bb7bc0a1924dc526c3c1cb96911da2bedacef5045fa7ab5c883",
-  "shadowbox/src/art/medals/sheet/arcom.png": "239ec3a394a3b18e9a47dbd9b8d55c493c15181c652aa61a1298517427bcf328",
-  "shadowbox/src/art/medals/sheet/gwotsm.png": "bdf028db10f213d319522a73f762a0c0dcaa09bc6b75cc1cd3cf8a40f182721e",
-  "shadowbox/src/art/medals/sheet/hsm.png": "e26e2feb94e864bdd21209f94e9ffdf8b2526b8cb60b619b555b337165237297",
-  "shadowbox/src/art/medals/sheet/icm.png": "06bb891ee9b996ea30cd3a8987fe67ac03ad783b712f21090b6e4a6b8ed1b673",
-  "shadowbox/src/art/medals/sheet/jsam.png": "b1ac98b075b5d1e2933cea5cc0b9881afbfd8ac029828f3f39bee7707c0d3dc9",
-  "shadowbox/src/art/medals/sheet/jscm.png": "213b7371100ef092256366c3baa3932ca277aab3589d01556d2ad2e2450bdabf",
-  "shadowbox/src/art/medals/sheet/nam.png": "99ba353dbf1eea2cfa0eb908ec5aca53081a7f41914eb673d0ac3fd5833de552",
-  "shadowbox/src/art/medals/sheet/nato.png": "03699bf6608c982e5d49ee179c04c7fbfc4d345294674b6cae950ae6fbc87b69",
-  "shadowbox/src/art/medals/sheet/ncm.png": "75f5231e2ec7f88425f46708ba407c3ed842aab7a27adc41eca8ecd66dce0449",
-  "shadowbox/src/art/medals/sheet/ndsm.png": "c3bd365a7dd5c17f1cc056ab84338c3513b7e7478a75e7478a045f8f0326eaf9",
-  "shadowbox/src/art/medals/sheet/ngcm.png": "da6fc056341c7d59ffda979494219a024c5b1d2b1413cc0da4d4308266d840c6",
-  "shadowbox/src/art/medals/sheet/pistol.png": "7a260ae0f239c29323f28db2742d6d0f5172e27074e5daf039fe952376f40976",
-  "shadowbox/src/art/medals/sheet/rifle.png": "3c2dd4143a899ba9a000f1b15c5e13c10631cc964591d6851f28d80da392ab3d",
-  "shadowbox/src/data/awards.json": "669f5a03b96ce6f3f23f39a11fda1045be8c2740b9b6f184a2c1d9841f38c268",
-  "shadowbox/src/data/medals.json": "a32c03f275bf5a64704ac8ebe78186ec8c7c5e6818f67f6269c1fe5fe19d7b1d"
+  "streamer/streamer-core.js": "8bfb72c02df8de2d1fbf9a9fca80b492b3c044292f4e7afc7f679913828d156e"
  }
 }

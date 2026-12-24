@@ -92,9 +92,6 @@ def main():
     hashes[rel] = write(rel, read("awards", src["awards"]["files"][0], locals_["awards"]))
     rel = "streamer/streamer-core.js"
     hashes[rel] = write(rel, streamer_core(read("streamer", "index.html", locals_["streamer"])))
-    for path in src["shadowbox"]["files"]:
-        rel = "shadowbox/" + path
-        hashes[rel] = write(rel, read("shadowbox", path, locals_["shadowbox"]))
     manifest = {
         "sources": {r: {"sha": m["sha"], "version": m["version"]} for r, m in src.items()},
         "branchCodes": {b: code for code, (_, b) in BRANCHES.items()},

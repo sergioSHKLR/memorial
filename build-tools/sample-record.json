@@ -1,0 +1,151 @@
+{
+ "awards": [
+  {
+   "id": "jscm",
+   "dev": {
+    "oakB": 1
+   },
+   "count": 2,
+   "note": "Joint Service Commendation Medal — 2 awards. A mid-level decoration from a joint command, one that includes more than one branch of the military. It sits above the service achievement medals and beside the Navy Commendation Medal. Two awards. Joint medals use an oak-leaf cluster, not a star. One bronze oak leaf means the second award."
+  },
+  {
+   "id": "ncm",
+   "dev": {},
+   "count": 1,
+   "note": "Navy and Marine Corps Commendation Medal. The Navy and Marine Corps version of a commendation medal. It recognizes meritorious service or a specific achievement. On a rack it is worn just after the Joint Service Commendation Medal. Army commendations of the same level come after it. One award, so the ribbon is worn with no star."
+  },
+  {
+   "id": "arcom",
+   "dev": {
+    "oakB": 1
+   },
+   "count": 2,
+   "note": "Army Commendation Medal — 2 awards. The Army's commendation medal. Sailors receive it when they are serving with the Army, which happened on the individual-augmentee tour and in joint commands. Navy rules place an Army award of this level immediately after the Navy commendation medal. Two awards. The Army uses a bronze oak-leaf cluster for the second award, not a gold star."
+  },
+  {
+   "id": "jsam",
+   "dev": {},
+   "count": 1,
+   "note": "Joint Service Achievement Medal. A joint-service decoration below the commendation medals. It recognizes meritorious achievement or service of a lesser scope than a commendation medal, still in a multi-service command. One award. No device."
+  },
+  {
+   "id": "nam",
+   "dev": {
+    "starG": 4
+   },
+   "count": 5,
+   "note": "Navy and Marine Corps Achievement Medal — 5 awards. The Navy and Marine Corps achievement medal. For a sailor, this is the common personal decoration for a strong tour or a particular piece of work. Five of them is a long record of that kind of recognition. Five awards. The ribbon itself is the first. Each award after that is a gold star, so four gold stars means five awards. A fifth gold star would have been replaced by one silver star."
+  },
+  {
+   "id": "aam",
+   "dev": {},
+   "count": 1,
+   "note": "Army Achievement Medal. The Army's achievement medal, junior to the Army Commendation Medal. It is worn after the Navy achievement medal because Navy rules put the other service's equivalent just behind the Navy award. One award. No oak leaf."
+  },
+  {
+   "id": "jmua",
+   "dev": {
+    "oakB": 2
+   },
+   "count": 3,
+   "note": "Joint Meritorious Unit Award — 3 awards. A unit award, not a personal medal. Everyone assigned to the cited joint unit for the right dates may wear it. The ribbon is worn inside a gold frame. It comes before Navy unit awards on a Navy rack. Three awards. The gold frame is part of the award. Two bronze oak-leaf clusters mark the second and third awards."
+  },
+  {
+   "id": "nmuc",
+   "dev": {
+    "starB": 4
+   },
+   "count": 5,
+   "note": "Navy Meritorious Unit Commendation — 5 awards. A Navy unit award for meritorious service by a ship or command. It is junior to the Navy Unit Commendation, which is not in this record, and senior to the Navy E ribbon. Five awards. Navy unit awards use bronze stars, not oak leaves. Four bronze stars mean five awards. A silver star would appear only on a sixth award."
+  },
+  {
+   "id": "navy-e",
+   "dev": {
+    "battleE": 3
+   },
+   "count": 3,
+   "note": "Navy E Ribbon — 3 awards. The Battle Effectiveness ribbon. A ship or unit wins it by placing at the top of its group in an annual competition of readiness and skill. The people assigned there when it is won may wear the ribbon. Three awards, each a 3/16 in silver Battle E: a plain block letter, smaller than the marksmanship E. A fourth award would replace the three letters with one wreathed E. That is not the case here."
+  },
+  {
+   "id": "ngcm",
+   "dev": {
+    "starS": 1
+   },
+   "count": 6,
+   "note": "Navy Good Conduct Medal — 6 awards. Given for a period of honorable active service with good performance marks and no serious disciplinary action. For most of this career each medal covered three years. Six medals line up with a twenty-year career. Six awards. The Good Conduct Medal uses bronze stars, and a silver star replaces five bronze stars. The ribbon is the first award and the silver star stands for the next five, which is six altogether."
+  },
+  {
+   "id": "ndsm",
+   "dev": {},
+   "count": 1,
+   "note": "National Defense Service Medal. Given to people serving on active duty during a designated time of war or national emergency. It does not by itself mean the person deployed. For this career it marks service after the 11 September 2001 attacks. One award. No star. A second award, for an earlier war period, would be a bronze star. Service here falls in the period that began in 2001."
+  },
+  {
+   "id": "acm",
+   "dev": {
+    "starB": 2
+   },
+   "count": 1,
+   "note": "Afghanistan Campaign Medal. For service in Afghanistan during named operations, here Operation Enduring Freedom. Two bronze stars for the two Afghanistan tours, 2010–2011 and 2012–2013. One medal. Each campaign phase wears a bronze star. There is no bare ribbon. Two OEF phases, two stars. These are not gold stars as on a Navy achievement medal."
+  },
+  {
+   "id": "icm",
+   "dev": {
+    "starB": 2
+   },
+   "count": 1,
+   "note": "Iraq Campaign Medal. For service in Iraq during Operation Iraqi Freedom. Two bronze stars for the two Iraq phases: Combined Joint Task Force Troy in 2006, and the individual augmentee tour that started in October 2008 (five months at Fort Bliss, then Joint Base Balad). One medal. Each campaign phase wears a bronze star. There is no bare ribbon. National Resolution (2006) is one star; Iraq Sovereignty (the IA, in country 2009) is the second."
+  },
+  {
+   "id": "gwotsm",
+   "dev": {},
+   "count": 1,
+   "note": "Global War on Terrorism Service Medal. For support of operations against terrorism on or after 11 September 2001, including duty that was not inside Iraq or Afghanistan. It is different from the campaign medals, which require service in those countries, and from the expeditionary medal, which is not in this record. One award."
+  },
+  {
+   "id": "hsm",
+   "dev": {},
+   "count": 1,
+   "note": "Humanitarian Service Medal. For taking part in a military operation whose purpose was humanitarian. The storm was Typhoon Pongsona, Guam, December 2002. The worksheet dated the medal 2003; the award is December 2002. One award. No star."
+  },
+  {
+   "id": "ssdr",
+   "dev": {
+    "starS": 1,
+    "starB": 1
+   },
+   "count": 7,
+   "note": "Sea Service Deployment Ribbon — 7 awards. For deployed sea duty. In general it marks accumulated time deployed away from home port, often counted in months at sea or forward. Seven awards is a great deal of deployed time. Sea service of 3 years, 1 month, and 18 days is the total time, not the ribbon count. Seven awards. These ribbons use bronze stars, and a silver star replaces five bronze stars. Seven awards show as one silver star and one bronze star."
+  },
+  {
+   "id": "osr",
+   "dev": {
+    "starS": 1
+   },
+   "count": 6,
+   "note": "Navy and Marine Corps Overseas Service Ribbon — 6 awards. For a completed tour at an overseas shore station, generally twelve months. It is not the same as the sea-service ribbon, which is for deployments. Guam is the overseas shore duty in this record; the form does not say which tours made up all six awards. Six awards. One silver star stands in for five bronze stars, so the ribbon plus the silver star is six awards."
+  },
+  {
+   "id": "nato",
+   "dev": {},
+   "count": 1,
+   "note": "NATO Medal (ISAF). A foreign award, from NATO rather than the United States, for service with the International Security Assistance Force in Afghanistan. Foreign awards are worn after U.S. service awards and before the marksmanship awards. One NATO medal. The ribbon shown is the Non-Article 5 ribbon used for ISAF. The ISAF clasp is noted in the record; it is not drawn as a separate device here."
+  },
+  {
+   "id": "rifle",
+   "dev": {
+    "expertE": 1
+   },
+   "count": 1,
+   "note": "Navy Expert Rifleman Medal. The Navy's medal for Expert qualification with the service rifle on the Navy qualification course, the highest of the three levels. Its ribbon carries the Expert E and is worn at the very end of the rack, after every decoration and every foreign award. Expert is the top of three levels: Marksman, Sharpshooter, Expert. The ribbon carries the 1/4 in silver Expert E, a heavy slab-serif letter that differs from the Battle E."
+  },
+  {
+   "id": "pistol",
+   "dev": {
+    "expertE": 1
+   },
+   "count": 1,
+   "note": "Navy Expert Pistol Shot Medal. The pistol counterpart of the Expert Rifleman Medal: Expert qualification with the service pistol, the highest of the three levels. Its ribbon carries the Expert E and is worn after the rifle award. Expert with the service pistol, shown with the 1/4 in silver Expert E (slab-serif, larger than the Battle E)."
+  }
+ ]
+}

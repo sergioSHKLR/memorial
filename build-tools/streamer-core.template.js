@@ -30,28 +30,31 @@
       title: CAMPAIGN_TITLE[x.id] || x.inscription, phases: (x.presets || []).slice() }));
   }
 
-  /* opts: inscription, width, height, flat (default true), fontFamily, fontWeight, fontSize, letterSpacing (em), measureText(text, font) */
+  /* opts: inscription, grommetEnd ("pointed" default | "square"), width, height, flat (default true), fontFamily, fontWeight, fontSize, letterSpacing (em), measureText(text, font) */
   function buildStreamerSVG(id, opts) {
     opts = opts || {};
     const item = get(id);
     if (!item) return "";
     const flat = opts.flat !== false;
     const w = opts.width || 860, h = opts.height || 88;
-    const cut = Math.min(64, w * 0.25), x0 = 6, y0 = 6, x1 = x0 + w, midY = y0 + h / 2;
-    const totalW = w + 12, totalH = h + 12;
+    /* Grommet end as in the studio: "pointed" (pennant, the default here) or "square". */
+    const pd = opts.grommetEnd === "square" ? 0 : Math.min(34, h * 0.42);
+    const cut = Math.min(64, w * 0.25), x0 = pd + 6, y0 = 6, x1 = x0 + w, midY = y0 + h / 2;
+    const totalW = w + pd + 12, totalH = h + 12;
     const key = "st-" + item.id + "-" + (++uid);
-    const outline = "M " + x0 + " " + y0 + " L " + x1 + " " + y0 + " L " + (x1 - cut) + " " + midY + " L " + x1 + " " + (y0 + h) + " L " + x0 + " " + (y0 + h) + " Z";
+    const outline = (pd ? "M " + (x0 - pd) + " " + midY + " L " : "M ") + x0 + " " + y0 + " L " + x1 + " " + y0 + " L " + (x1 - cut) + " " + midY + " L " + x1 + " " + (y0 + h) + " L " + x0 + " " + (y0 + h) + " Z";
     const total = item.stripes.reduce((a, st) => a + st.w, 0);
     let y = y0;
     const stripes = item.stripes.map(st => {
       const sh = h * st.w / total;
-      const rect = '<rect x="' + (x0 - 2) + '" y="' + y.toFixed(2) + '" width="' + (w + 6) + '" height="' + (sh + 0.6).toFixed(2) + '" fill="' + st.color + '"/>';
+      const rect = '<rect x="' + (x0 - pd - 2) + '" y="' + y.toFixed(2) + '" width="' + (w + pd + 6) + '" height="' + (sh + 0.6).toFixed(2) + '" fill="' + st.color + '"/>';
       y += sh;
       return rect;
     }).join("");
     const label = String(opts.inscription || CAMPAIGN_TITLE[item.id] || item.inscription).toUpperCase();
     const font = { fontFamily: opts.fontFamily || DEFAULT_FONT, fontWeight: opts.fontWeight || 700, fontSize: opts.fontSize || 34, letterSpacing: opts.letterSpacing == null ? 0.05 : opts.letterSpacing };
-    const left = x0 + 40, right = x1 - cut - 10, avail = right - left, textX = (left + right) / 2;
+    const gx = x0 + (pd ? 4 : 20);
+    const left = gx + 20, right = x1 - cut - 10, avail = right - left, textX = (left + right) / 2;
     const measured = (opts.measureText || defaultMeasure)(label, font);
     const size = measured > avail ? font.fontSize * avail / measured * 0.98 : font.fontSize;
     const fill = (item.lettering || L.white).fill;
@@ -68,7 +71,7 @@
       "<defs>" + defs + "</defs>" + open +
       '<g clip-path="url(#' + key + ')">' + stripes + "</g>" + extra +
       '<path d="' + outline + '" fill="none" stroke="#1b2432" stroke-width="2"/>' +
-      '<circle cx="' + (x0 + 20) + '" cy="' + midY + '" r="8" fill="#ffffff" stroke="#1b2432" stroke-width="3"/>' +
+      '<circle cx="' + gx + '" cy="' + midY + '" r="8" fill="#ffffff" stroke="#1b2432" stroke-width="3"/>' +
       '<text x="' + textX.toFixed(1) + '" y="' + (midY + size * 0.35).toFixed(1) + '" text-anchor="middle" font-family="' + esc(font.fontFamily) + '" font-weight="' + font.fontWeight + '" font-size="' + size.toFixed(2) + '" letter-spacing="' + font.letterSpacing + 'em" fill="' + fill + '" stroke="' + halo + '" stroke-width="' + (size * 0.17).toFixed(2) + '" stroke-linejoin="round" paint-order="stroke">' + esc(label) + "</text></g></svg>";
   }
 

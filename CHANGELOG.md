@@ -1,3 +1,22 @@
+## v3e 12/26
+
+- Removed the Page stock section (the page is always white).
+- The narrative can be edited in the sidebar; Reset to auto restores the DD-214 summary. Saved in the plate JSON.
+- Page 1 plate rebuilt to match the reference certificate: white header, gray lower panel, silhouette band with clear flanks, rectangular portrait with In Memoriam corner ribbon, narrative and decorations boxes, version stamp, footer line and QR square.
+- Rank insignia moved into the decorations box.
+- Ported from local-wip: vertical placement controls (layoutY / layoutLock), mourning sash controls (defaults match the reference), and the bowed folded flag.
+- Removed the one-off medal and ribbon art from shadowbox; every award is drawn from the awards recipe catalog.
+- Each tool-backed sidebar section shows the pinned tool version.
+- Nothing is vendored from shadowbox any more: devices are flat SVG shapes, the sample record is text only, and ribbon weave, sheen and finished insignia renders are gone.
+- Decorations box: rank device left of the ribbons, warfare and rating uploads to the right, battle streamers hanging vertically on both edges, pointed grommet end up.
+- Narrative and decorations box outlines show only with Guides on; Guides are now off by default.
+- Sidebar cleanup: removed the helper paragraphs under Branch, Service member, rank art, silhouette Opacity, the narrative split, Footer and Page 2 notes.
+- Rank insignia: removed the show/hide checkbox and the Use automatic button; the rank device always sits left of the ribbons in the decorations box, and the portrait flanks stay clear.
+- Removed the duplicate Pay grade field from Narrative; the pay grade comes from the Rank insignia selector.
+- Footer: removed the tribute line controls and the City and State fields. Page 2 notes: removed the service summary checkbox.
+- Removed the Export section (guides checkbox and Pages selector). Printing always makes the plate and explanations, with guides off; saved plates that had guides on now open with guides off.
+- App title uses Inter; the header reads “Memorial Shadowbox Builder v3e 12/26” and the browser tab title drops “300 DPI”.
+
 ## v3b 12/26 — 2026-12-20
 
 ### Changed

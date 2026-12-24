@@ -52,7 +52,7 @@ python3 build.py
 python3 make_sw.py
 ```
 
-Upstream assets are pinned in `build-tools/sources.lock.json`. After changing a sha, run `python3 sync_sources.py`, then `build.py` and `make_sw.py`. `build.py` reads the vendored copy in `assets/vendor/` (`SHADOWBOX_ROOT` still overrides it). Requires the packages in `build-tools/requirements.txt` (use a virtual environment).
+Upstream assets are pinned in `build-tools/sources.lock.json`. After changing a sha, run `python3 sync_sources.py`, then `build.py` and `make_sw.py`. `build.py` reads the vendored copy in `assets/vendor/`. Requires the packages in `build-tools/requirements.txt` (use a virtual environment).
 
 ## Shared award catalog
 
