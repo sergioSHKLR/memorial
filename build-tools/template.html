@@ -218,7 +218,7 @@ details.group[hidden]{display:none!important}
 <div class="hint" id="narrState"></div>
 <div id="counterUI"></div>
 <label class="chk"><input type="checkbox" data-k="addPrior" checked> Include prior active service (block 12d) in the total</label>
-<div class="row2"><label>Specialty count<input type="number" min="0" data-k="specCount"></label><label>Schools and courses<input type="number" min="0" data-k="schools"></label></div>
+<div class="row2"><label><span id="specCountLbl">NEC / AFSC / MOS count (Block 11)</span><input type="number" min="0" data-k="specCount"></label><label>Schools and courses (Block 14)<input type="number" min="0" data-k="schools"></label></div>
 <div class="row2"><label>Narrative / decorations split <b id="splitV"></b><input type="range" id="splitSlider" min="0" max="3" step="0.01"></label><button id="btnSplitAuto" style="align-self:end">Auto</button></div>
 </div></details>
 
@@ -385,7 +385,21 @@ let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const brRank=(br,p)=>br==="dod"||br==="intl"?0:br===p?1:2+["army","don","daf","uscg"].indexOf(br);
-const sortKey=a=>a.tier*100+brRank(a.br,S.perspective)*10+a.seq/1000;
+/* Equivalent awards of the same level from different services: the wearer's own service comes first (Navy/USMC: NCM before ARCOM, NAM before AAM; Army: ARCOM before NCM). */
+const EQUIV_GROUPS=[["afc","nc","dsc","cgc"],["afdsm","dsm","ndsm","cgdsm"],["amnm","sm","nmcm","cgm"],["afcm","arcom","ncm","cgcm"],["afam","aam","nam","cgam"],["afca","cgca","car"],["npuc","cgpuc","apuc"],["mua-af-","muc-ar-","muc-n-","cgmuc"],["afgcm","agcm","mcgcm","ngcm","cggcm","cgrgcm"]];
+const EQUIV={};EQUIV_GROUPS.forEach(g=>{const base=Math.min(...g.map(id=>AW[id]?AW[id].seq:Infinity));g.forEach(id=>{EQUIV[id]=base;});});
+for(const k in AW_ALIAS){if(EQUIV[AW_ALIAS[k]]!==undefined&&EQUIV[k]===undefined)EQUIV[k]=EQUIV[AW_ALIAS[k]];}
+/* Good conduct medals follow the unit awards and come before the campaign and service medals (Navy awards precedence chart; the DD-214 lists the Navy Good Conduct Medal before the National Defense Service Medal). */
+const GCM_SET=new Set(["afgcm","agcm","mcgcm","ngcm","cggcm","cgrgcm"]);
+const MARKS=new Set(Object.keys(AW).filter(id=>/marksmanship/i.test(AW[id].name||"")||["rifle","pistol","nermr","nepsr","npmr","nrmr","cgrmr","cgpmr","afsamr"].includes(id)));
+function isForeign(a){return a.br==="intl";}
+function isMarks(a){return MARKS.has(a.id)||(AWC.awards[a.id]||{}).cat==="marksman";}
+function precOf(a){let p=EQUIV[a.id]!==undefined?EQUIV[a.id]:a.seq;
+ if(GCM_SET.has(a.id)||GCM_SET.has(AW_ALIAS[a.id]))p=57.5+(EQUIV[a.id]!==undefined?0:0);
+ if(isForeign(a))p=140.5+a.seq/1000;
+ else if(isMarks(a)){const rifle=/rifle/i.test(a.name+" "+a.id)||["rifle","nermr","nrmr","cgrmr"].includes(a.id);p=200+(rifle?0:10)+a.seq/1000;}
+ return p;}
+const sortKey=a=>precOf(a)*1000+brRank(a.br,S.perspective)*10+a.seq/1000;
 function sortRack(){S.rack.sort((x,y)=>{const ax=AW[x.id],ay=AW[y.id];if(!ax&&!ay)return 0;if(!ax)return 1;if(!ay)return -1;return sortKey(ax)-sortKey(ay);});S.manualOrder=false;}
 /* ---------- text measure ---------- */
 function tw(str,size,fam,weight,style){const t=$("mtext");t.setAttribute("font-size",size);t.setAttribute("font-family",fam);t.setAttribute("font-weight",weight||400);t.setAttribute("font-style",style||"normal");t.textContent=str;return t.getComputedTextLength();}
@@ -726,11 +740,16 @@ function streamerCount(id){const it=S.rack.find(x=>x.id===id),d=(it&&it.dev)||{}
 function streamerKey(m,i){return i?m.award+"#"+i:m.award;}
 function activeStreamers(){if(S.streamersOn===false)return [];const out=[];campaignMatches().filter(m=>!(S.streamerOff||{})[m.award]).forEach(m=>{const n=streamerCount(m.award);for(let i=0;i<n;i++)out.push(Object.assign({},m,{key:streamerKey(m,i),n:i+1,of:n}));});return out;}
 function streamerTitle(m){return StreamerCore.composeTitle(m.preset,(S.streamerText||{})[m.key||m.award]);}
-/* Battle streamers hang vertically (grommet up) on the edges of the decorations area, alternating left and right. Units are 816 x 1056 plate units times KK. */
-function streamerLayout(){const list=activeStreamers(),n=list.length;if(!n)return {list,n,per:0,side:0,th:0};
- const per=Math.ceil(n/2),gap=4*KK,th=Math.min(35*KK,(110*KK-(per-1)*gap)/per),side=per*th+(per-1)*gap;
- return {list,n,per,gap,th,side};}
-function streamersSVG(L,top,bottom){const items=L.list.map((m,i)=>{const col=Math.floor(i/2),left=i%2===0;
+/* Battle streamers hang vertically (grommet up) on the edges of the decorations area; each campaign's streamers stay together on one side. Units are 816 x 1056 plate units times KK. */
+function streamerLayout(){const src=activeStreamers(),n=src.length;if(!n)return {list:[],n,per:0,side:0,th:0};
+ /* Group by campaign (one group per Block 13 campaign award), then give each group, in order, to the side that has fewer streamers (ties go left). */
+ const groups=[];src.forEach(m=>{const g=groups.find(x=>x.award===m.award);if(g)g.items.push(m);else groups.push({award:m.award,items:[m]});});
+ const L=[],R=[];groups.forEach(g=>{(L.length<=R.length?L:R).push(...g.items.map(m=>Object.assign({},m)));});
+ L.forEach((m,j)=>{m.left=true;m.col=j;});R.forEach((m,j)=>{m.left=false;m.col=j;});
+ const list=L.concat(R);
+ const per=Math.max(L.length,R.length),gap=4*KK,th=Math.min(35*KK,(110*KK-(per-1)*gap)/per),side=per*th+(per-1)*gap;
+ return {list,n,per,gap,th,side,leftN:L.length,rightN:R.length};}
+function streamersSVG(L,top,bottom){const items=L.list.map((m,i)=>{const col=m.col,left=m.left;
   const svg=StreamerCore.buildStreamerSVG(m.preset,{flat:true,grommetEnd:"pointed",height:96,width:Math.max(400,Math.round((bottom-top)/L.th*108-46)),inscription:streamerTitle(m),fontFamily:F_SANS,measureText:(t,f)=>tw(t,f.fontSize,f.fontFamily,f.fontWeight,"")+t.length*f.letterSpacing*f.fontSize});
   const vb=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),vw=+vb[1],vh=+vb[2],len=Math.min(bottom-top,L.th*vw/vh),th=len*vh/vw;
   const x=(left?46*KK+col*(L.th+L.gap):770*KK-L.th-col*(L.th+L.gap))+(L.th-th)/2,y=top+(bottom-top-len)/2;
@@ -982,7 +1001,7 @@ function summaryParas(W,drop){const out=[];const br=S.branch;const bname=BRANCH_
  if(rack.length){const order=["personal","unit","campaign","conduct","marksman","foreign"];
   const lab=k=>{const base={personal:"personal decoration",unit:"unit award",campaign:"campaign and service medal",conduct:"good conduct award",marksman:"marksmanship and qualification award",foreign:"foreign or international award"}[k];return nWord(cats[k],W)+" "+base+(cats[k]===1?"":"s");};
   const ps=order.filter(k=>cats[k]).map(lab);
-  if(total&&ps.length)p1.push("The record lists "+nWord(total,W)+(total===1?" award":" awards")+": "+joinAnd(ps)+".");}
+  if(total&&ps.length){const pron=S.pronoun==="her"?"her":S.pronoun==="their"?"their":"his";p1.push(total===1?"Among "+pron+" awards is "+joinAnd(ps)+".":"Among "+pron+" "+nWord(total,W)+" awards are "+joinAnd(ps)+".");}}
  // --- foreign war campaigns
  const fw=rack.filter(it=>(AWC.awards[it.id]||{}).foreignWar);
  if(fw.length){const items=fw.map(it=>{const st=(AWC.awards[it.id]||{}).stars==="campaign"?campStars(it.dev):0;return "the "+AW[it.id].name.replace(/\s*\(.*\)$/,"")+(st?" with "+nWord(st,W)+" campaign "+(st===1?"star":"stars"):"");});
@@ -1046,10 +1065,14 @@ function headerSummaryParas(){const W=true;const br=S.branch;const bname=BRANCH_
   // top categories by count (ties keep precedence order), at most three, at least the non-zero ones
   const nz=order.filter(k=>cats[k]).sort((a,b)=>cats[b]-cats[a]||order.indexOf(a)-order.indexOf(b));
   const top=nz.slice(0,3);
-  out.push("The record lists "+nWord(total,W)+(total===1?" award":" awards")+(top.length?(top.length<nz.length?", including ":", including ")+joinAnd(top.map(lab)):"")+".");}
+  {const pron=S.pronoun==="her"?"her":S.pronoun==="their"?"their":"his";const cats=top.length?" are "+joinAnd(top.map(lab)):"";out.push(total===1?"Among "+pron+" awards is "+(top.length?joinAnd(top.map(lab)):"one award")+".":"Among "+pron+" "+nWord(total,W)+" awards"+cats+".");}}
  const fw=rack.filter(it=>(AWC.awards[it.id]||{}).foreignWar);
  if(fw.length){const items=fw.map(it=>{const st=(AWC.awards[it.id]||{}).stars==="campaign"?campStars(it.dev):0;return "the "+AW[it.id].name.replace(/\s*\(.*\)$/,"")+(st?" with "+nWord(st,W)+" campaign "+(st===1?"star":"stars"):"");});
   out.push((fw.length===1?"The campaign medal for service in foreign wars and operations is ":"Campaign medals for service in foreign wars and operations include ")+joinAnd(items)+".");}
+ const nc=parseInt(S.specCount)||0,sc=parseInt(S.schools)||0,ed=[];
+ if(nc>0)ed.push(nWord(nc,W)+" "+specPlural(br,nc));
+ if(sc>0)ed.push(nWord(sc,W)+" military "+(sc===1?"school or course":"schools and courses"));
+ if(ed.length){const pron=S.pronoun==="her"?"She":S.pronoun==="their"?"They":"He";out.push(pron+" completed "+joinAnd(ed)+".");}
  return [out.join(" ")];}
 function summaryText(){if(S.summaryOn===false||!S.counters||!hasRecord())return [];const paras=summaryParas(true,{gc:true,rank:true}).map(s=>(s||"").trim()).filter(Boolean);return paras.length>1?paras.slice(0,-1):paras;}
 let COMPACTUSED=false,ROWPLAN=null,ROWFORCE="",STAGE_PREV=0,RIGHTMODE="stack",RIGHTNOTE="",ROWINFO=null,STAGEW=0,STAGEPAD=0;let PHOTO_PX=900,PHOTO_AUTO=true,ROWCLEAR=false,LAYOUT="row",LAYNOTE="",STAGE_NEED=0,FITSLACK=0,STAGEOVR="",MODENOTE="",PHOTONOTE="";let P1SUMNOTE="",HDRNOTE="",HDRINFO=null,HDRON_LAST=false;
@@ -1260,7 +1283,7 @@ function updateInsigniaUI(){}
 function buildSilPicker(){const host=$("silGrid");if(!host)return;const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
  host.innerHTML=list.map(s=>'<button type="button" data-sil="'+s.id+'" class="'+(S.silhouette===s.id?"on":"")+'">'+(s.src?'<span class="silswatch"><img alt="" src="'+s.src+'"></span>':'')+'<span>'+esc(s.label)+'</span></button>').join("")+'<button type="button" data-sil="" class="'+(S.silhouette?"":"on")+'"><span>None</span></button>';
  host.querySelectorAll("[data-sil]").forEach(b=>b.onclick=()=>{S.silhouette=b.dataset.sil;buildSilPicker();render();});}
-function syncInputs(){Object.keys(SASH_DEFAULTS).forEach(k=>{if(S[k]===undefined)S[k]=SASH_DEFAULTS[k];});ensureLayout();if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});buildLayoutYUI();updateSashUI();const br=$("branch");if(br)br.value=S.branch;const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();buildCounters();buildSlots();buildRack();buildPickers();updateStripeUI();buildSilPicker();updateSponsorUI();updateInsigniaUI();}
+function syncInputs(){const scl=$("specCountLbl");if(scl)scl.textContent=(({NAVY:"NEC",USCG:"NEC",ARMY:"MOS",USMC:"MOS",USAF:"AFSC",USSF:"AFSC"})[S.branch]||"NEC / AFSC / MOS")+" count (Block 11)";Object.keys(SASH_DEFAULTS).forEach(k=>{if(S[k]===undefined)S[k]=SASH_DEFAULTS[k];});ensureLayout();if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});buildLayoutYUI();updateSashUI();const br=$("branch");if(br)br.value=S.branch;const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();buildCounters();buildSlots();buildRack();buildPickers();updateStripeUI();buildSilPicker();updateSponsorUI();updateInsigniaUI();}
 function buildCounters(){const host=$("counterUI");if(!host||!S.counters)return;const L=[["active","Active (12c)"],["prior","Prior active (12d)"],["foreign","Foreign (12f)"],["sea","Sea (12g)"]];
  host.innerHTML=L.map(([k,l])=>'<div class="row4" style="align-items:end"><span class="hint" style="align-self:center">'+l+'</span>'+["y","m","d"].map(f=>'<label>'+{y:"Years",m:"Months",d:"Days"}[f]+'<input type="number" min="0" data-c="'+k+'.'+f+'" value="'+esc(S.counters[k][f])+'"></label>').join("")+'</div>').join("");
  $("counterUI").querySelectorAll("[data-c]").forEach(el=>el.addEventListener("input",()=>{const [k,f]=el.dataset.c.split(".");S.counters[k][f]=el.value;render();}));}
@@ -1339,7 +1362,7 @@ function badgeInfo(){const no=why=>({ok:false,why});
 function collarSizeNote(){const o=OFFICIAL_COLLAR();const g=S.slots.collar;if(!g||!g.src)return "";const inch=Math.min(g.h,GFX_MAXH)/300;return o?("Collar device drawn at "+inch.toFixed(2)+" in box height — official size "+o.in+" in ("+o.src+").")+" Rating/specialty mark: no official standalone size found; drawn at the size set in Imported Graphics.":"Collar device drawn at the size set in Imported Graphics ("+inch.toFixed(2)+" in); no official size on file for this branch/rank.";}
 function OFFICIAL_COLLAR(){const T=(typeof ASSETS!=="undefined"&&ASSETS.collarSizes)||{rules:[]};return (T.rules||[]).find(r=>r.branch===S.branch&&(r.corps||"enlisted")===(S.corps||"enlisted")&&r.grades.includes(S.payGrade))||null;}
 /* ---------- preset / json ---------- */
-async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",memoriam:true,decoMode:"both",silhouette:"ceremony",payGrade:"E7",sponsorKind:"honor",sponsorName:"United as 1 Honor Guard",sponsorCity:"Rosenberg",sponsorState:"TX",footLine:"Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.",qrUrl:"zs"});
+async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",schools:"7",specCount:"6",counters:{active:{y:"20",m:"08",d:"01"},prior:{y:"00",m:"00",d:"00"},foreign:{y:"06",m:"04",d:"24"},sea:{y:"03",m:"01",d:"18"}},memoriam:true,decoMode:"both",silhouette:"ceremony",payGrade:"E7",sponsorKind:"honor",sponsorName:"United as 1 Honor Guard",sponsorCity:"Rosenberg",sponsorState:"TX",footLine:"Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.",qrUrl:"zs"});
  applyBuiltinSeals();S.slots.rightSeal.note="Seal of the Department of the Navy — the department under which the U.S. Navy serves (DD-214 Block 2: NAVY-USN).";
  S.slots.rightSeal.autoNote=true;S.pronoun="his";
  S.rack=P.awards.map(a=>({id:a.id,dev:a.dev}));S.notes={};sortRack();selRack=null;noteSig="";syncInputs();buildChart();render();window.__presetLoaded=true;}
