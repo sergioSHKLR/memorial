@@ -1,0 +1,3 @@
+Insignia used on the decorations band.
+esws.svg, exw.svg, et-symbol.svg: copied unchanged from Sergio's shadowbox repo (public/insignia/), same files memorial vendored at v3d (8022a2d).
+usn-e7-et.svg: assets/vendor/nametag/ranks/usn_e-7.svg (nametag repo) with the ET rating mark from et-symbol.svg placed in the rating-mark space between the chief's rocker and the first chevron, under the eagle. The ET mark is recoloured to the eagle's silver (#C8CDD3) with the eagle's dark outline (#4B515B); its full-canvas clipPath wrapper was removed and the outline paths set to fill="none".

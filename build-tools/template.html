@@ -129,6 +129,13 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 
 body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 #measure{position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden}
+
+body.plate-p14 .pages,body.plate-l14 .pages{width:auto}
+body.plate-p14 #page-1-plate{width:11in;height:14in}
+body.plate-p14 #page-1-plate svg{width:11in;height:14in}
+body.plate-l14 #page-1-plate{width:14in;height:11in}
+body.plate-l14 #page-1-plate svg{width:14in;height:11in}
+body.plate-p14 #page-2,body.plate-l14 #page-2{width:8.5in;min-height:14in}
 @page{size:8.5in 11in;margin:0}
 @page plate{size:8.5in 11in;margin:0}
 @page notes{size:8.5in 11in;margin:.45in .58in .64in .5in}
@@ -146,6 +153,8 @@ body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
  body.exp-p1 #page-2{display:none!important}
  body.exp-p2 #page-1-plate{display:none!important}
  body.exp-p1 #page-1-plate{break-after:auto;page-break-after:auto}
+ /* Screen-only Legal preview sizing (body.plate-p14/l14 #page-2) is more specific than #page-2 above; reset it for print so Pages 2+ fill the notes page content box instead of overflowing it (which made Chromium shrink the whole document, plate included). */
+ body.plate-p14 #page-2,body.plate-l14 #page-2{width:auto;min-height:0}
 }
 details.group[hidden]{display:none!important}
 .toolbadge{align-self:flex-start;font-size:.6rem;color:#94a3b8;border:1px solid #334155;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
@@ -162,6 +171,7 @@ details.group[hidden]{display:none!important}
 <div class="btnrow"><button id="btnSave">Save JSON</button><button id="btnLoadJson">Load JSON</button><button id="btnBlank">Blank</button><button id="btnPreset">Load sample rack</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div>
 
 <details class="group"><summary>Branch</summary><div class="gbody">
+<label>Plate size<select id="plateSizeSel"><option value="p14">11×14" Portrait · Pages 2+ Legal</option><option value="l14">11×14" Landscape · Pages 2+ Legal</option><option value="letter">8.5×11" Letter</option></select></label>
 <label>Service branch<select id="branch"><option value="NAVY">Navy</option><option value="ARMY">Army</option><option value="USMC">Marine Corps</option><option value="USAF">Air Force</option><option value="USSF">Space Force</option><option value="USCG">Coast Guard</option></select></label>
 </div></details>
 
@@ -746,7 +756,7 @@ function photoApply(){const im=$("photoImg"),F=PHOTOFRAME;if(!im||!F||!F.has)ret
  im.setAttribute("x",(F.x+F.w/2-L.w/2+L.dx).toFixed(1));im.setAttribute("y",(F.y+F.h/2-L.h/2+L.dy).toFixed(1));im.setAttribute("width",L.w.toFixed(1));im.setAttribute("height",L.h.toFixed(1));
  const z=document.querySelector('[data-k="photoZoom"]');if(z)z.value=L.z;const zv=$("photoZoomV");if(zv)zv.textContent=L.z.toFixed(2)+"×";}
 function photoOverlay(){const o=$("photoDrag"),F=PHOTOFRAME;if(!o)return;if(!F||!F.has){o.style.display="none";return;}
- o.style.display="block";o.style.left=(F.x/2550*100).toFixed(3)+"%";o.style.top=(F.y/3300*100).toFixed(3)+"%";o.style.width=(F.w/2550*100).toFixed(3)+"%";o.style.height=(F.h/3300*100).toFixed(3)+"%";o.style.borderRadius=F.oval?"50%":"0";}
+ o.style.display="block";const PD=plateDims();o.style.left=(F.x/PD.w*100).toFixed(3)+"%";o.style.top=(F.y/PD.h*100).toFixed(3)+"%";o.style.width=(F.w/PD.w*100).toFixed(3)+"%";o.style.height=(F.h/PD.h*100).toFixed(3)+"%";o.style.borderRadius=F.oval?"50%":"0";}
 function silLevel(){const t=parseFloat(S.silBright);return Math.max(0,Math.min(1,isFinite(t)?t:1));}
 function silAlpha(){const t=parseFloat(S.silAlpha);return Math.max(0,Math.min(1,isFinite(t)?t:1));}
 function silTone(){const t=silLevel(),h=Math.round(17+(236-17)*t).toString(16).padStart(2,"0");return "#"+h+h+h;}
@@ -763,7 +773,9 @@ function loadRank(path){if(RANKCACHE[path])return RANKCACHE[path].ready;const c=
  c.ready=fetch(path).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob();}).then(b=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(new Blob([b],{type:"image/svg+xml"}));}))
   .catch(()=>{c.external=true;return path;}).then(src=>size(src).then(ar=>{c.src=src;c.ar=ar;})).catch(()=>{c.failed=true;}).then(()=>{render();});
  return c.ready;}
-function rankArt(){if(customRank()){const g=S.slots.collar;return {src:g.src,ar:g.ar||1,custom:true};}
+function chiefETBadge(){const I=(typeof ASSETS!=='undefined'&&ASSETS.insignia)||{};return (S.branch==='NAVY'&&payGradeKey()==='E-7'&&isET()&&I.chiefET)||null;}
+function dressLayout(){return ["warfare1","warfare2","warfare3"].some(q=>S.slots[q]&&S.slots[q].src);}
+function rankArt(){const CB=chiefETBadge();if(CB&&!customRank())return {src:CB.src,ar:CB.ar,box:CB.box,chiefET:true};if(customRank()){const g=S.slots.collar;return {src:g.src,ar:g.ar||1,custom:true};}
  const path=rankPath();if(!path)return null;const c=RANKCACHE[path];if(!c){loadRank(path);return {pending:true};}return c.src?c:c.failed?null:{pending:true};}
 function rankLabel(){const b=({ARMY:"Army",NAVY:"Navy",USMC:"Marine Corps",USAF:"Air Force",USSF:"Space Force",USCG:"Coast Guard"})[S.branch]||S.branch;return b+" "+payGradeKey();}
 function campaignMatches(){return VENDOR.streamers.filter(m=>S.rack.some(it=>it.id===m.award));}
@@ -802,7 +814,267 @@ function updateRankUI(){const sel=$("gradeSel"),g=payGradeKey(),have=VENDOR.rank
 $("gradeSel").onchange=e=>{S.payGrade=e.target.value;if(!e.target.value)S.corps="enlisted";syncInputs();render();};
 $("rankFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{loadSlotImage("collar",ev.target.result).then(()=>{buildSlots();render();});};rd.readAsDataURL(f);});
 
+
+/* ===== MC-55: Plate size. 11x14 portrait (default, Pages 2+ Legal 8.5x14), 11x14 landscape (Pages 2+ Legal), 8.5x11 Letter fallback (Pages 2+ Letter). ===== */
+const PLATE_FORMATS={p14:{w:3300,h:4200,css:"11in 14in",notes:"8.5in 14in",cls:"plate-p14",label:"11 × 14 in portrait"},l14:{w:4200,h:3300,css:"14in 11in",notes:"8.5in 14in",cls:"plate-l14",label:"11 × 14 in landscape"},letter:{w:2550,h:3300,css:"8.5in 11in",notes:"8.5in 11in",cls:"",label:"Letter 8.5 × 11 in"}};
+let PLATE_FMT=(function(){try{const q=new URLSearchParams(location.search).get("plate");if(q&&PLATE_FORMATS[q])return q;}catch(e){}return "p14";})();
+function plateDims(){return PLATE_FORMATS[PLATE_FMT]||PLATE_FORMATS.p14;}
+function applyPlateFormat(){const F=plateDims(),svg=$("plate");
+ svg.setAttribute("viewBox","0 0 "+F.w+" "+F.h);
+ document.body.classList.remove("plate-p14","plate-l14");if(F.cls)document.body.classList.add(F.cls);
+ let st=document.getElementById("platePageStyle");if(!st){st=document.createElement("style");st.id="platePageStyle";document.head.appendChild(st);}
+ st.textContent="@page plate{size:"+F.css+";margin:0}@page notes{size:"+F.notes+";margin:.45in .58in .64in .5in}";
+ const sel=$("plateSizeSel");if(sel&&sel.value!==PLATE_FMT)sel.value=PLATE_FMT;}
+function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
+ const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});const sl=S.slots;const notes=[];
+ const LINE="#b7b7b7",PT=300/72,LAND=fmt==="l14";
+ const TS=LAND?1.24:1.22; /* type scale versus Letter */
+ const LIGHT=(()=>{if(LAND)return false;const rb=S.rack.filter(it=>AW[it.id]).length;const war=["warfare1","warfare2","warfare3"].some(q=>S.slots[q]&&S.slots[q].src);return rb>0&&rb<=6&&!war&&!streamerLayout().n;})();
+ let s=defs();
+ s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
+ const rectO=(x,y,w,h,fill,cls)=>'<rect'+(cls?' class="'+cls+'"':'')+' x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(fill||"none")+'" stroke="'+LINE+'" stroke-width="'+k(1).toFixed(3)+'"/>';
+ /* ---- geometry (inches) ---- */
+ const G=LAND?{
+   flagTop:0.32,flagS:1.22,h1:1.34,h2:1.70,
+   sil:{x:0.30,y:1.86,w:13.40,h:1.62},panelTop:2.86,
+   photo:{x:2.62,y:2.46,w:2.60,h:3.90},
+   nameX:3.92,nameY:6.92,narr:{x:1.62,y:7.72,w:4.80,h:1.78},
+   deco:{top:3.12,bot:9.86},
+   stm:{lx:0.40,rx:13.60,th:0.40,gap:0.06},
+   zone:{l:6.50,r:13.02},badgeCol:1.50,
+   footY:10.12,footSq:0.56,footL:0.40,footR:13.04,footBase:10.66,footTextW:11.0
+  }:{
+   flagTop:0.30,flagS:1.18,h1:1.32,h2:1.66,
+   sil:{x:0.30,y:3.30,w:10.40,h:1.80},panelTop:4.92,
+   photo:{x:4.22,y:1.90,w:2.56,h:3.84},
+   nameX:5.50,nameY:6.18,narr:{x:0.62,y:6.92,w:9.76,h:1.12},
+   deco:{top:8.16,bot:12.92},
+   stm:{lx:0.50,rx:10.50,th:0.44,gap:0.08},
+   zone:null,badgeCol:1.50,
+   footY:13.10,footSq:0.56,footL:0.44,footR:10.00,footBase:13.64,footTextW:8.6
+  };
+ if(LIGHT){ /* Light rack: larger portrait centerpiece, roomier narrative, tribute band, matted lower band. */
+  Object.assign(G,{
+   sil:{x:0.30,y:4.55,w:10.40,h:1.85},panelTop:6.15,
+   photo:{x:3.78,y:1.92,w:3.44,h:5.16},
+   nameX:5.50,nameY:7.56,narr:{x:0.95,y:8.30,w:9.10,h:1.40},
+   tributeY:10.08,
+   deco:{top:10.46,bot:12.92}});
+ }
+ const I=v=>v*U;
+ /* ---- silhouette band and gray panel ---- */
+ const silList=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
+ const sil=silList.find(x=>x.id===S.silhouette);
+ if(sil&&sil.src){const sx=I(G.sil.x),sy=I(G.sil.y),sw=I(G.sil.w),sh=I(G.sil.h);
+  if(sil.id!=="ceremony")clips+='<filter id="silTint" color-interpolation-filters="sRGB"><feFlood flood-color="'+silTone()+'" result="flood"/><feComposite in="flood" in2="SourceAlpha" operator="in"/></filter>';
+  s+='<image class="silBand" href="'+sil.src+'" x="'+sx.toFixed(1)+'" y="'+sy.toFixed(1)+'" width="'+sw.toFixed(1)+'" height="'+sh.toFixed(1)+'" preserveAspectRatio="'+(sil.id==="ceremony"?"none":"xMidYMax meet")+'"'+(sil.id==="ceremony"?"":' filter="url(#silTint)"')+' opacity="'+silAlpha().toFixed(3)+'"/>';
+  reg("silhouette",sil.label||"Silhouette",sx,sy,sw,sh);}
+ s+='<rect class="platePanel" x="'+I(0.28)+'" y="'+I(G.panelTop)+'" width="'+(W-2*I(0.28))+'" height="'+(H-I(G.panelTop)-I(0.26))+'" fill="#efefef"/>';
+ /* ---- folded flag ---- */
+ if(typeof ASSETS!=="undefined"&&ASSETS.flag&&ASSETS.flag.src){
+  const inkW=I(1.0625*G.flagS),sc=inkW/534,fw=960*sc,fh=444.09*sc,ix=W/2-inkW/2,iy=I(G.flagTop);
+  s+=imgEl(ASSETS.flag.src,ix-203.5*sc,iy-48.4*sc,fw,fh,"none");
+  reg("flag","Folded United States flag",ix,iy,inkW,I(0.508*G.flagS),"center");}
+ /* ---- heading ---- */
+ const short=((BRANCHES[S.branch]||BRANCHES.NAVY).title||"").replace(/^UNITED STATES\s+/,"");
+ s+=T(W/2,I(G.h1),"A VETERAN OF THE UNITED STATES "+short,{size:k(21.32)*TS,fam:F_SERIF,w:600,fill:"#000000",max:W-I(2)});
+ s+=T(W/2,I(G.h2),"NOW IN HEAVENLY RANKS",{size:k(18.65)*TS,fam:F_SERIF,w:600,fill:"#000000"});
+ reg("heading","Heading",W/2-I(3.2),I(G.h1)-k(21.32)*TS,I(6.4),I(G.h2)-I(G.h1)+k(8));
+ /* ---- portrait ---- */
+ const P=G.photo,px0=I(P.x),py0=I(P.y),pw=I(P.w),ph=I(P.h);
+ const g0=sl.photo||{src:"",ar:2/3},par=g0.ar||(2/3),hasP=!!g0.src;
+ PHOTOFRAME={x:px0,y:py0,w:pw,h:ph,oval:false,has:hasP,ar:par};
+ clips+='<clipPath id="cPhoto"><rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'"/></clipPath>';
+ s+='<rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'" fill="#ffffff"/>';
+ if(hasP){const L=photoLayout(pw,ph,par);
+  s+='<image id="photoImg" href="'+g0.src+'" x="'+(px0+pw/2-L.w/2+L.dx).toFixed(1)+'" y="'+(py0+ph/2-L.h/2+L.dy).toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';}
+ else if(S.guides)s+=T(px0+pw/2,py0+ph*0.52,"Photograph (optional)",{size:k(11)*TS,fam:F_SANS,w:500,fill:"#9a9a9a"})+T(px0+pw/2,py0+ph*0.52+k(15)*TS,"2 × 3 in",{size:k(9)*TS,fam:F_SANS,w:500,fill:"#9a9a9a"});
+ s+=rectO(px0,py0,pw,ph,"none","photoFrame");
+ reg("photo","Portrait",px0,py0,pw,ph,"center");
+ if(S.sashOn!==false){const ps=pw/k(192); /* same corner ribbon as Letter, scaled with the photo */
+  const Q=(x,y)=>(px0+(x-311.98)*KK*ps).toFixed(2)+" "+(py0+(y-136.03)*KK*ps).toFixed(2);
+  const num=(key,lo,hi)=>{const v=parseFloat(S[key]);return Math.max(lo,Math.min(hi,isFinite(v)?v:SASH_DEFAULTS[key]));};
+  const satC=num("sashSatinCenter",0,0.6),ridge=num("sashRidgePeak",0,0.4),edge=num("sashEdgeDark",0,0.8);
+  const rib="M"+Q(312.42,172.71)+"L"+Q(348.57,136.55)+"L"+Q(384.73,136.55)+"L"+Q(312.42,208.86)+"Z";
+  clips+='<radialGradient id="memG" gradientUnits="userSpaceOnUse" cx="'+(px0+(348.57-311.98)*KK*ps)+'" cy="'+(py0+(172.7-136.03)*KK*ps)+'" r="'+k(51.13)*ps+'"><stop offset="0" stop-color="'+grayHex(satC)+'"/><stop offset="1" stop-color="#000000"/></radialGradient>';
+  const across=(id,stops)=>'<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+(px0+(330.5-311.98)*KK*ps)+'" y1="'+(py0+(154.6-136.03)*KK*ps)+'" x2="'+(px0+(348.6-311.98)*KK*ps)+'" y2="'+(py0+(172.7-136.03)*KK*ps)+'">'+stops.map(([o,c,a])=>'<stop offset="'+o+'" stop-color="'+c+'" stop-opacity="'+a.toFixed(3)+'"/>').join("")+'</linearGradient>';
+  s+='<path class="photoRibbon" d="'+rib+'" fill="url(#memG)" stroke="'+LINE+'" stroke-width="'+k(1)*ps+'" stroke-linejoin="round"/>';
+  if(ridge){clips+=across("memRidge",[[0,"#ffffff",0],[0.5,"#ffffff",ridge],[1,"#ffffff",0]]);s+='<path d="'+rib+'" fill="url(#memRidge)"/>';}
+  if(edge){clips+=across("memEdge",[[0,"#000000",edge],[0.18,"#000000",0],[0.82,"#000000",0],[1,"#000000",edge]]);s+='<path d="'+rib+'" fill="url(#memEdge)"/>';}
+  s+='<path d="M'+Q(312.67,175.34)+'L'+Q(351.86,136.16)+'M'+Q(312.93,205.11)+'L'+Q(381.78,136.26)+'" fill="none" stroke="'+LINE+'" stroke-width="'+k(1)*ps+'" stroke-dasharray="'+k(4)*ps+' '+k(3)*ps+'"/>';
+  const lab=String(S.sashLabel||"").trim()||SASH_DEFAULTS.sashLabel,ls=num("sashLetterSpacing",0,2)*PT;
+  let sz=num("sashFontPt",4,10)*PT*ps;while(sz>k(4)&&tw(lab,sz,F_SERIF,400,"")+lab.length*ls>k(66)*ps)sz-=0.5;
+  s+='<g transform="translate('+Q(339.5,165.4)+') rotate(-45)">'+T(0,k(3.5)*ps,lab,{size:sz,fam:F_SERIF,w:400,fill:S.sashLabelFill||SASH_DEFAULTS.sashLabelFill,ls:ls||0})+'</g>';
+  reg("memoriam","In Memoriam ribbon",px0,py0+pw*0.12,pw*0.25,pw*0.25,"center");}
+ /* ---- name and dates ---- */
+ const NX=I(G.nameX);
+ const rn=[(S.rankTitle||"").trim(),(S.name||"").trim()].filter(Boolean).join(" ")+((S.suffix||"").trim()?", "+S.suffix.trim():"");
+ const nameText=rn||(S.guides?"Rank and full service member name":"");
+ const cs=(S.callsign||"").trim();
+ const csText=cs?"("+cs+")":(S.guides?"(optional nickname, and/or callsign)":"");
+ const rng=(a,b)=>{a=(a||"").trim();b=(b||"").trim();if(a&&b)return a+" - "+b;return a||b||"";};
+ const NB=LAND?I(5.6):I(9.6);
+ let ny=I(G.nameY);const nameTop=ny-k(19.19)*TS;
+ if(nameText){s+=T(NX,ny,nameText,{size:k(19.19)*TS,fam:F_SERIF,w:400,fill:"#000000",max:NB});reg("name",rn||"Name",NX-NB/2,nameTop,NB,k(24)*TS);}
+ if(csText){ny+=I(0.27)*TS;s+=T(NX,ny,csText,{size:k(13.87)*TS,fam:F_SERIF,w:400,st:"italic",fill:"#000000",max:NB});}
+ const dTop0=ny;let dcount=0;
+ [["Lived",rng(S.born,S.died)],["Served",rng(S.joined,S.retired)]].forEach(([lab,v])=>{const t=v||(S.guides?"DD MMM YYYY - DD MMM YYYY":"");if(!t)return;dcount++;ny+=I(0.30)*TS;
+  s+='<text class="dateLine" x="'+NX+'" y="'+ny.toFixed(1)+'" text-anchor="middle" fill="#000000" font-family="'+esc(F_SERIF)+'" font-size="'+(k(16.47)*TS)+'">'+lab+' <tspan font-family="'+esc(F_DATE)+'" font-size="'+(k(13.87)*TS)+'">'+esc(t)+'</tspan></text>';});
+ if(dcount)reg("dates","Dates",NX-I(1.8),dTop0+I(0.08),I(3.6),ny-dTop0);
+ /* ---- narrative ---- */
+ const paras=narrParas();
+ const NBX=G.narr,nbx=I(NBX.x),nby=I(NBX.y),nbw=I(NBX.w),nbh=I(NBX.h);
+ const wrapN=(pt,wide)=>{const size=pt*300/72,lh=size*(LIGHT?1.34:1.26),linesN=[];paras.forEach(para=>{let cur="";para.split(/\s+/).filter(Boolean).forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(!cur||tw(tt,size,F_SERIF,400,"")<=wide)cur=tt;else{linesN.push(cur);cur=wd;}});if(cur)linesN.push(cur);});
+  return {lines:linesN,size,lh,pt,h:linesN.length?(linesN.length-1)*lh+size*1.25:0};};
+ if(S.guides)s+=rectO(nbx,nby,nbw,nbh,"none","narrBox");
+ if(paras.length){const wide=nbw-I(0.2),PTS=LIGHT?[20,19.5,19,18.5,18,17.5,17,16]:LAND?[16,15.5,15,14.5,14,13.5,13,12.5,12,11]:[18,17.5,17,16.5,16,15.5,15,14,13,12];
+  const NL=PTS.map(p=>wrapN(p,wide)).find(L=>L.h<=nbh)||wrapN(PTS[PTS.length-1],wide);
+  SPLITINFO={min:nbh/300,max:nbh/300,val:nbh/300,auto:true,pt:NL.pt,lines:NL.lines.length};
+  NL.lines.forEach((l,i)=>{s+=T(nbx+I(0.1),nby+I(0.04)+NL.size*0.93+i*NL.lh,l,{size:NL.size,fam:F_SERIF,w:400,fill:"#000000",anc:"start"});});
+  reg("narrative","Narrative",nbx,nby,nbw,Math.min(nbh,NL.h+I(0.1)));
+  notes.push("Narrative: "+NL.pt+" pt.");}
+ else SPLITINFO=null;
+ /* ---- light rack: quiet personal tribute band between narrative and decorations ---- */
+ if(LIGHT){const ty=I(G.tributeY);const line=(S.lightTribute||"Steadfast in duty, deeply loved at home.").trim();
+  const rule=(x1,x2)=>'<line x1="'+I(x1)+'" y1="'+ty+'" x2="'+I(x2)+'" y2="'+ty+'" stroke="#b9a77a" stroke-width="'+k(0.8).toFixed(2)+'"/>';
+  const tw0=tw(line,k(15)*1.12,F_SERIF,400,"italic");
+  const half=tw0/2+I(0.35);
+  s+=rule(5.5-3.9,5.5-half/U)+rule(5.5+half/U,5.5+3.9);
+  s+=T(W/2,ty+k(15)*1.12*0.36,line,{size:k(15)*1.12,fam:F_SERIF,w:400,st:"italic",fill:"#3a3a3a"});
+  reg("tribute","Personal tribute",I(2.2),ty-I(0.12),I(6.6),I(0.42),"center");}
+ /* ---- footer ---- */
+ s+="<!--foot-->";
+ const spName=(S.sponsorName||"").trim(),qrUrl=(S.qrUrl||"").trim();
+ const sponsorBit=spName?("Sponsored by "+spName):(S.guides?"Sponsored by **SPONSOR_NAME**":"");
+ const markLine=[sponsorBit,legalLine()].filter(Boolean).join(" | ");
+ let lineSz=k(9.33)*1.2;while(tw(markLine,lineSz,F_FOOT,400,"")>I(G.footTextW)&&lineSz>k(6))lineSz-=0.2;
+ s+=T(W/2,I(G.footBase),markLine,{size:lineSz,fam:F_FOOT,w:400,fill:"#999999"});
+ reg("sponsor","Footer line",W/2-I(G.footTextW/2),I(G.footBase)-lineSz,I(G.footTextW),lineSz*1.3);
+ const fsq=I(G.footSq),fy=I(G.footY),fxL=I(G.footL),fxR=I(G.footR);
+ s+='<rect class="verBox" x="'+fxL+'" y="'+fy+'" width="'+fsq+'" height="'+fsq+'" fill="#ffffff"/>';
+ if(qrUrl||S.guides)s+='<rect class="qrBox" x="'+fxR+'" y="'+fy+'" width="'+fsq+'" height="'+fsq+'" fill="#ffffff"/>';
+ {const [vn,vd]=String(APP_VERSION).split(" ");[["214 V",0.347],["v."+vn,0.555],[vd||"",0.766]].forEach(([t,f])=>s+=T(fxL+fsq/2,fy+fsq*f,t,{size:k(8)*1.2,fam:"Arial, Helvetica, sans-serif",w:400,fill:"#000000"}));}
+ reg("version","Version stamp",fxL,fy,fsq,fsq,"center");
+ if(qrUrl)s+=plateQR(fxR+fsq*0.0625,fy+fsq*0.0625,fsq*0.875);
+ else if(S.guides)s+=T(fxR+fsq/2,fy+fsq*0.59,"QR",{size:k(13.33)*1.2,fam:"Arial, Helvetica, sans-serif",w:400,fill:"#000000"});
+ if(qrUrl||S.guides)reg("qr","QR code",fxR,fy,fsq,fsq,"center");
+ s+="<!--/foot-->";
+ /* ---- decorations: streamers, dress-uniform stack at full regulation size, rank / rating badge ---- */
+ const STM=streamerLayout();
+ const dTop=I(G.deco.top),dBot=I(G.deco.bot),dH=dBot-dTop;
+ let stmSide=0,stmTh=0,stmGap=0;
+ if(STM.n){stmTh=I(G.stm.th);stmGap=I(G.stm.gap);stmSide=STM.per*stmTh+(STM.per-1)*stmGap;}
+ const ribs=S.rack.filter(it=>AW[it.id]);
+ MISSINGMEDALS=[];MISMATCHMEDALS=[];
+ const WAR=["warfare1","warfare2","warfare3"].filter(key=>sl[key]&&sl[key].src);
+ const DRESS=WAR.length>0;
+ const rper=Math.max(1,+S.perRow||3);
+ const mkRows=(arr,per)=>{const out=[],n=arr.length;if(!n)return out;per=Math.max(1,per);const first=n%per||per;out.push(arr.slice(0,first));for(let i=first;i<n;i+=per)out.push(arr.slice(i,i+per));return out;};
+ const PINW=1.35;
+ const pinGap=kk=>Math.max(k(6),(2/3)*112.5*kk);
+ /* horizontal zones (needed to fit the rack scale) */
+ let inL,inR;
+ if(STM.n){inL=I(G.stm.lx)+stmSide+I(0.18);inR=I(G.stm.rx)-stmSide-I(0.18);}else{inL=I(0.6);inR=W-I(0.6);}
+ if(LAND){inL=Math.max(inL,I(G.zone.l));inR=Math.min(inR,I(G.zone.r));}
+ const badgeW=I(G.badgeCol);
+ const art=rankArt();
+ const hasBadge=!!(art&&art.src);
+ const SIDE=DRESS?["rating"].filter(key=>sl[key]&&sl[key].src&&!chiefETBadge()):["rating","warfare1","warfare2","warfare3"].filter(key=>sl[key]&&sl[key].src);
+ const leftBadge=!DRESS&&hasBadge; /* Letter convention: rank on the left unless the dress-uniform layout moves it right */
+ const rightCol=DRESS?hasBadge:SIDE.length>0;
+ const CGAP=I(0.34);
+ const metrK=kk=>{const rw=412.5*kk,rh=112.5*kk,rg=Math.max(6,12*kk);const rRows=mkRows(ribs,rper);
+  const rackW=rRows.length?Math.max(...rRows.map(r=>r.length*rw+Math.max(0,r.length-1)*rg)):0;
+  const rackH=rRows.length?rRows.length*rh+Math.max(0,rRows.length-1)*rg:0;
+  const pins=WAR.map(key=>{const g=sl[key],ar=g.ar||2.9;const w=412.5*kk*PINW;return {key,w,h:w/ar};});
+  const pgap=pinGap(kk),inner=pgap*0.45,up=pins.slice(0,1),dn=pins.slice(1);
+  const upH=DRESS&&up.length?up[0].h+pgap:0,dnH=DRESS&&dn.length?pgap+dn.reduce((q,b)=>q+b.h,0)+inner*(dn.length-1):0;
+  const stackH=upH+rackH+dnH;
+  const groupW=rackW+(leftBadge?CGAP+badgeW:0)+(rightCol?CGAP+badgeW:0);
+  return {kk,rw,rh,rg,rRows,rackW,rackH,pins,pgap,inner,up,dn,upH,dnH,stackH,groupW};};
+ const fits=kk=>{const m=metrK(kk);return m.stackH<=dH-I(0.06)&&m.groupW<=inR-inL;};
+ let KK1=1; /* full 1:1 regulation size: 1-3/8 x 3/8 in per ribbon; reduced only when the band cannot hold it */
+ if(!LIGHT&&!fits(1)){let lo=DECO_KMIN,hi=1;for(let i=0;i<24;i++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid;}KK1=lo;}
+ if(!LIGHT&&S.decoAuto===false&&parseFloat(S.decoScale)>0)KK1=Math.max(DECO_KMIN,Math.min(KK1,parseFloat(S.decoScale)));
+ const M=metrK(KK1);
+ const rw=M.rw,rh=M.rh,rg=M.rg,rRows=M.rRows,rackW=M.rackW,rackH=M.rackH;
+ const pgap=M.pgap,inner=M.inner,up=M.up,dn=M.dn,upH=M.upH,dnH=M.dnH,stackH=M.stackH;
+ const kkUsed=KK1;
+ if(LIGHT){ /* centered, matted lower band: rank insignia above one row of full-size ribbons */
+  const art=rankArt();const n=ribs.length;const rowW=n*rw+Math.max(0,n-1)*rg;
+  const rankH=I(2.05),gapRR=I(0.40);
+  const unitH=(art&&art.src?rankH+gapRR:0)+rh;
+  const uTop=dTop+(dH-unitH)/2;
+  let yb=uTop;
+  if(art&&art.src){const ar=art.ar||1;let rhh=rankH,rww=rhh*ar;if(rww>I(3.0)){rww=I(2.6);rhh=rww/ar;}
+   s+='<image class="rankArt" href="'+art.src+'" x="'+(W/2-rww/2).toFixed(1)+'" y="'+(uTop+(rankH-rhh)/2).toFixed(1)+'" width="'+rww.toFixed(1)+'" height="'+rhh.toFixed(1)+'" preserveAspectRatio="xMidYMid meet"/>';
+   reg("rank","Rank insignia",W/2-rww/2,uTop+(rankH-rhh)/2,rww,rhh,"center");yb=uTop+rankH+gapRR;}
+  let x=W/2-rowW/2;const seen=new Set();
+  ribs.forEach(it=>{const a=AW[it.id];s+=ribbonSVG(a,it.dev,x,yb,rw,rh);if(!seen.has(it.id)){reg("aw-"+it.id,a.name,x,yb,rw,rh,"center");seen.add(it.id);}x+=rw+rg;});
+  DECOINFO={k:1,kmax:1,kmin:DECO_KMIN,auto:true,mode:"ribbons",per:1,rowIn:rh/300,overflow:false,light:true};
+  notes.push("Decorations: light rack, ribbons at 100% of full size.");
+  s=s.replace("</defs>",clips+"</defs>");
+  {const a=s.indexOf("<!--foot-->"),b=s.indexOf("<!--/foot-->");if(a>=0&&b>a){const f=s.slice(a,b+12);s=s.slice(0,a)+s.slice(b+12)+f;}}
+  $("plate").innerHTML=s;photoOverlay();
+  const ord={flag:1,heading:2,silhouette:3,photo:4,memoriam:4.2,rank:8,name:5,dates:6,narrative:7,tribute:7.5,sponsor:61,version:62.5,qr:63};
+  REGIONS.forEach((r,i)=>r._i=i);REGIONS.sort((a,b)=>{const p=r=>r.key.startsWith("aw-")?20:(ord[r.key]??40);return p(a)-p(b)||a._i-b._i;});
+  REGIONS.forEach((r,i)=>{r.num=i+1;delete r._i;});
+  $("plateLinks").innerHTML=REGIONS.map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
+  CERTNOTE=notes.join(" ");LAYNOTE=CERTNOTE;
+  $("status").textContent="Decorations: "+S.rack.length+" · light rack · 100% · "+F.label;
+  return;}
+ const groupW=M.groupW;
+ const gx0=(inL+inR)/2-groupW/2;
+ const DCX=gx0+(leftBadge?badgeW+CGAP:0)+rackW/2;
+ const LCX=gx0+badgeW/2;
+ const RCX=gx0+(leftBadge?badgeW+CGAP:0)+rackW+CGAP+badgeW/2;
+ /* vertical: centre the stack in the decorations band */
+ const stackTop=dTop+(dH-stackH)/2;
+ const rackTop=stackTop+upH,rackBot=rackTop+rackH,dMid=(rackTop+rackBot)/2;
+ DECOINFO=null;
+ if(ribs.length){DECOINFO={k:kkUsed,kmax:kkUsed,kmin:DECO_KMIN,auto:true,mode:"ribbons",per:1,rowIn:rh/300,overflow:stackH>dH};
+  let yy=rackTop;const seen=new Set();
+  rRows.forEach((row,ri)=>{const wid=row.length*rw+Math.max(0,row.length-1)*rg;let x=DCX-wid/2;
+   row.forEach(it=>{const a=AW[it.id];s+=ribbonSVG(a,it.dev,x,yy,rw,rh);
+    if(!seen.has(it.id)){reg("aw-"+it.id,a.name,x,yy,rw,rh,"center");seen.add(it.id);}x+=rw+rg;});
+   yy+=rh+(ri<rRows.length-1?rg:0);});
+  if(DRESS){const TITLE={warfare1:"Warfare / qualification device",warfare2:"Second warfare / qualification device",warfare3:"Third warfare / qualification device"};
+   let y=rackTop-pgap;up.forEach(b=>{y-=b.h;s+='<g class="warPin warAbove">'+imgEl(sl[b.key].src,DCX-b.w/2,y,b.w,b.h,"xMidYMid meet")+'</g>';reg(b.key,TITLE[b.key],DCX-b.w/2,y,b.w,b.h,"center");});
+   y=rackBot+pgap;dn.forEach(b=>{s+='<g class="warPin warBelow">'+imgEl(sl[b.key].src,DCX-b.w/2,y,b.w,b.h,"xMidYMid meet")+'</g>';reg(b.key,TITLE[b.key],DCX-b.w/2,y,b.w,b.h,"center");y+=b.h+inner;});}
+  notes.push("Decorations: ribbons only, "+Math.round(kkUsed*100)+"% of full size.");}
+ if(!DRESS){ /* non-dress: warfare pins join the right column under the rating, as on Letter */ }
+ if(hasBadge){const BX=DRESS?RCX:LCX;const rh2=Math.min(I(2.25),dH),COLW=badgeW;
+  if(art.box){const bx=art.box,fw=bx[2]-bx[0],fh=bx[3]-bx[1],iar=art.ar||0.619;
+   const chh=Math.min(rh2,COLW*fh/(fw*iar)),cw=chh*(fw*iar)/fh;
+   const Hh=chh/fh,Wi=Hh*iar;
+   const ix=BX-(bx[0]+bx[2])/2*Wi,iy=dMid-(bx[1]+bx[3])/2*Hh;
+   s+='<image class="rankArt" href="'+art.src+'" x="'+ix.toFixed(2)+'" y="'+iy.toFixed(2)+'" width="'+Wi.toFixed(2)+'" height="'+Hh.toFixed(2)+'" preserveAspectRatio="none"/>';
+   reg("rank","Rank insignia",BX-cw/2,dMid-chh/2,cw,chh,"center");
+  }else{const rw2=Math.min(I(1.9),COLW);s+='<image class="rankArt" href="'+art.src+'" x="'+(BX-rw2/2)+'" y="'+(dMid-rh2/2)+'" width="'+rw2+'" height="'+rh2+'" preserveAspectRatio="xMidYMid meet"/>';
+   reg("rank","Rank insignia",BX-rw2/2,dMid-rh2/2,rw2,rh2,"center");}}
+ if(SIDE.length){const gap=k(10);const below=hasBadge;const box=SIDE.map(key=>{const g=sl[key],ar=g.ar||2,maxH=key==="rating"?I(1.3):I(0.8);const w=Math.min(badgeW,maxH*ar);return {key,w,h:w/ar};});
+  const need=box.reduce((q,b)=>q+b.h,0);let y=below?dMid+I(1.25):dMid-(need+gap*(box.length-1))/2;
+  const TITLE={rating:"Rating / specialty insignia",warfare1:"Warfare / qualification device",warfare2:"Second warfare / qualification device",warfare3:"Third warfare / qualification device"};
+  box.forEach(b=>{s+='<g class="rightIns">'+imgEl(sl[b.key].src,RCX-b.w/2,y,b.w,b.h,"xMidYMid meet")+'</g>';reg(b.key,TITLE[b.key],RCX-b.w/2,y,b.w,b.h,"center");y+=b.h+gap;});}
+ /* streamers */
+ if(STM.n){const sTop=LAND?dTop-I(0.05):dTop,sBot=LAND?dBot+I(0.05):dBot;
+  STM.list.forEach((m,i)=>{const col=m.col,left=m.left;
+   const svg=StreamerCore.buildStreamerSVG(m.preset,{flat:true,grommetEnd:"pointed",height:96,width:Math.max(400,Math.round((sBot-sTop)/stmTh*108-46)),inscription:streamerTitle(m),fontFamily:F_SANS,measureText:(t,f)=>tw(t,f.fontSize,f.fontFamily,f.fontWeight,"")+t.length*f.letterSpacing*f.fontSize});
+   const vb=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),vw=+vb[1],vh=+vb[2],len=Math.min(sBot-sTop,stmTh*vw/vh),th=len*vh/vw;
+   const x=(left?I(G.stm.lx)+col*(stmTh+stmGap):I(G.stm.rx)-stmTh-col*(stmTh+stmGap))+(stmTh-th)/2,y=sTop+(sBot-sTop-len)/2;
+   s+='<g class="streamerV" transform="translate('+(x+th).toFixed(1)+' '+y.toFixed(1)+') rotate(90)">'+svg.replace(/ width="[\d.]+" height="[\d.]+"/,' x="0" y="0" width="'+len.toFixed(1)+'" height="'+th.toFixed(1)+'"')+'</g>';
+   reg("st-"+i,"Battle streamer · "+streamerTitle(m)+(m.of>1?" ("+m.n+" of "+m.of+")":""),x,y,th,len,"center");});}
+ {const a=s.indexOf("<!--foot-->"),b=s.indexOf("<!--/foot-->");if(a>=0&&b>a){const f=s.slice(a,b+12);s=s.slice(0,a)+s.slice(b+12)+f;}}
+ s=s.replace("</defs>",clips+"</defs>");$("plate").innerHTML=s;photoOverlay();
+ const ord={flag:1,heading:2,silhouette:3,photo:4,memoriam:4.2,rank:8,rating:8.05,warfare3:8.3,rightcol:8.4,streamers:45,name:5,dates:6,narrative:7,collar:8,warfare1:8.1,warfare2:8.2,tribute:60,sponsor:61,sponsorMark:61.5,disclaimer:62,version:62.5,qr:63};
+ REGIONS.forEach((r,i)=>r._i=i);REGIONS.sort((a,b)=>{const p=r=>r.key.startsWith("aw-")?20:r.key.startsWith("st-")?45:(ord[r.key]??40);return p(a)-p(b)||a._i-b._i;});
+ REGIONS.forEach((r,i)=>{r.num=i+1;delete r._i;});
+ $("plateLinks").innerHTML=REGIONS.map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
+ CERTNOTE=notes.join(" ");LAYNOTE=CERTNOTE;
+ $("status").textContent=(S.rack.length?("Decorations: "+S.rack.length+" · ribbons"+(DECOINFO?" · "+Math.round(DECOINFO.k*100)+"%":"")):"In Memoriam")+" · "+F.label;
+}
 function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
+ applyPlateFormat();if(PLATE_FMT!=="letter"){renderPlateTabloid(PLATE_FMT);return;}
  if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";
  const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});const sl=S.slots;const notes=[];
  const M=k(24);
@@ -896,7 +1168,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  bandEnd("footer",mFoot,-150,k(11));s+="<!--/foot-->";
  const STM=streamerLayout();
  /* Columns inside the streamers: rank | ribbons | warfare and rating. */
- const inL=STM.n?46*KK+STM.side+k(8):k(47),inR=k(816)-inL,COLW=STM.n?k(STM.per>1?90:108):k(148),DW=STM.n?inR-inL-2*COLW-2*k(8):k(420);
+ const inL=STM.n?46*KK+STM.side+k(8):k(47),inR=k(816)-inL,COLW=STM.n?k(STM.per>1?90:108):k(148);let DW=STM.n?inR-inL-2*COLW-2*k(8):k(420);
  const paras=narrParas();
  const wrapN=pt=>{const size=pt*300/72,lh=size*1.22,wide=NBOX.w-k(19);const linesN=[];paras.forEach(para=>{let cur="";para.split(/\s+/).filter(Boolean).flatMap(w=>{const parts=[];let c="";for(const ch of w){if(c&&tw(c+ch,size,F_SERIF,400,"")>wide){parts.push(c);c=ch;}else c+=ch;}parts.push(c);return parts;}).forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(!cur||tw(tt,size,F_SERIF,400,"")<=wide)cur=tt;else{linesN.push(cur);cur=wd;}});if(cur)linesN.push(cur);});return {lines:linesN,size,lh,pt,h:linesN.length?(linesN.length-1)*lh+size*1.25:0};};
  const PTS=[14,13,12,11.5,11,10.5,10,9.5,9,8.5,8,7.5,7,6.5,6];
@@ -905,6 +1177,18 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  MISSINGMEDALS=[];MISMATCHMEDALS=[];
  const mAr=()=>0.42;
  const RIGHT=["rating","warfare1","warfare2","warfare3"].filter(key=>sl[key]&&sl[key].src);
+ /* Dress-uniform layout: warfare pins above (primary) and below (secondary, then any third) the ribbon rack, rank / rating badge on the right. */
+ const WAR=["warfare1","warfare2","warfare3"].filter(key=>sl[key]&&sl[key].src);
+ const DRESS=WAR.length>0;
+ const SIDE=DRESS?["rating"].filter(key=>sl[key]&&sl[key].src&&!chiefETBadge()):RIGHT;
+ let DCX=cx;
+ const DGAP=k(10);
+ if(DRESS){const rEdge=(inR-COLW)-DGAP;DW=Math.max(k(120),rEdge-inL);DCX=(inL+rEdge)/2;}
+ const PINW=1.35; /* warfare pin width in ribbon widths */
+ const pinGap=kk=>Math.max(k(6),(2/3)*112.5*kk); /* 1/4 in when a ribbon is 3/8 in */
+ const pinList=kk=>WAR.map(key=>{const g=sl[key],ar=g.ar||2.9;const w=Math.min(DW*0.8,412.5*kk*PINW);return {key,w,h:w/ar};});
+ const pinStack=kk=>{const L=pinList(kk),gap=pinGap(kk),inner=gap*0.45;const up=L.slice(0,1),dn=L.slice(1);
+  const upH=up.length?up[0].h+gap:0;const dnH=dn.length?gap+dn.reduce((q,b)=>q+b.h,0)+inner*(dn.length-1):0;return {up,dn,gap,inner,upH,dnH};};
  const mkRows=(arr,per)=>{const out=[],n=arr.length;if(!n)return out;per=Math.max(1,per);const first=n%per||per;out.push(arr.slice(0,first));for(let i=first;i<n;i+=per)out.push(arr.slice(i,i+per));return out;};
  const metr=(kk,mPer)=>{const rowH=MINI_ROW*kk,gx=Math.max(8,24*kk),gy=Math.max(8,20*kk);
   const rw=412.5*kk,rh=112.5*kk,rg=Math.max(6,12*kk),rper=Math.max(1,+S.perRow||3);
@@ -918,7 +1202,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
   const w=Math.max(0,...(rW.length?rW:[0]),...(mW.length?mW:[0]));
   return {kk,rowH,gx,gy,rw,rh,rg,rRows,mRows,vg,h,w};};
  const pers=medals.length?[...new Set(Array.from({length:medals.length},(_,i)=>Math.ceil(medals.length/(i+1))))]:[1];
- const fitK=(per,availH)=>{const ok=kk=>{const m=metr(kk,per);return m.w<=DW&&m.h<=availH+0.5;};if(ok(1))return 1;if(!ok(DECO_KMIN))return 0;let lo=DECO_KMIN,hi=1;for(let i=0;i<22;i++){const mid=(lo+hi)/2;if(ok(mid))lo=mid;else hi=mid;}return lo;};
+ const fitK=(per,availH)=>{const ok=kk=>{const m=metr(kk,per);const ex=DRESS?pinStack(kk):null;return m.w<=DW&&m.h+(ex?ex.upH+ex.dnH:0)<=availH+0.5;};if(ok(1))return 1;if(!ok(DECO_KMIN))return 0;let lo=DECO_KMIN,hi=1;for(let i=0;i<22;i++){const mid=(lo+hi)/2;if(ok(mid))lo=mid;else hi=mid;}return lo;};
  const best=availH=>{let b={k:0,per:pers[0]};pers.forEach(p=>{const kk=fitK(p,availH);if(kk>b.k+0.002)b={k:kk,per:p};});return b;};
  const hasDeco=ribs.length+medals.length>0;
  let NL=null;
@@ -938,30 +1222,48 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  /* Decorations box. The version and QR squares cover its two bottom corners, so content stops above them. */
  const dTop=DBOX.y+k(10),dBot=k(964),dH=dBot-dTop;let dMid=dTop+dH/2;
  /* The ribbon rack (and the columns centred on it) sits near the top of the band, not floating mid-band. */
- if(hasDeco){const b0=best(Math.max(30,dH-8));let k0=Math.max(DECO_KMIN,b0.k||DECO_KMIN);if(S.decoAuto===false&&parseFloat(S.decoScale)>0)k0=Math.max(DECO_KMIN,Math.min(k0,parseFloat(S.decoScale)));dMid=Math.min(dMid,dTop+metr(k0,b0.per).h/2+k(18));}
+ if(hasDeco&&!DRESS){const b0=best(Math.max(30,dH-8));let k0=Math.max(DECO_KMIN,b0.k||DECO_KMIN);if(S.decoAuto===false&&parseFloat(S.decoScale)>0)k0=Math.max(DECO_KMIN,Math.min(k0,parseFloat(S.decoScale)));dMid=Math.min(dMid,dTop+metr(k0,b0.per).h/2+k(18));}
+ if(hasDeco&&DRESS){ /* Centre the whole stack (pins above + rack + pins below) in the band; the rack centre is dMid. */
+  const pad=4,b0=best(Math.max(30,dH-pad*2));let k0=Math.max(DECO_KMIN,b0.k||DECO_KMIN);if(S.decoAuto===false&&parseFloat(S.decoScale)>0)k0=Math.max(DECO_KMIN,Math.min(k0,parseFloat(S.decoScale)));
+  const ps=pinStack(k0),rh0=metr(k0,b0.per).h;dMid=dTop+dH/2+(ps.upH-ps.dnH)/2;}
  /* Side columns share the ribbon rack's vertical centre. */
  const LCX=inL+COLW/2,RCX=inR-COLW/2,labelY=hasDeco?dMid+k(4):k(827.2);
  const sideLabel=(x,lines)=>{lines.forEach((l,i)=>{s+=T(x,labelY+(i-(lines.length-1))*k(14),l,{size:k(10.5),fam:F_SANS,w:500,fill:"#9a9a9a",max:COLW});});};
  {const art=rankArt();
   if(art&&art.src){const rh=Math.min(k(130),dH),rw=Math.min(k(120),COLW);
-   s+='<image class="rankArt" href="'+art.src+'" x="'+(LCX-rw/2)+'" y="'+(dMid-rh/2)+'" width="'+rw+'" height="'+rh+'" preserveAspectRatio="xMidYMid meet"/>';
-   reg("rank","Rank insignia",LCX-rw/2,dMid-rh/2,rw,rh,"center");}
-  else if(S.guides&&!(art&&art.pending)){sideLabel(LCX,payGradeKey()?["Rank art needed"]:["Rank device"]);reg("rank","Rank insignia",LCX-COLW/2,labelY-k(30),COLW,k(44),"center");}}
- if(RIGHT.length){const gap=k(10);const box=RIGHT.map(key=>{const g=sl[key],ar=g.ar||2,maxH=key==="rating"?k(96):k(58);const w=Math.min(COLW,maxH*ar);return {key,w,h:w/ar};});
+   if(art.box){
+    /* Chief badge with the ET rating mark: fit the visible artwork (not the file's empty canvas) to the column, centred on the rack. */
+    const bx=art.box,fw=bx[2]-bx[0],fh=bx[3]-bx[1],iar=art.ar||0.619;
+    const chh=Math.min(rh,COLW*fh/(fw*iar)),cw=chh*(fw*iar)/fh; /* visible artwork size */
+    const Hh=chh/fh,W=Hh*iar; /* full image size */
+    const RX=DRESS?RCX:LCX;
+    const ix=RX-(bx[0]+bx[2])/2*W, iy=dMid-(bx[1]+bx[3])/2*Hh;
+    s+='<image class="rankArt" href="'+art.src+'" x="'+ix.toFixed(2)+'" y="'+iy.toFixed(2)+'" width="'+W.toFixed(2)+'" height="'+Hh.toFixed(2)+'" preserveAspectRatio="none"/>';
+    reg("rank","Rank insignia",RX-cw/2,dMid-chh/2,cw,chh,"center");
+   }else{
+   const RX=DRESS?RCX:LCX;
+   s+='<image class="rankArt" href="'+art.src+'" x="'+(RX-rw/2)+'" y="'+(dMid-rh/2)+'" width="'+rw+'" height="'+rh+'" preserveAspectRatio="xMidYMid meet"/>';
+   reg("rank","Rank insignia",RX-rw/2,dMid-rh/2,rw,rh,"center");}}
+  else if(S.guides&&!(art&&art.pending)){const GX=DRESS?RCX:LCX;sideLabel(GX,payGradeKey()?["Rank art needed"]:["Rank device"]);reg("rank","Rank insignia",GX-COLW/2,labelY-k(30),COLW,k(44),"center");}}
+ if(SIDE.length){const gap=k(10);const box=SIDE.map(key=>{const g=sl[key],ar=g.ar||2,maxH=key==="rating"?k(96):k(58);const w=Math.min(COLW,maxH*ar);return {key,w,h:w/ar};});
   const need=box.reduce((q,b)=>q+b.h,0),f=Math.min(1,(dH-gap*(box.length-1))/need);let y=dMid-(need*f+gap*(box.length-1))/2;
   const TITLE={rating:"Rating / specialty insignia",warfare1:"Warfare / qualification device",warfare2:"Second warfare / qualification device",warfare3:"Third warfare / qualification device"};
   box.forEach(b=>{const w=b.w*f,h=b.h*f;s+='<g class="rightIns">'+imgEl(sl[b.key].src,RCX-w/2,y,w,h,"xMidYMid meet")+'</g>';reg(b.key,TITLE[b.key],RCX-w/2,y,w,h,"center");y+=h+gap;});}
- else if(S.guides){sideLabel(RCX,["Warfare, rating","and specialty pins","(optional upload)"]);reg("rightcol","Warfare, rating and specialty insignia",RCX-COLW/2,labelY-k(46),COLW,k(60),"center");}
+ else if(S.guides&&!DRESS){sideLabel(RCX,["Warfare, rating","and specialty pins","(optional upload)"]);reg("rightcol","Warfare, rating and specialty insignia",RCX-COLW/2,labelY-k(46),COLW,k(60),"center");}
  DECOINFO=null;
  if(hasDeco){const pad=4,availH=Math.max(30,dH-pad*2);const b=best(availH);const kmax=Math.max(DECO_KMIN,b.k||DECO_KMIN);
   const manual=S.decoAuto===false&&parseFloat(S.decoScale)>0;const kk=manual?Math.max(DECO_KMIN,Math.min(kmax,parseFloat(S.decoScale))):kmax;
   const m=metr(kk,b.per);DECOINFO={k:kk,kmax,kmin:DECO_KMIN,auto:!manual,mode,per:b.per,rowIn:m.rowH/300,overflow:!b.k};
   let yy=dMid-m.h/2;const seen=new Set();
   const step=hh=>{yy+=hh;};
-  m.rRows.forEach((row,ri)=>{const wid=row.length*m.rw+Math.max(0,row.length-1)*m.rg;let x=cx-wid/2;
+  m.rRows.forEach((row,ri)=>{const wid=row.length*m.rw+Math.max(0,row.length-1)*m.rg;let x=DCX-wid/2;
    row.forEach(it=>{const a=AW[it.id];s+=ribbonSVG(a,it.dev,x,yy,m.rw,m.rh);
     if(!seen.has(it.id)){reg("aw-"+it.id,a.name,x,yy,m.rw,m.rh,"center");seen.add(it.id);}x+=m.rw+m.rg;});
    step(m.rh+(ri<m.rRows.length-1?m.rg:0));});
+  if(DRESS){const ps=pinStack(kk);const TITLE={warfare1:"Warfare / qualification device",warfare2:"Second warfare / qualification device",warfare3:"Third warfare / qualification device"};
+   const rackBot=yy,rackTop=yy-m.h;
+   let y=rackTop-ps.gap;ps.up.forEach(b=>{y-=b.h;s+='<g class="warPin warAbove">'+imgEl(sl[b.key].src,DCX-b.w/2,y,b.w,b.h,"xMidYMid meet")+'</g>';reg(b.key,TITLE[b.key],DCX-b.w/2,y,b.w,b.h,"center");y-=ps.inner;});
+   y=rackBot+ps.gap;ps.dn.forEach(b=>{s+='<g class="warPin warBelow">'+imgEl(sl[b.key].src,DCX-b.w/2,y,b.w,b.h,"xMidYMid meet")+'</g>';reg(b.key,TITLE[b.key],DCX-b.w/2,y,b.w,b.h,"center");y+=b.h+ps.inner;});}
   const pct=Math.round(kk*100);
   notes.push("Decorations: "+({both:"ribbons on top, medals below",ribbons:"ribbons only",medals:"medals only"}[mode])+", "+pct+"% of full size"+(manual?" (manual)":" (auto)")+".");
   if(!b.k)notes.push("Decorations are at the smallest scale and still tight.");}
@@ -1117,7 +1419,7 @@ let COMPACTUSED=false,ROWPLAN=null,ROWFORCE="",STAGE_PREV=0,RIGHTMODE="stack",RI
 function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map(([k,v])=>(k==="battleE"&&v>=4?"1 wreathed":v)+" "+DEVMEAN[k]);return parts.length?"Devices: "+parts.join("; ")+".":"";}
 function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.key;const who=S.name.trim()||"the service member";
  if(k==="rightcol")return "The column to the right of the ribbons is reserved for warfare devices, the rating badge and specialty or qualification pins. None has been supplied for this plate.";
- if(k==="rank"){const own=customRank(),n=own&&sl.collar.note;return (!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":n)||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+" (DD-214 Blocks 4a and 4b). "+(own?"The artwork was supplied by the family.":"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade.")+" Shown to the left of the ribbons.");}
+ if(k==="rank"){const own=customRank(),n=own&&sl.collar.note;return (!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":n)||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+" (DD-214 Blocks 4a and 4b). "+(own?"The artwork was supplied by the family.":"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade.")+(dressLayout()?" Shown to the right of the ribbons, as the rating badge is worn on the left sleeve.":" Shown to the left of the ribbons.")+(chiefETBadge()?" The Electronics Technician (ET) rating mark, in the eagle's silver, sits in the rating-mark space between the rocker and the chevrons, under the eagle.":""));}
  if(k.startsWith("st-")){const m=activeStreamers()[+k.slice(3)];if(!m)return "";return "A battle streamer is the long ribbon a military unit flies from its flag to mark a campaign. This one, “"+streamerTitle(m)+"”"+(m.of>1?" ("+m.n+" of "+m.of+", one for each campaign star)":"")+", corresponds to the "+((AW[m.award]&&AW[m.award].name)||m.keyword+" Medal")+" listed in Block 13 of the DD-214, in that award's colors. It is a commemorative illustration, not an additional award.";}
  if(k==="flag")return "A folded United States flag, centered above the heading.";
  if(k==="version")return "The version stamp records which edition of the keepsake layout produced this plate: 214 V, version "+APP_VERSION+".";
@@ -1148,7 +1450,7 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="collar")return sl.collar.note||voc().rankNote;
  if(k==="rating")return (sl.rating.note||"Rating or specialty insignia supplied by the family.")+" Shown to the right of the ribbons.";
  if(k==="cord")return sl.cord.note||"Shoulder cord, aiguillette or fourragère, shown in the insignia box. Fourragères can come from unit awards; aiguillettes and the infantry cord are assignment items, not awards.";
- if(k==="warfare1"||k==="warfare2"||k==="warfare3")return (sl[k].note||"Warfare or qualification insignia supplied by the family.")+" Shown to the right of the ribbons.";
+ if(k==="warfare1"||k==="warfare2"||k==="warfare3"){const W2=["warfare1","warfare2","warfare3"].filter(q=>sl[q]&&sl[q].src);const i=W2.indexOf(k);const where=!dressLayout()?" Shown to the right of the ribbons.":i<=0?" Shown centred above the ribbons, as the primary warfare device is worn on the uniform.":" Shown centred below the ribbons, as a secondary warfare device is worn on the uniform.";return (sl[k].note||"Warfare or qualification insignia supplied by the family.")+where;}
  if(k==="custom")return sl.custom.note||"Custom medals / composite graphic supplied by the preparer.";
  if(k==="tribute")return "Closing tribute at the foot of the plate, above the sponsor line: “"+tributeText()+"” It thanks the member on behalf of a grateful community.";
  if(k==="sponsor"&&S.sigOn)return "Signature block: a line for the presenter's signature, with the printed name and title ("+((S.sigName||"").trim()||"[Name]")+", "+((S.sigTitle||"").trim()||"[Title]")+") beneath it, and the sponsor line: this plate was "+(S.sponsorPrefix.trim()||"prepared by").toLowerCase()+" "+S.sponsorName.trim()+". On the right, a date line"+(fmtSigDate(S.sigDate)?", dated "+fmtSigDate(S.sigDate)+".":", left blank for the date to be written by hand.");
@@ -1162,8 +1464,8 @@ function cloneForMap(){const src=$("plate");const cl=src.cloneNode(true);cl.remo
  cl.querySelectorAll("*").forEach(e=>{for(const at of ["fill","stroke","clip-path","filter","mask"]){const v=e.getAttribute(at);if(v&&v.includes("url(#"))e.setAttribute(at,v.replace(re,"url(#$1-m)"));}});
  const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("opacity","0.3");while(cl.firstChild){if(cl.firstChild.nodeName==="defs"){cl.firstChild.remove&&g.parentNode;break;}break;}
  const kids=[...cl.childNodes];kids.forEach(n=>{if(n.nodeName!=="defs")g.appendChild(n);});cl.appendChild(g);
- let b="";REGIONS.forEach(r=>{const x=r.badge==="center"?r.x+r.w/2:r.badge==="left"?r.x+8:r.badge==="leftIn"?r.x+70:r.x+r.w-8,y=(r.badge==="center"||r.badge==="leftIn")?r.y+r.h/2:r.y+8;const rad=r.badge==="center"?50:62;b+='<a href="#exp-'+r.num+'"><circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#1b2432" stroke="#f3dc8d" stroke-width="7"/><text x="'+x+'" y="'+(y+rad*0.36)+'" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="'+(rad*(r.num>9?0.95:1.1))+'" fill="#f3dc8d" text-anchor="middle">'+r.num+'</text></a>';});
- const bg=document.createElementNS("http://www.w3.org/2000/svg","g");bg.innerHTML=b;cl.appendChild(bg);cl.setAttribute("viewBox","0 0 2550 3300");return cl;}
+ let b="";REGIONS.forEach(r=>{const x=r.badge==="center"?r.x+r.w/2:r.badge==="left"?r.x+8:r.badge==="leftIn"?r.x+70:r.x+r.w-8,y=(r.badge==="center"||r.badge==="leftIn")?r.y+r.h/2:r.y+8;const rad=(r.badge==="center"?50:62)*plateDims().w/2550;b+='<a href="#exp-'+r.num+'"><circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#1b2432" stroke="#f3dc8d" stroke-width="7"/><text x="'+x+'" y="'+(y+rad*0.36)+'" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="'+(rad*(r.num>9?0.95:1.1))+'" fill="#f3dc8d" text-anchor="middle">'+r.num+'</text></a>';});
+ const bg=document.createElementNS("http://www.w3.org/2000/svg","g");bg.innerHTML=b;cl.appendChild(bg);const PD=plateDims();cl.setAttribute("viewBox","0 0 "+PD.w+" "+PD.h);return cl;}
 /* Self-contained QR encoder — Level L (lowest error correction), byte mode, versions 1–10. A longer link is refused. Offline, no network. */
 const QR=(function(){
 const EXP=new Array(256),LOG=new Array(256);
@@ -1404,6 +1706,12 @@ async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S
  S.rack=P.awards.map(a=>({id:a.id,dev:a.dev}));S.notes={};
  /* Sample campaign phases (DD-214 / service record): one phase per campaign star, keyed like the phase dropdowns. */
  S.streamerText={"acm":"CONSOLIDATION III","acm#1":"TRANSITION I","icm":"NATIONAL RESOLUTION","icm#1":"IRAQI SOVEREIGNTY"};streamerSig="";
+ /* Dress-uniform layout: ESWS above the rack, EXW below it; the Chief rating badge (with the ET mark) stands to the right. */
+ {const I=ASSETS.insignia||{};const put=(k,key,note)=>{const a=I[key];if(!a)return;const g=S.slots[k];g.src=a.src;g.ar=a.ar;g.note=note;g.preset=true;g.autoNote=true;};
+  put("warfare1","esws","Enlisted Surface Warfare Specialist (ESWS) insignia — the primary warfare device, earned by qualifying in a ship's systems, damage control and warfighting.");
+  put("warfare2","exw","Enlisted Expeditionary Warfare Specialist (EXW) insignia — a secondary warfare device, earned by qualifying in expeditionary (shore-based combat support) operations.");}
+ /* Sample portrait: head and combination cover framed in the portrait box. */
+ {const SP=(ASSETS.images||{}).samplePhoto;if(SP&&SP.src&&S.slots.photo){S.slots.photo.src=SP.src;S.slots.photo.ar=SP.ar||0.671;S.photoZoom=2.5;S.photoOx=0;S.photoOy=0.68;}}
  sortRack();selRack=null;noteSig="";syncInputs();buildChart();render();window.__presetLoaded=true;}
 function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox-builder",v:2,state:S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((S.name||"shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_shadowbox.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);S.layoutY=Object.assign(blankLayoutY(),st.layoutY||{});S.layoutLock=Object.assign(blankLayoutLock(),st.layoutLock||{});delete S.qrMark;delete S.stock;S.guides=false;delete S.showRank;if(typeof S.narrText!=="string")S.narrText=null;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
@@ -1415,12 +1723,12 @@ function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const bas
 /* ---------- PNG export ---------- */
 async function fontCSS(){try{const css=await (await fetch($("gfonts").href)).text();const urls=[...new Set(css.match(/url\([^)]+\)/g)||[])];let out=css;for(const u of urls){const href=u.slice(4,-1).replace(/["']/g,"");const b=await (await fetch(new URL(href,new URL($("gfonts").href,location.href)).href)).blob();const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});out=out.split(href).join(d);}return out;}catch(e){return "";}}
 async function pngDataURL(){if(!customRank()&&rankPath()){await loadRank(rankPath());if(RANKCACHE[rankPath()].external)throw new Error("the rank insignia cannot be embedded when the page is opened as a file. Open it from a web address, or use Print / Save PDF");render();}
- const svg=$("plate").cloneNode(true);svg.setAttribute("width","2550");svg.setAttribute("height","3300");const css=await Promise.race([fontCSS(),new Promise(r=>setTimeout(()=>r(""),6000))]);
+ const PD=plateDims();const svg=$("plate").cloneNode(true);svg.setAttribute("width",String(PD.w));svg.setAttribute("height",String(PD.h));const css=await Promise.race([fontCSS(),new Promise(r=>setTimeout(()=>r(""),6000))]);
  if(css){const st=document.createElementNS("http://www.w3.org/2000/svg","style");st.textContent=css;svg.insertBefore(st,svg.firstChild);}
  const str=new XMLSerializer().serializeToString(svg);const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);
  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("SVG rasterize failed"));img.src=url;});
- const cv=document.createElement("canvas");cv.width=2550;cv.height=3300;const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,2550,3300);ctx.drawImage(img,0,0,2550,3300);return {data:cv.toDataURL("image/png"),fonts:!!css};}
-async function exportPNG(){$("status").textContent="Rendering 300 DPI PNG…";try{const r=await pngDataURL();const a=document.createElement("a");a.download=((S.name||"Memorial_Shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_Page1_300DPI_8.5x11.png";a.href=r.data;a.click();$("status").textContent="PNG saved"+(r.fonts?" (webfonts embedded)":" (offline: system serif fallback — use Vector PDF for exact fonts)");}catch(e){$("status").textContent="PNG export failed: "+e.message;}}
+ const cv=document.createElement("canvas");cv.width=PD.w;cv.height=PD.h;const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,PD.w,PD.h);ctx.drawImage(img,0,0,PD.w,PD.h);return {data:cv.toDataURL("image/png"),fonts:!!css};}
+async function exportPNG(){$("status").textContent="Rendering 300 DPI PNG…";try{const r=await pngDataURL();const a=document.createElement("a");a.download=((S.name||"Memorial_Shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_Page1_300DPI_"+({p14:"11x14",l14:"14x11",letter:"8.5x11"}[PLATE_FMT]||"11x14")+".png";a.href=r.data;a.click();$("status").textContent="PNG saved"+(r.fonts?" (webfonts embedded)":" (offline: system serif fallback — use Vector PDF for exact fonts)");}catch(e){$("status").textContent="PNG export failed: "+e.message;}}
 window.__pngTest=async()=>{const r=await pngDataURL();return {len:r.data.length,fonts:r.fonts};};
 /* ---------- view / scaling ---------- */
 function setView(v){view=v;document.body.classList.remove("view-p1","view-p2","view-both");document.body.classList.add("view-"+v);document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.view===v));scalePreview();}
@@ -1502,7 +1810,7 @@ $("jsonFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(
 $("btnBlank").onclick=()=>{S=blankState();selRack=null;noteSig="";syncInputs();buildChart();render();};
 $("btnResort").onclick=()=>{sortRack();buildRack();render();};$("btnClearRack").onclick=()=>{S.rack=[];selRack=null;buildRack();buildChart();render();};
 $("search").oninput=buildChart;document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setView(t.dataset.view));
-$("btnPrint").onclick=()=>window.print();$("btnPng").onclick=exportPNG;
+$("btnPrint").onclick=()=>window.print();$("plateSizeSel").onchange=e=>{PLATE_FMT=e.target.value;render();};$("btnPng").onclick=exportPNG;
 $("btnSashReset").onclick=()=>{Object.assign(S,SASH_DEFAULTS);syncInputs();render();};
 bindInputs();buildChips();syncInputs();buildChart();render();
 (function(){const bar=document.querySelector(".sidebar"),h=$("sideResize");if(!bar||!h)return;
