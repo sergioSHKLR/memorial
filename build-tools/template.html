@@ -455,6 +455,16 @@ function blockE(cx,cy,h){const [lt,dk,edge]=METAL.silver;const w=h*0.68,t=h*0.21
  const v=[[x,y],[x+w,y],[x+w,y+t],[x+t*1.15,y+t],[x+t*1.15,m],[x+mw,m],[x+mw,m+t],[x+t*1.15,m+t],[x+t*1.15,y+h-t],[x+w,y+h-t],[x+w,y+h],[x,y+h]];
  const b=h*0.055,bar=(x1,y1,x2)=>poly([[x1,y1],[x2,y1],[x2-b,y1-b],[x1+b,y1-b]],dk);
  return poly(v,"#d5dae1",' stroke="'+edge+'" stroke-width="1.5" stroke-linejoin="miter"')+poly([[x,y],[x+w,y],[x+w-b,y+b],[x+b,y+b],[x+b,y+h-b],[x,y+h]],lt)+bar(x,y+h,x+w)+bar(x+t*1.15,y+t,x+w)+bar(x+t*1.15,m+t,x+mw);}
+/* Battle E and Expert E from sergioSHKLR/awards@11589-manifests (01-raw-svgs/battle_e.svg, expert-E.svg).
+   Only the letter outline is kept: the source gradients/defs are dropped and the letter is drawn as flat silver with a dark edge,
+   so repeated devices on one plate cannot collide on gradient ids. Sizes are true proportions of the 3/8 in ribbon height:
+   Battle E 3/16 in (half the ribbon height), Expert E 1/4 in (two thirds). */
+const E_BATTLE={d:"M467.38 207.532V71.847h89.24v29.416h-61.446v22.345h43.546v28.43h-43.546v26.079h61.447v29.415z",x:467.38,y:71.847,w:89.241,h:135.685,sw:2.6};
+const E_EXPERT={d:"M425.176 226.513V180.77h17.08V98.61h-17.08V52.866h173.648v49.08H550.18V90.511h-70.921v28.597h60.687v36.384H479.26v33.376h70.92v-11.436h48.645v49.081z",x:425.176,y:52.866,w:173.649,h:173.647,sw:3.6};
+const BATTLE_E_H=RH*0.5,EXPERT_E_H=RH*(2/3);
+function awardsE(kind,cx,cy,h){const E=kind==="expert"?E_EXPERT:E_BATTLE;const k=h/E.h;const [lt,dk,edge]=METAL.silver;
+ const tx=cx-(E.x+E.w/2)*k,ty=cy-(E.y+E.h/2)*k;
+ return '<path d="'+E.d+'" transform="translate('+tx.toFixed(3)+' '+ty.toFixed(3)+') scale('+k.toFixed(5)+')" fill="#dfe3e8" stroke="'+edge+'" stroke-width="'+E.sw+'" stroke-linejoin="miter" vector-effect="none"/>';}
 /* Silver wreathed E (fourth and later Battle "E" awards): two laurel branches tied at the foot, the E over them. */
 function wreathE(cx,cy){const [lt,dk,edge]=METAL.silver;const R=13.6;let o='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+edge+'" stroke-width="3.6" />';
  o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+dk+'" stroke-width="2.2"/>';
@@ -472,7 +482,8 @@ function glyphSVG(t,cx,dev,id){const cy=RH/2;const def=DEVTYPES.find(d=>d[0]===t
  if(def[2]==="star"){const r=starSize(metal,dev,id);return {w:r*1.9+1.5,svg:facetStar(cx,cy+r*0.095,r,metal)};}
  if(def[2]==="oak")return {w:37,svg:oakCluster(cx,cy,metal)};
  if(t==="wreathE")return {w:34,svg:wreathE(cx,cy)};
- if(t==="battleE"||t==="expertE")return {w:17,svg:blockE(cx,cy,23)};
+ if(t==="battleE")return {w:BATTLE_E_H*E_BATTLE.w/E_BATTLE.h+1.6,svg:awardsE("battle",cx,cy,BATTLE_E_H)};
+ if(t==="expertE")return {w:EXPERT_E_H*E_EXPERT.w/E_EXPERT.h+1.2,svg:awardsE("expert",cx,cy,EXPERT_E_H)};
  if(def[2]==="arrow")return {w:13,svg:'<path d="M'+cx+' '+(cy-10)+'L'+(cx+6)+' '+(cy+9)+'L'+cx+' '+(cy+5)+'L'+(cx-6)+' '+(cy+9)+'Z" fill="'+f+'" stroke="'+s+'" stroke-width="0.5"/>'};
  if(def[2]==="hg")return {w:13,svg:'<path d="M'+(cx-5.5)+' '+(cy-9)+'H'+(cx+5.5)+'L'+(cx+1)+' '+cy+'L'+(cx+5.5)+' '+(cy+9)+'H'+(cx-5.5)+'L'+(cx-1)+' '+cy+'Z" fill="'+f+'" stroke="'+s+'" stroke-width="0.5"/>'};
  return {w:16,svg:'<text x="'+cx+'" y="'+(cy+8)+'" font-family="Georgia, serif" font-weight="700" font-size="23" text-anchor="middle" fill="'+f+'" stroke="'+s+'" stroke-width="0.6">'+(def[4]||"E")+'</text>'};}
@@ -1069,10 +1080,14 @@ function headerSummaryParas(){const W=true;const br=S.branch;const bname=BRANCH_
  const fw=rack.filter(it=>(AWC.awards[it.id]||{}).foreignWar);
  if(fw.length){const items=fw.map(it=>{const st=(AWC.awards[it.id]||{}).stars==="campaign"?campStars(it.dev):0;return "the "+AW[it.id].name.replace(/\s*\(.*\)$/,"")+(st?" with "+nWord(st,W)+" campaign "+(st===1?"star":"stars"):"");});
   out.push((fw.length===1?"The campaign medal for service in foreign wars and operations is ":"Campaign medals for service in foreign wars and operations include ")+joinAnd(items)+".");}
- const nc=parseInt(S.specCount)||0,sc=parseInt(S.schools)||0,ed=[];
- if(nc>0)ed.push(nWord(nc,W)+" "+specPlural(br,nc));
- if(sc>0)ed.push(nWord(sc,W)+" military "+(sc===1?"school or course":"schools and courses"));
- if(ed.length){const pron=S.pronoun==="her"?"She":S.pronoun==="their"?"They":"He";out.push(pron+" completed "+joinAnd(ed)+".");}
+ const nc=parseInt(S.specCount)||0,sc=parseInt(S.schools)||0;
+ if(nc>0||sc>0){const pron=S.pronoun==="her"?"She":S.pronoun==="their"?"They":"He";
+  const sch=sc>0?nWord(sc,W)+" military "+(sc===1?"school or course":"schools and courses"):"";
+  const spc=nc>0?nWord(nc,W)+" "+specPlural(br,nc):"";
+  // schools first, then specialty codes earned
+  if(sc>0&&nc>0)out.push(pron+" completed "+sch+", earning "+spc+".");
+  else if(sc>0)out.push(pron+" completed "+sch+".");
+  else out.push(pron+" earned "+spc+".");}
  return [out.join(" ")];}
 function summaryText(){if(S.summaryOn===false||!S.counters||!hasRecord())return [];const paras=summaryParas(true,{gc:true,rank:true}).map(s=>(s||"").trim()).filter(Boolean);return paras.length>1?paras.slice(0,-1):paras;}
 let COMPACTUSED=false,ROWPLAN=null,ROWFORCE="",STAGE_PREV=0,RIGHTMODE="stack",RIGHTNOTE="",ROWINFO=null,STAGEW=0,STAGEPAD=0;let PHOTO_PX=900,PHOTO_AUTO=true,ROWCLEAR=false,LAYOUT="row",LAYNOTE="",STAGE_NEED=0,FITSLACK=0,STAGEOVR="",MODENOTE="",PHOTONOTE="";let P1SUMNOTE="",HDRNOTE="",HDRINFO=null,HDRON_LAST=false;
