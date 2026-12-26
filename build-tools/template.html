@@ -130,11 +130,15 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 #measure{position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden}
 
-body.plate-p14 .pages,body.plate-l14 .pages{width:auto}
+body.plate-p14 .pages,body.plate-l14 .pages,body.plate-tp .pages,body.plate-tl .pages{width:auto}
 body.plate-p14 #page-1-plate{width:11in;height:14in}
 body.plate-p14 #page-1-plate svg{width:11in;height:14in}
 body.plate-l14 #page-1-plate{width:14in;height:11in}
 body.plate-l14 #page-1-plate svg{width:14in;height:11in}
+body.plate-tp #page-1-plate{width:11in;height:17in}
+body.plate-tp #page-1-plate svg{width:11in;height:17in}
+body.plate-tl #page-1-plate{width:17in;height:11in}
+body.plate-tl #page-1-plate svg{width:17in;height:11in}
 body.plate-p14 #page-2,body.plate-l14 #page-2{width:8.5in;min-height:14in}
 @page{size:8.5in 11in;margin:0}
 @page plate{size:8.5in 11in;margin:0}
@@ -154,7 +158,7 @@ body.plate-p14 #page-2,body.plate-l14 #page-2{width:8.5in;min-height:14in}
  body.exp-p2 #page-1-plate{display:none!important}
  body.exp-p1 #page-1-plate{break-after:auto;page-break-after:auto}
  /* Screen-only Legal preview sizing (body.plate-p14/l14 #page-2) is more specific than #page-2 above; reset it for print so Pages 2+ fill the notes page content box instead of overflowing it (which made Chromium shrink the whole document, plate included). */
- body.plate-p14 #page-2,body.plate-l14 #page-2{width:auto;min-height:0}
+ body.plate-p14 #page-2,body.plate-l14 #page-2,body.plate-tp #page-2,body.plate-tl #page-2{width:auto;min-height:0}
 }
 details.group[hidden]{display:none!important}
 .toolbadge{align-self:flex-start;font-size:.6rem;color:#94a3b8;border:1px solid #334155;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
@@ -171,7 +175,7 @@ details.group[hidden]{display:none!important}
 <div class="btnrow"><button id="btnSave">Save JSON</button><button id="btnLoadJson">Load JSON</button><button id="btnBlank">Blank</button><button id="btnPreset">Load sample rack</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div>
 
 <details class="group"><summary>Branch</summary><div class="gbody">
-<label>Plate size<select id="plateSizeSel"><option value="p14">11×14" Portrait · Pages 2+ Legal</option><option value="l14">11×14" Landscape · Pages 2+ Legal</option><option value="letter">8.5×11" Letter</option></select></label>
+<label>Plate size<select id="plateSizeSel"><option value="p14">11×14" Portrait · Pages 2+ Legal</option><option value="l14">11×14" Landscape · Pages 2+ Legal</option><option value="tp">11×17" Portrait · Pages 2+ Letter</option><option value="tl">11×17" Landscape · Pages 2+ Letter</option><option value="letter">8.5×11" Letter</option></select></label>
 <label>Service branch<select id="branch"><option value="NAVY">Navy</option><option value="ARMY">Army</option><option value="USMC">Marine Corps</option><option value="USAF">Air Force</option><option value="USSF">Space Force</option><option value="USCG">Coast Guard</option></select></label>
 </div></details>
 
@@ -771,8 +775,17 @@ function customRank(){const g=S.slots.collar;return !!(g&&g.src&&!g.preset);}
 function loadRank(path){if(RANKCACHE[path])return RANKCACHE[path].ready;const c=RANKCACHE[path]={};
  const size=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok((im.naturalWidth/im.naturalHeight)||1);im.onerror=no;im.src=src;});
  c.ready=fetch(path).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob();}).then(b=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(new Blob([b],{type:"image/svg+xml"}));}))
-  .catch(()=>{c.external=true;return path;}).then(src=>size(src).then(ar=>{c.src=src;c.ar=ar;})).catch(()=>{c.failed=true;}).then(()=>{render();});
+  .catch(()=>{c.external=true;return path;}).then(src=>size(src).then(ar=>{c.src=src;c.ar=ar;return rankInk(src);}).then(ink=>{if(ink)c.ink=ink;})).catch(()=>{c.failed=true;}).then(()=>{render();});
  return c.ready;}
+/* Officer and warrant insignia from nametag sit on a shared 1000 x 1000 canvas with wide empty margins (e.g. the USN O-6 eagle inks only ~37% of the width and ~19% of the height). Measure the visible ink so the plate can size the device by its ink, not by the empty canvas. Fractions of the rendered image: [x0,y0,x1,y1]. */
+function rankInk(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const w=Math.max(1,Math.min(1000,im.naturalWidth||1000)),h=Math.max(1,Math.round(w*(im.naturalHeight||1000)/(im.naturalWidth||1000)));const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(im,0,0,w,h);const d=cx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(d[(y*w+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}ok(x1<0?null:[x0/w,y0/h,(x1+1)/w,(y1+1)/h]);}catch(e){ok(null);}};im.onerror=()=>ok(null);im.src=src;});}
+function officerRank(){return /^[OW]-/.test(payGradeKey());}
+/* Place rank art so its visible ink is centred on (cx,cy) and fitted inside maxW x maxH. Returns the <image> markup and the ink rectangle. */
+function rankInkImage(art,cx,cy,maxW,maxH){const b=art.ink,fw=b[2]-b[0],fh=b[3]-b[1],iar=art.ar||1;const inkAR=(fw*iar)/fh;
+ let cw=maxW,ch=cw/inkAR;if(ch>maxH){ch=maxH;cw=ch*inkAR;}
+ const Wi=cw/fw,Hh=ch/fh,ix=cx-(b[0]+b[2])/2*Wi,iy=cy-(b[1]+b[3])/2*Hh;
+ return {svg:'<image class="rankArt rankOfficer" href="'+art.src+'" x="'+ix.toFixed(2)+'" y="'+iy.toFixed(2)+'" width="'+Wi.toFixed(2)+'" height="'+Hh.toFixed(2)+'" preserveAspectRatio="none"/>',x:cx-cw/2,y:cy-ch/2,w:cw,h:ch};}
+function officerInkArt(art){return !!(art&&art.src&&art.ink&&!art.box&&!art.custom&&officerRank());}
 function chiefETBadge(){const I=(typeof ASSETS!=='undefined'&&ASSETS.insignia)||{};return (S.branch==='NAVY'&&payGradeKey()==='E-7'&&isET()&&I.chiefET)||null;}
 function dressLayout(){return ["warfare1","warfare2","warfare3"].some(q=>S.slots[q]&&S.slots[q].src);}
 function rankArt(){const CB=chiefETBadge();if(CB&&!customRank())return {src:CB.src,ar:CB.ar,box:CB.box,chiefET:true};if(customRank()){const g=S.slots.collar;return {src:g.src,ar:g.ar||1,custom:true};}
@@ -816,18 +829,18 @@ $("rankFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)retu
 
 
 /* ===== MC-55: Plate size. 11x14 portrait (default, Pages 2+ Legal 8.5x14), 11x14 landscape (Pages 2+ Legal), 8.5x11 Letter fallback (Pages 2+ Letter). ===== */
-const PLATE_FORMATS={p14:{w:3300,h:4200,css:"11in 14in",notes:"8.5in 14in",cls:"plate-p14",label:"11 × 14 in portrait"},l14:{w:4200,h:3300,css:"14in 11in",notes:"8.5in 14in",cls:"plate-l14",label:"11 × 14 in landscape"},letter:{w:2550,h:3300,css:"8.5in 11in",notes:"8.5in 11in",cls:"",label:"Letter 8.5 × 11 in"}};
+const PLATE_FORMATS={p14:{w:3300,h:4200,css:"11in 14in",notes:"8.5in 14in",cls:"plate-p14",label:"11 × 14 in portrait"},l14:{w:4200,h:3300,css:"14in 11in",notes:"8.5in 14in",cls:"plate-l14",label:"11 × 14 in landscape"},tp:{w:3300,h:5100,css:"11in 17in",notes:"8.5in 11in",cls:"plate-tp",label:"11 × 17 in portrait"},tl:{w:5100,h:3300,css:"17in 11in",notes:"8.5in 11in",cls:"plate-tl",label:"11 × 17 in landscape"},letter:{w:2550,h:3300,css:"8.5in 11in",notes:"8.5in 11in",cls:"",label:"Letter 8.5 × 11 in"}};
 let PLATE_FMT=(function(){try{const q=new URLSearchParams(location.search).get("plate");if(q&&PLATE_FORMATS[q])return q;}catch(e){}return "p14";})();
 function plateDims(){return PLATE_FORMATS[PLATE_FMT]||PLATE_FORMATS.p14;}
 function applyPlateFormat(){const F=plateDims(),svg=$("plate");
  svg.setAttribute("viewBox","0 0 "+F.w+" "+F.h);
- document.body.classList.remove("plate-p14","plate-l14");if(F.cls)document.body.classList.add(F.cls);
+ document.body.classList.remove("plate-p14","plate-l14","plate-tp","plate-tl");if(F.cls)document.body.classList.add(F.cls);
  let st=document.getElementById("platePageStyle");if(!st){st=document.createElement("style");st.id="platePageStyle";document.head.appendChild(st);}
  st.textContent="@page plate{size:"+F.css+";margin:0}@page notes{size:"+F.notes+";margin:.45in .58in .64in .5in}";
  const sel=$("plateSizeSel");if(sel&&sel.value!==PLATE_FMT)sel.value=PLATE_FMT;}
 function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
  const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});const sl=S.slots;const notes=[];
- const LINE="#b7b7b7",PT=300/72,LAND=fmt==="l14";
+ const LINE="#b7b7b7",PT=300/72,LAND=(fmt==="l14"||fmt==="tl");
  const TS=LAND?1.24:1.22; /* type scale versus Letter */
  const LIGHT=(()=>{if(LAND)return false;const rb=S.rack.filter(it=>AW[it.id]).length;const war=["warfare1","warfare2","warfare3"].some(q=>S.slots[q]&&S.slots[q].src);return rb>0&&rb<=6&&!war&&!streamerLayout().n;})();
  let s=defs();
@@ -923,12 +936,27 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
  if(dcount)reg("dates","Dates",NX-I(1.8),dTop0+I(0.08),I(3.6),ny-dTop0);
  /* ---- narrative ---- */
  const paras=narrParas();
- const NBX=G.narr,nbx=I(NBX.x),nby=I(NBX.y),nbw=I(NBX.w),nbh=I(NBX.h);
+ const NBX=G.narr;let nbx=I(NBX.x),nby=I(NBX.y),nbw=I(NBX.w),nbh=I(NBX.h);
+ /* Keep the narrative clear of the name / callsign / Lived / Served block: its bottom is the last baseline plus the descent.
+    The narrative never starts higher than its designed position; when pushed down it may grow into free space below, but not into the decorations. */
+ let narrLimit=Infinity, narrInset=false;
+ {const lastSz=dcount?k(16.47)*TS:csText?k(13.87)*TS:k(19.19)*TS;const blockBot=ny+0.24*lastSz;const want=blockBot+I(0.22);
+  const stmN=streamerLayout().n;
+  if(LAND)narrLimit=I(G.footY)-I(0.16);
+  else if(LIGHT)narrLimit=I(G.tributeY)-I(0.30);
+  else narrLimit=I(G.deco.top)-I(0.08);
+  if(want>nby){const nbBot=nby+nbh;nby=want;
+   let lim=narrLimit;
+   if(!LAND&&!LIGHT&&stmN)lim=I(G.deco.top)+I(1.05); /* streamers hug the side edges; the centre above the rack stays clear */
+   const bot=Math.max(nbBot,Math.min(lim,nby+nbh));
+   nbh=Math.max(I(0.40),bot-nby);}}
  const wrapN=(pt,wide)=>{const size=pt*300/72,lh=size*(LIGHT?1.34:1.26),linesN=[];paras.forEach(para=>{let cur="";para.split(/\s+/).filter(Boolean).forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(!cur||tw(tt,size,F_SERIF,400,"")<=wide)cur=tt;else{linesN.push(cur);cur=wd;}});if(cur)linesN.push(cur);});
   return {lines:linesN,size,lh,pt,h:linesN.length?(linesN.length-1)*lh+size*1.25:0};};
  if(S.guides)s+=rectO(nbx,nby,nbw,nbh,"none","narrBox");
+ let narrEnd=null;
  if(paras.length){const wide=nbw-I(0.2),PTS=LIGHT?[20,19.5,19,18.5,18,17.5,17,16]:LAND?[16,15.5,15,14.5,14,13.5,13,12.5,12,11]:[18,17.5,17,16.5,16,15.5,15,14,13,12];
   const NL=PTS.map(p=>wrapN(p,wide)).find(L=>L.h<=nbh)||wrapN(PTS[PTS.length-1],wide);
+  narrEnd=nby+I(0.04)+NL.h; /* bottom of the rendered narrative block */
   SPLITINFO={min:nbh/300,max:nbh/300,val:nbh/300,auto:true,pt:NL.pt,lines:NL.lines.length};
   NL.lines.forEach((l,i)=>{s+=T(nbx+I(0.1),nby+I(0.04)+NL.size*0.93+i*NL.lh,l,{size:NL.size,fam:F_SERIF,w:400,fill:"#000000",anc:"start"});});
   reg("narrative","Narrative",nbx,nby,nbw,Math.min(nbh,NL.h+I(0.1)));
@@ -961,6 +989,8 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
  s+="<!--/foot-->";
  /* ---- decorations: streamers, dress-uniform stack at full regulation size, rank / rating badge ---- */
  const STM=streamerLayout();
+ /* Portrait: the narrative keeps its full margin width. When the rendered narrative (pushed down by a callsign, or simply long) reaches into the decorations band, start that band, streamers included, cleanly below the last narrative line. */
+ if(!LAND&&!LIGHT&&narrEnd!==null){const need=(narrEnd+I(0.16))/U;if(need>G.deco.top)G.deco.top=Math.min(need,G.deco.bot-1.2);}
  const dTop=I(G.deco.top),dBot=I(G.deco.bot),dH=dBot-dTop;
  let stmSide=0,stmTh=0,stmGap=0;
  if(STM.n){stmTh=I(G.stm.th);stmGap=I(G.stm.gap);stmSide=STM.per*stmTh+(STM.per-1)*stmGap;}
@@ -1007,8 +1037,9 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
   const uTop=dTop+(dH-unitH)/2;
   let yb=uTop;
   if(art&&art.src){const ar=art.ar||1;let rhh=rankH,rww=rhh*ar;if(rww>I(3.0)){rww=I(2.6);rhh=rww/ar;}
-   s+='<image class="rankArt" href="'+art.src+'" x="'+(W/2-rww/2).toFixed(1)+'" y="'+(uTop+(rankH-rhh)/2).toFixed(1)+'" width="'+rww.toFixed(1)+'" height="'+rhh.toFixed(1)+'" preserveAspectRatio="xMidYMid meet"/>';
-   reg("rank","Rank insignia",W/2-rww/2,uTop+(rankH-rhh)/2,rww,rhh,"center");yb=uTop+rankH+gapRR;}
+   if(officerInkArt(art)){const RI=rankInkImage(art,W/2,uTop+rankH/2,I(1.40),rankH);s+=RI.svg;reg("rank","Rank insignia",RI.x,RI.y,RI.w,RI.h,"center");}
+   else{s+='<image class="rankArt" href="'+art.src+'" x="'+(W/2-rww/2).toFixed(1)+'" y="'+(uTop+(rankH-rhh)/2).toFixed(1)+'" width="'+rww.toFixed(1)+'" height="'+rhh.toFixed(1)+'" preserveAspectRatio="xMidYMid meet"/>';
+   reg("rank","Rank insignia",W/2-rww/2,uTop+(rankH-rhh)/2,rww,rhh,"center");}yb=uTop+rankH+gapRR;}
   let x=W/2-rowW/2;const seen=new Set();
   ribs.forEach(it=>{const a=AW[it.id];s+=ribbonSVG(a,it.dev,x,yb,rw,rh);if(!seen.has(it.id)){reg("aw-"+it.id,a.name,x,yb,rw,rh,"center");seen.add(it.id);}x+=rw+rg;});
   DECOINFO={k:1,kmax:1,kmin:DECO_KMIN,auto:true,mode:"ribbons",per:1,rowIn:rh/300,overflow:false,light:true};
@@ -1050,6 +1081,9 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
    const ix=BX-(bx[0]+bx[2])/2*Wi,iy=dMid-(bx[1]+bx[3])/2*Hh;
    s+='<image class="rankArt" href="'+art.src+'" x="'+ix.toFixed(2)+'" y="'+iy.toFixed(2)+'" width="'+Wi.toFixed(2)+'" height="'+Hh.toFixed(2)+'" preserveAspectRatio="none"/>';
    reg("rank","Rank insignia",BX-cw/2,dMid-chh/2,cw,chh,"center");
+  }else if(officerInkArt(art)){ /* officer / warrant metal device: size by visible ink (the file canvas is mostly empty), ~1.3 in wide for an O-6 eagle */
+   const RI=rankInkImage(art,BX,dMid,Math.min(I(1.40),COLW+CGAP*0.6),Math.min(I(1.70),dH));s+=RI.svg;
+   reg("rank","Rank insignia",RI.x,RI.y,RI.w,RI.h,"center");
   }else{const rw2=Math.min(I(1.9),COLW);s+='<image class="rankArt" href="'+art.src+'" x="'+(BX-rw2/2)+'" y="'+(dMid-rh2/2)+'" width="'+rw2+'" height="'+rh2+'" preserveAspectRatio="xMidYMid meet"/>';
    reg("rank","Rank insignia",BX-rw2/2,dMid-rh2/2,rw2,rh2,"center");}}
  if(SIDE.length){const gap=k(10);const below=hasBadge;const box=SIDE.map(key=>{const g=sl[key],ar=g.ar||2,maxH=key==="rating"?I(1.3):I(0.8);const w=Math.min(badgeW,maxH*ar);return {key,w,h:w/ar};});
@@ -1242,8 +1276,9 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
     reg("rank","Rank insignia",RX-cw/2,dMid-chh/2,cw,chh,"center");
    }else{
    const RX=DRESS?RCX:LCX;
-   s+='<image class="rankArt" href="'+art.src+'" x="'+(RX-rw/2)+'" y="'+(dMid-rh/2)+'" width="'+rw+'" height="'+rh+'" preserveAspectRatio="xMidYMid meet"/>';
-   reg("rank","Rank insignia",RX-rw/2,dMid-rh/2,rw,rh,"center");}}
+   if(officerInkArt(art)){const RI=rankInkImage(art,RX,dMid,Math.min(k(104),COLW),Math.min(k(124),dH));s+=RI.svg;reg("rank","Rank insignia",RI.x,RI.y,RI.w,RI.h,"center");}
+   else{s+='<image class="rankArt" href="'+art.src+'" x="'+(RX-rw/2)+'" y="'+(dMid-rh/2)+'" width="'+rw+'" height="'+rh+'" preserveAspectRatio="xMidYMid meet"/>';
+   reg("rank","Rank insignia",RX-rw/2,dMid-rh/2,rw,rh,"center");}}}
   else if(S.guides&&!(art&&art.pending)){const GX=DRESS?RCX:LCX;sideLabel(GX,payGradeKey()?["Rank art needed"]:["Rank device"]);reg("rank","Rank insignia",GX-COLW/2,labelY-k(30),COLW,k(44),"center");}}
  if(SIDE.length){const gap=k(10);const box=SIDE.map(key=>{const g=sl[key],ar=g.ar||2,maxH=key==="rating"?k(96):k(58);const w=Math.min(COLW,maxH*ar);return {key,w,h:w/ar};});
   const need=box.reduce((q,b)=>q+b.h,0),f=Math.min(1,(dH-gap*(box.length-1))/need);let y=dMid-(need*f+gap*(box.length-1))/2;
@@ -1711,10 +1746,11 @@ async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S
   put("warfare1","esws","Enlisted Surface Warfare Specialist (ESWS) insignia — the primary warfare device, earned by qualifying in a ship's systems, damage control and warfighting.");
   put("warfare2","exw","Enlisted Expeditionary Warfare Specialist (EXW) insignia — a secondary warfare device, earned by qualifying in expeditionary (shore-based combat support) operations.");}
  /* Sample portrait: head and combination cover framed in the portrait box. */
- {const SP=(ASSETS.images||{}).samplePhoto;if(SP&&SP.src&&S.slots.photo){S.slots.photo.src=SP.src;S.slots.photo.ar=SP.ar||0.671;S.photoZoom=2.5;S.photoOx=0;S.photoOy=0.68;}}
+ {const SP=(ASSETS.images||{}).samplePhoto;if(SP&&SP.src&&S.slots.photo){S.slots.photo.src=SP.src;S.slots.photo.ar=SP.ar||1.0;S.photoZoom=1.08;S.photoOx=0;S.photoOy=0.05;}}
  sortRack();selRack=null;noteSig="";syncInputs();buildChart();render();window.__presetLoaded=true;}
 function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox-builder",v:2,state:S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((S.name||"shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_shadowbox.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);S.layoutY=Object.assign(blankLayoutY(),st.layoutY||{});S.layoutLock=Object.assign(blankLayoutLock(),st.layoutLock||{});delete S.qrMark;delete S.stock;S.guides=false;delete S.showRank;if(typeof S.narrText!=="string")S.narrText=null;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
+ if(S.branch&&BRANCHES[S.branch]){const bb=BRANCHES[S.branch];if(!(st.branchTitle||"").trim())S.branchTitle=bb.title;if(!(st.perspective||"").trim())S.perspective=bb.persp;}
  if(st.rackScale===undefined||st.rackScale==="fit"||st.rackScale==="true")S.rackScale="actual";
  if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ceremony";if(S.silBright===undefined||S.silBright==="")S.silBright=1;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
  S.slots=Object.assign(blankSlots(),st.slots||{});
@@ -1728,7 +1764,7 @@ async function pngDataURL(){if(!customRank()&&rankPath()){await loadRank(rankPat
  const str=new XMLSerializer().serializeToString(svg);const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);
  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("SVG rasterize failed"));img.src=url;});
  const cv=document.createElement("canvas");cv.width=PD.w;cv.height=PD.h;const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,PD.w,PD.h);ctx.drawImage(img,0,0,PD.w,PD.h);return {data:cv.toDataURL("image/png"),fonts:!!css};}
-async function exportPNG(){$("status").textContent="Rendering 300 DPI PNG…";try{const r=await pngDataURL();const a=document.createElement("a");a.download=((S.name||"Memorial_Shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_Page1_300DPI_"+({p14:"11x14",l14:"14x11",letter:"8.5x11"}[PLATE_FMT]||"11x14")+".png";a.href=r.data;a.click();$("status").textContent="PNG saved"+(r.fonts?" (webfonts embedded)":" (offline: system serif fallback — use Vector PDF for exact fonts)");}catch(e){$("status").textContent="PNG export failed: "+e.message;}}
+async function exportPNG(){$("status").textContent="Rendering 300 DPI PNG…";try{const r=await pngDataURL();const a=document.createElement("a");a.download=((S.name||"Memorial_Shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_Page1_300DPI_"+({p14:"11x14",l14:"14x11",tp:"11x17",tl:"17x11",letter:"8.5x11"}[PLATE_FMT]||"11x14")+".png";a.href=r.data;a.click();$("status").textContent="PNG saved"+(r.fonts?" (webfonts embedded)":" (offline: system serif fallback — use Vector PDF for exact fonts)");}catch(e){$("status").textContent="PNG export failed: "+e.message;}}
 window.__pngTest=async()=>{const r=await pngDataURL();return {len:r.data.length,fonts:r.fonts};};
 /* ---------- view / scaling ---------- */
 function setView(v){view=v;document.body.classList.remove("view-p1","view-p2","view-both");document.body.classList.add("view-"+v);document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.view===v));scalePreview();}
