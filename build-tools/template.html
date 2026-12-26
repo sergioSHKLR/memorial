@@ -522,7 +522,7 @@ function goldFrameSVG(){const k='gf'+(++GOLD_FRAME_SEQ);const art=GOLD_FRAME.rep
 function ribbonInner(a,dev){let s;
  if(a.pending){s='<rect width="'+RW+'" height="'+RH+'" fill="#d9dde3"/><path d="M0 '+RH+'L'+RW+' 0" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="8 6"/><rect x="0.25" y="0.25" width="'+(RW-0.5)+'" height="'+(RH-0.5)+'" fill="none" stroke="#7b8794" stroke-width="0.5"/>'; }
  else s=a.repo&&ASSETS.ribbons[a.id]?ASSETS.ribbons[a.id]:stripesSVG(a)+'<rect x="0.25" y="0.25" width="'+(RW-0.5)+'" height="'+(RH-0.5)+'" fill="none" stroke="#000" stroke-opacity="0.55" stroke-width="0.5"/>';
- if(!a.pending)s+=weaveSVG();
+ /* Faux-fabric weave overlay disabled for print (stored in assets/ribbons/weave-mask.svg for later use): ribbons render as flat-fill vector art. */
  if(a.framed)s+=goldFrameSVG();
   dev=dev||{};const gl=glyphs(dev).map(t=>({t}));if(!gl.length)return s;const gap=2;/* Multiple Battle E devices: visible space between letters is about 5x the old visible gap (old slot gap 2 + 1.6 slot padding = 3.6; 5x = 18, so slot gap 16.4) (Sergio). */
  const BATTLE_E_GAP=16.4;const gapAt=i=>(gl[i].t==="battleE"&&gl[i+1].t==="battleE")?BATTLE_E_GAP:gap;
@@ -970,7 +970,7 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
  const DRESS=WAR.length>0;
  const rper=Math.max(1,+S.perRow||3);
  const mkRows=(arr,per)=>{const out=[],n=arr.length;if(!n)return out;per=Math.max(1,per);const first=n%per||per;out.push(arr.slice(0,first));for(let i=first;i<n;i+=per)out.push(arr.slice(i,i+per));return out;};
- const PINW=1.35;
+ const PINW=2.0; /* warfare pin width in ribbon widths: regulation 2.75 in = 2 x a 1-3/8 in ribbon */
  const pinGap=kk=>Math.max(k(6),(2/3)*112.5*kk);
  /* horizontal zones (needed to fit the rack scale) */
  let inL,inR;
@@ -1184,7 +1184,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  let DCX=cx;
  const DGAP=k(10);
  if(DRESS){const rEdge=(inR-COLW)-DGAP;DW=Math.max(k(120),rEdge-inL);DCX=(inL+rEdge)/2;}
- const PINW=1.35; /* warfare pin width in ribbon widths */
+ const PINW=2.0; /* warfare pin width in ribbon widths: regulation 2.75 in = 2 x a 1-3/8 in ribbon */
  const pinGap=kk=>Math.max(k(6),(2/3)*112.5*kk); /* 1/4 in when a ribbon is 3/8 in */
  const pinList=kk=>WAR.map(key=>{const g=sl[key],ar=g.ar||2.9;const w=Math.min(DW*0.8,412.5*kk*PINW);return {key,w,h:w/ar};});
  const pinStack=kk=>{const L=pinList(kk),gap=pinGap(kk),inner=gap*0.45;const up=L.slice(0,1),dn=L.slice(1);
