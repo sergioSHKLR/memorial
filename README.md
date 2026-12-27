@@ -39,7 +39,7 @@ All sections start collapsed. Labels use plain data names.
 `assets/` holds the source graphics the build embeds:
 
 - `folded-flag.svg` — header flag (`folded-flag.png` is the fallback)
-- `united-as-1-honor-guard.png` — sample sponsor mark
+- `honor-guard.png` — sample sponsor mark
 - `silhouettes/` — nine era/branch crops
 - `collar/` — officer collar devices
 - seals and ribbons (kept for the build; seals are not drawn on the current plate)
@@ -63,3 +63,9 @@ The catalog supplies canonical IDs, names, precedence and ribbon recipes. `UNM` 
 ## Version
 
 `build-tools/version.py` holds `APP_VERSION`. Record every release in `CHANGELOG.md`. The version appears in the builder header and on page 2+; it is never printed on the plate.
+
+## License & Notice
+
+- **Code (`HTML`, `CSS`, `JS`, Python build tools):** [PolyForm Noncommercial License 1.0.0](LICENSE) — source-available, attribution required, non-commercial use only, provided as-is with no warranty.
+- **Original Artwork, Templates & Documentation:** [CC BY-NC-SA 4.0](LICENSE-ASSETS) — attribution required, non-commercial, ShareAlike.
+- **Attribution, At-Cost Sponsorship Permission & Disclaimers:** See [NOTICE](NOTICE). Keepsakes may be provided to veteran families free or strictly at cost via sponsorship, with no commercial resale or markup. *Commemorative keepsake, not an official or government document.*

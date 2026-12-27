@@ -40,11 +40,11 @@ if os.path.exists(_spp):
     from PIL import Image as _SP
     _im=_SP.open(_spp)
     imgs['samplePhoto']={'src':uri(_spp),'ar':_im.width/_im.height}
-ua1p=os.path.join(ASSET_DIR,'united-as-1-honor-guard.png')
-if os.path.exists(ua1p):
-    from PIL import Image as _UA
-    _im=_UA.open(ua1p)
-    imgs['ua1']={'src':uri(ua1p),'ar':_im.width/_im.height}
+hgp=os.path.join(ASSET_DIR,'honor-guard.png')
+if os.path.exists(hgp):
+    from PIL import Image as _HG
+    _im=_HG.open(hgp)
+    imgs['honorGuard']={'src':uri(hgp),'ar':_im.width/_im.height}
 def embed_png(name,width=None,box=None,quality=92):
     from PIL import Image
     im=Image.open(os.path.join(ASSET_DIR,name)).convert('RGBA')

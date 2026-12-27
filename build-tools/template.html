@@ -216,6 +216,7 @@ details.group[hidden]{display:none!important}
 <div class="silgrid" id="silGrid"></div>
 <label>Brightness <b id="silBrightV"></b><input type="range" min="0" max="1" step="0.01" value="1" data-k="silBright"></label>
 <label>Opacity <b id="silAlphaV"></b><input type="range" min="0" max="1" step="0.01" value="1" data-k="silAlpha"></label>
+<label>Silhouette fade<select id="silFade"><option value="tb">Top → Bottom (100→0)</option><option value="radial">Radial from center (100→0)</option><option value="none">None (flat)</option></select></label>
 </div></details>
 
 <details class="group"><summary>Vertical placement</summary><div class="gbody">
@@ -258,9 +259,9 @@ details.group[hidden]{display:none!important}
 </div></details>
 
 <details class="group"><summary>Footer</summary><div class="gbody">
-<label>Sponsor name<input type="text" data-k="sponsorName" placeholder="United as 1 Honor Guard"></label>
+<label>Sponsor name<input type="text" data-k="sponsorName" placeholder="Vet 2 Vet · vet2vet.shklr.org"></label>
 <label>QR link<input type="text" data-k="qrUrl" placeholder="zs"></label>
-<label>Watermark after “|”<input type="text" data-k="footLine" placeholder="Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy."></label>
+<label>Watermark after “|”<input type="text" data-k="footLine" placeholder="Compiled by a volunteer to honor a veteran and survivors · Not an official document · vet2vet.shklr.org"></label>
 </div></details>
 
 <details class="group"><summary>Page 2 notes</summary><div class="gbody">
@@ -367,7 +368,7 @@ function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("righ
 const DEFAULT_TITLE="Proudly Served in the",TITLE_OLD="In Honor of Faithful Service in the",TITLE_MEM="In Memoriam";
 const TRIBUTE_OLD="On behalf of a grateful community, we honor your selfless service to our nation.",TRIBUTE_DEF="On behalf of a grateful community, we honor his/her selfless service to our country.";
 const APP_VERSION="/*__APP_VERSION__*/";
-const SASH_DEFAULTS={sashOn:true,sashLabel:"In Memoriam",sashFontPt:7.87,sashLetterSpacing:0,sashLabelFill:"#efefef",sashSatinCenter:0.30,sashRidgePeak:0,sashEdgeDark:0};
+const SASH_DEFAULTS={sashOn:true,sashLabel:"In Memoriam",sashFontPt:8.56,sashLetterSpacing:0,sashLabelFill:"#cccccc",sashSatinCenter:105/255,sashRidgePeak:0,sashEdgeDark:0};
 const LAYOUT_BANDS=[["flag","Flag"],["header","Header"],["portrait","Portrait"],["silhouette","Silhouette"],["name","Name"],["narrative","Narrative"],["decorations","Decorations"],["footer","Footer"]];
 function blankLayoutY(){const o={};LAYOUT_BANDS.forEach(([id])=>{o[id]=0;});return o;}
 function blankLayoutLock(){const o={};LAYOUT_BANDS.forEach(([id])=>{o[id]=false;});return o;}
@@ -391,7 +392,7 @@ function buildLayoutYUI(){ensureLayout();const host=$("layoutYUI");if(!host)retu
  const rst=$("btnLayoutReset");if(rst)rst.onclick=()=>{LAYOUT_BANDS.forEach(([id])=>{S.layoutY[id]=0;});buildLayoutYUI();render();};
  const lk=$("btnLayoutLockAll");if(lk)lk.onclick=()=>{LAYOUT_BANDS.forEach(([id])=>{S.layoutLock[id]=true;});buildLayoutYUI();};
  const ul=$("btnLayoutUnlockAll");if(ul)ul.onclick=()=>{LAYOUT_BANDS.forEach(([id])=>{S.layoutLock[id]=false;});buildLayoutYUI();};}
-function blankState(){return {narrText:null,...SASH_DEFAULTS,layoutY:blankLayoutY(),layoutLock:blankLayoutLock(),branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ceremony",silBright:1,silAlpha:1,sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
+function blankState(){return {narrText:null,...SASH_DEFAULTS,layoutY:blankLayoutY(),layoutLock:blankLayoutLock(),branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ceremony",silBright:1,silAlpha:1,silFade:"tb",sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
  tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:false,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true,showRank:true,streamersOn:true,streamerOff:{},streamerText:{}};}
@@ -419,7 +420,7 @@ function sortRack(){S.rack.sort((x,y)=>{const ax=AW[x.id],ay=AW[y.id];if(!ax&&!a
 function tw(str,size,fam,weight,style){const t=$("mtext");t.setAttribute("font-size",size);t.setAttribute("font-family",fam);t.setAttribute("font-weight",weight||400);t.setAttribute("font-style",style||"normal");t.textContent=str;return t.getComputedTextLength();}
 function fit(str,base,max,fam,weight,style,min){let s=base;while(s>(min||14)&&tw(str,s,fam,weight,style)>max)s-=1;return s;}
 const F_TITLE="Cinzel, Georgia, serif",F_SERIF="'EB Garamond', Georgia, serif",F_SANS="Inter, Arial, sans-serif",F_DATE="Montserrat, Arial, sans-serif",F_FOOT="Lato, Arial, sans-serif";
-const LEGAL_DEFAULT="Commemorative keepsake, not an official or government document, not responsible for its accuracy or legitimacy.";
+const LEGAL_DEFAULT="Compiled by a volunteer to honor a veteran and survivors · Not an official document · vet2vet.shklr.org";
 const LEGAL_OLD="Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.";
 function legalLine(){const t=(S.footLine||"").trim();return t&&t!==LEGAL_OLD?t:LEGAL_DEFAULT;}
 const DISC="Commemorative keepsake from the DD-214 provided. Not an official document; we accept no responsibility for its accuracy.";
@@ -773,12 +774,19 @@ function silTone(){const t=silLevel(),h=Math.round(17+(236-17)*t).toString(16).p
 /* Silhouette fade (Sergio, 26 Dec 2026): the figures are tinted dark charcoal and fade vertically from full strength at the heads
    (top of the silhouette band) to nothing at the bottom edge of the portrait, so the lower field stays clean white paper. */
 const SIL_DARK="#1f2937";
+/* Fade choices (Sergio, 26 Dec 2026): "tb" top-to-bottom (default), "radial" from the portrait center, "none" flat charcoal with no mask. */
+function silFadeMode(){return (S.silFade==="radial"||S.silFade==="none")?S.silFade:"tb";}
 function silFadeDefs(sil,x,y,w,h,yTop,yBot){
  const cer=sil.id==="ceremony";
  /* ceremony art is drawn at ~8% alpha; boost its alpha so the heads reach full charcoal. Every band is tinted dark charcoal. */
  const tone=SIL_DARK;
  let d='<filter id="silTint" color-interpolation-filters="sRGB">'+(cer?'<feComponentTransfer in="SourceAlpha" result="silA"><feFuncA type="linear" slope="12.75"/></feComponentTransfer>':'')+'<feFlood flood-color="'+tone+'" result="flood"/><feComposite in="flood" in2="'+(cer?'silA':'SourceAlpha')+'" operator="in"/></filter>';
- d+='<linearGradient id="silFadeG" gradientUnits="userSpaceOnUse" x1="0" y1="'+yTop.toFixed(1)+'" x2="0" y2="'+Math.max(yBot,yTop+1).toFixed(1)+'"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></linearGradient>';
+ const mode=silFadeMode();
+ if(mode==="none")return d;
+ if(mode==="radial"){
+  const cx=x+w/2,cy=y+h*0.45,r=w*0.50;
+  d+='<radialGradient id="silFadeG" gradientUnits="userSpaceOnUse" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(1)+'"><stop offset="0" stop-color="#ffffff"/><stop offset="0.30" stop-color="#ffffff"/><stop offset="0.68" stop-color="#888888"/><stop offset="1" stop-color="#000000"/></radialGradient>';
+ }else d+='<linearGradient id="silFadeG" gradientUnits="userSpaceOnUse" x1="0" y1="'+yTop.toFixed(1)+'" x2="0" y2="'+Math.max(yBot,yTop+1).toFixed(1)+'"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></linearGradient>';
  d+='<mask id="silFade" maskUnits="userSpaceOnUse" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" mask-type="luminance"><rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="url(#silFadeG)"/></mask>';
  return d;}
 /* Warfare / qualification pins: wide wings and badges (aspect >= 2) keep the regulation 2.75 in width (2 ribbon widths).
@@ -858,6 +866,28 @@ function applyPlateFormat(){const F=plateDims(),svg=$("plate");
  let st=document.getElementById("platePageStyle");if(!st){st=document.createElement("style");st.id="platePageStyle";document.head.appendChild(st);}
  st.textContent="@page plate{size:"+F.css+";margin:0}@page notes{size:"+F.notes+";margin:.45in .58in .64in .5in}";
  const sel=$("plateSizeSel");if(sel&&sel.value!==PLATE_FMT)sel.value=PLATE_FMT;}
+/* Shared "In Memoriam" corner sash (larger formats and Letter). Coordinates are Letter design units.
+   pt(x,y) maps a design point to plate units; u = plate units per design unit. No outer outline.
+   Satin: radial #696969 center -> #1d1d1d edge by default; the sash shading sliders still apply. */
+const SASH_STITCHES=[[378.846,138.894],[373.461,144.279],[368.076,149.664],[362.691,155.048],[357.306,160.433],[351.922,165.818],[346.537,171.203],[341.152,176.588],[335.767,181.973],[330.382,187.358],[324.997,192.742],[319.612,198.127],[314.228,203.512],[347.958,140.598],[342.574,145.983],[337.189,151.368],[331.804,156.753],[326.419,162.138],[321.034,167.523],[315.649,172.907]];
+const SASH_SPARK=["M-0.6676 0.0223C-0.6551 -0.3461 -0.3462 -0.6550 0.0223 -0.6676Q0.6895 -0.6904 1.3795 -1.3803Q0.6895 -0.6904 0.6667 -0.0232C0.6542 0.3453 0.3453 0.6542 -0.0232 0.6667C-0.3917 0.6793 -0.6802 0.3908 -0.6676 0.0223Z","M0.6677 -0.0223C0.6551 0.3462 0.3462 0.6551 -0.0223 0.6677Q-0.6895 0.6904 -1.3794 1.3804Q-0.6895 0.6904 -0.6667 0.0232C-0.6541 -0.3452 -0.3452 -0.6541 0.0232 -0.6667C0.3917 -0.6793 0.6802 -0.3908 0.6677 -0.0223Z"];
+function drawMemoriamSash(pt,u,maxW){
+ const num=(key,lo,hi)=>{const v=parseFloat(S[key]);return Math.max(lo,Math.min(hi,isFinite(v)?v:SASH_DEFAULTS[key]));};
+ const satC=num("sashSatinCenter",0,0.6),ridge=num("sashRidgePeak",0,0.4),edge=num("sashEdgeDark",0,0.8);
+ const xy=(x,y)=>{const p=pt(x,y);return p[0].toFixed(2)+" "+p[1].toFixed(2);};
+ const rib="M"+xy(312.42,172.71)+"L"+xy(348.57,136.55)+"L"+xy(384.73,136.55)+"L"+xy(312.42,208.86)+"Z";
+ const gc=pt(348.57,172.7),a1=pt(330.5,154.6),a2=pt(348.6,172.7);
+ clips+='<radialGradient id="memG" gradientUnits="userSpaceOnUse" cx="'+gc[0].toFixed(2)+'" cy="'+gc[1].toFixed(2)+'" r="'+(51.13*u).toFixed(2)+'"><stop offset="0" stop-color="'+grayHex(satC)+'"/><stop offset="1" stop-color="#1d1d1d"/></radialGradient>';
+ const across=(id,stops)=>'<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+a1[0].toFixed(2)+'" y1="'+a1[1].toFixed(2)+'" x2="'+a2[0].toFixed(2)+'" y2="'+a2[1].toFixed(2)+'">'+stops.map(([o,c,a])=>'<stop offset="'+o+'" stop-color="'+c+'" stop-opacity="'+a.toFixed(3)+'"/>').join("")+'</linearGradient>';
+ let o='<path class="photoRibbon" d="'+rib+'" fill="url(#memG)" stroke="none"/>';
+ if(ridge){clips+=across("memRidge",[[0,"#ffffff",0],[0.5,"#ffffff",ridge],[1,"#ffffff",0]]);o+='<path d="'+rib+'" fill="url(#memRidge)" stroke="none"/>';}
+ if(edge){clips+=across("memEdge",[[0,"#000000",edge],[0.18,"#000000",0],[0.82,"#000000",0],[1,"#000000",edge]]);o+='<path d="'+rib+'" fill="url(#memEdge)" stroke="none"/>';}
+ SASH_STITCHES.forEach(([x,y])=>{const p=pt(x,y);o+='<g class="sashStitch" transform="translate('+p[0].toFixed(2)+' '+p[1].toFixed(2)+') scale('+u.toFixed(5)+')"><path fill="#d9d9d9" d="'+SASH_SPARK[0]+'"/><path fill="#d9d9d9" d="'+SASH_SPARK[1]+'"/></g>';});
+ const lab=String(S.sashLabel||"").trim()||SASH_DEFAULTS.sashLabel,lsD=num("sashLetterSpacing",0,2)*(96/72),ls=lsD*u;
+ let szD=num("sashFontPt",4,10)*(96/72);while(szD*u>4*KK && tw(lab,szD*u,F_SERIF,400,"italic")+lab.length*ls>maxW)szD-=0.5/u;
+ const c=pt(339.535,163.6675);
+ o+='<g transform="translate('+c[0].toFixed(2)+' '+c[1].toFixed(2)+') rotate(-45)">'+T(0,3.63*u,lab,{size:szD*u,fam:F_SERIF,w:400,st:"italic",fill:S.sashLabelFill||SASH_DEFAULTS.sashLabelFill,ls:ls||0})+'</g>';
+ return o;}
 function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
  const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});const sl=S.slots;const notes=[];
  const LINE="#b7b7b7",PT=300/72,LAND=(fmt==="l14"||fmt==="tl");
@@ -902,7 +932,7 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
  const sil=silList.find(x=>x.id===S.silhouette);
  if(sil&&sil.src){const sx=I(G.sil.x),sy=I(G.sil.y),sw=I(G.sil.w),sh=I(G.sil.h);
   clips+=silFadeDefs(sil,sx,sy,sw,sh,sy,I(G.photo.y+G.photo.h));
-  s+='<image class="silBand" href="'+sil.src+'" x="'+sx.toFixed(1)+'" y="'+sy.toFixed(1)+'" width="'+sw.toFixed(1)+'" height="'+sh.toFixed(1)+'" preserveAspectRatio="'+(sil.id==="ceremony"?"none":"xMidYMax meet")+'" filter="url(#silTint)" mask="url(#silFade)" opacity="'+silAlpha().toFixed(3)+'"/>';
+  s+='<image class="silBand" href="'+sil.src+'" x="'+sx.toFixed(1)+'" y="'+sy.toFixed(1)+'" width="'+sw.toFixed(1)+'" height="'+sh.toFixed(1)+'" preserveAspectRatio="'+(sil.id==="ceremony"?"none":"xMidYMax meet")+'" filter="url(#silTint)"'+(silFadeMode()==="none"?'':' mask="url(#silFade)"')+' opacity="'+silAlpha().toFixed(3)+'"/>';
   reg("silhouette",sil.label||"Silhouette",sx,sy,sw,sh);}
  /* pale gray lower panel removed: the field below the portrait is clean white paper */
  /* ---- folded flag ---- */
@@ -927,19 +957,7 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
  s+=rectO(px0,py0,pw,ph,"none","photoFrame");
  reg("photo","Portrait",px0,py0,pw,ph,"center");
  if(S.sashOn!==false){const ps=pw/k(192); /* same corner ribbon as Letter, scaled with the photo */
-  const Q=(x,y)=>(px0+(x-311.98)*KK*ps).toFixed(2)+" "+(py0+(y-136.03)*KK*ps).toFixed(2);
-  const num=(key,lo,hi)=>{const v=parseFloat(S[key]);return Math.max(lo,Math.min(hi,isFinite(v)?v:SASH_DEFAULTS[key]));};
-  const satC=num("sashSatinCenter",0,0.6),ridge=num("sashRidgePeak",0,0.4),edge=num("sashEdgeDark",0,0.8);
-  const rib="M"+Q(312.42,172.71)+"L"+Q(348.57,136.55)+"L"+Q(384.73,136.55)+"L"+Q(312.42,208.86)+"Z";
-  clips+='<radialGradient id="memG" gradientUnits="userSpaceOnUse" cx="'+(px0+(348.57-311.98)*KK*ps)+'" cy="'+(py0+(172.7-136.03)*KK*ps)+'" r="'+k(51.13)*ps+'"><stop offset="0" stop-color="'+grayHex(satC)+'"/><stop offset="1" stop-color="#000000"/></radialGradient>';
-  const across=(id,stops)=>'<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+(px0+(330.5-311.98)*KK*ps)+'" y1="'+(py0+(154.6-136.03)*KK*ps)+'" x2="'+(px0+(348.6-311.98)*KK*ps)+'" y2="'+(py0+(172.7-136.03)*KK*ps)+'">'+stops.map(([o,c,a])=>'<stop offset="'+o+'" stop-color="'+c+'" stop-opacity="'+a.toFixed(3)+'"/>').join("")+'</linearGradient>';
-  s+='<path class="photoRibbon" d="'+rib+'" fill="url(#memG)" stroke="'+LINE+'" stroke-width="'+k(1)*ps+'" stroke-linejoin="round"/>';
-  if(ridge){clips+=across("memRidge",[[0,"#ffffff",0],[0.5,"#ffffff",ridge],[1,"#ffffff",0]]);s+='<path d="'+rib+'" fill="url(#memRidge)"/>';}
-  if(edge){clips+=across("memEdge",[[0,"#000000",edge],[0.18,"#000000",0],[0.82,"#000000",0],[1,"#000000",edge]]);s+='<path d="'+rib+'" fill="url(#memEdge)"/>';}
-  s+='<path d="M'+Q(312.67,175.34)+'L'+Q(351.86,136.16)+'M'+Q(312.93,205.11)+'L'+Q(381.78,136.26)+'" fill="none" stroke="'+LINE+'" stroke-width="'+k(1)*ps+'" stroke-dasharray="'+k(4)*ps+' '+k(3)*ps+'"/>';
-  const lab=String(S.sashLabel||"").trim()||SASH_DEFAULTS.sashLabel,ls=num("sashLetterSpacing",0,2)*PT;
-  let sz=num("sashFontPt",4,10)*PT*ps;while(sz>k(4)&&tw(lab,sz,F_SERIF,400,"")+lab.length*ls>k(66)*ps)sz-=0.5;
-  s+='<g transform="translate('+Q(339.5,165.4)+') rotate(-45)">'+T(0,k(3.5)*ps,lab,{size:sz,fam:F_SERIF,w:400,fill:S.sashLabelFill||SASH_DEFAULTS.sashLabelFill,ls:ls||0})+'</g>';
+  s+=drawMemoriamSash((x,y)=>[px0+(x-311.98)*KK*ps,py0+(y-136.03)*KK*ps],KK*ps,k(66)*ps);
   reg("memoriam","In Memoriam ribbon",px0,py0+pw*0.12,pw*0.25,pw*0.25,"center");}
  /* ---- name and dates ---- */
  const NX=I(G.nameX);
@@ -1169,7 +1187,7 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  const silDy=Math.max(-150,Math.min(150,layoutDy("silhouette")));
  if(sil&&sil.src){const silX=k(26.69),silY=k(268.54)+silDy,silW=k(762.65),silH=k(137.78);
   clips+=silFadeDefs(sil,silX,silY,silW,silH,silY,pbot+Math.max(-150,Math.min(150,layoutDy("portrait"))));
-  s+='<image class="silBand" href="'+sil.src+'" x="'+silX.toFixed(1)+'" y="'+silY.toFixed(1)+'" width="'+silW.toFixed(1)+'" height="'+silH.toFixed(1)+'" preserveAspectRatio="'+(sil.id==="ceremony"?"none":"xMidYMax meet")+'" filter="url(#silTint)" mask="url(#silFade)" opacity="'+silAlpha().toFixed(3)+'"/>';
+  s+='<image class="silBand" href="'+sil.src+'" x="'+silX.toFixed(1)+'" y="'+silY.toFixed(1)+'" width="'+silW.toFixed(1)+'" height="'+silH.toFixed(1)+'" preserveAspectRatio="'+(sil.id==="ceremony"?"none":"xMidYMax meet")+'" filter="url(#silTint)"'+(silFadeMode()==="none"?'':' mask="url(#silFade)"')+' opacity="'+silAlpha().toFixed(3)+'"/>';
   reg("silhouette",sil.label||"Silhouette",silX,silY,silW,k(393.86)+silDy-silY);}
   /* pale gray lower panel removed: the field below the portrait is clean white paper */
  {const m=bandStart();if(typeof ASSETS!=="undefined"&&ASSETS.flag&&ASSETS.flag.src){
@@ -1196,19 +1214,8 @@ function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIO
  s+=rectO(px0,py0,pw,ph,"none","photoFrame");
  reg("photo","Portrait",px0,py0,pw,ph,"center");
  /* "In Memoriam" mourning sash, adjustable from the sidebar; defaults match the reference certificate. */
- if(S.sashOn!==false){const P=(x,y)=>k(x).toFixed(2)+" "+k(y).toFixed(2);
-  const num=(key,lo,hi)=>{const v=parseFloat(S[key]);return Math.max(lo,Math.min(hi,isFinite(v)?v:SASH_DEFAULTS[key]));};
-  const satC=num("sashSatinCenter",0,0.6),ridge=num("sashRidgePeak",0,0.4),edge=num("sashEdgeDark",0,0.8);
-  const rib="M"+P(312.42,172.71)+"L"+P(348.57,136.55)+"L"+P(384.73,136.55)+"L"+P(312.42,208.86)+"Z";
-  clips+='<radialGradient id="memG" gradientUnits="userSpaceOnUse" cx="'+k(348.57)+'" cy="'+k(172.7)+'" r="'+k(51.13)+'"><stop offset="0" stop-color="'+grayHex(satC)+'"/><stop offset="1" stop-color="#000000"/></radialGradient>';
-  const across=(id,stops)=>'<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+k(330.5)+'" y1="'+k(154.6)+'" x2="'+k(348.6)+'" y2="'+k(172.7)+'">'+stops.map(([o,c,a])=>'<stop offset="'+o+'" stop-color="'+c+'" stop-opacity="'+a.toFixed(3)+'"/>').join("")+'</linearGradient>';
-  s+='<path class="photoRibbon" d="'+rib+'" fill="url(#memG)" stroke="'+LINE+'" stroke-width="'+k(1)+'" stroke-linejoin="round"/>';
-  if(ridge){clips+=across("memRidge",[[0,"#ffffff",0],[0.5,"#ffffff",ridge],[1,"#ffffff",0]]);s+='<path d="'+rib+'" fill="url(#memRidge)"/>';}
-  if(edge){clips+=across("memEdge",[[0,"#000000",edge],[0.18,"#000000",0],[0.82,"#000000",0],[1,"#000000",edge]]);s+='<path d="'+rib+'" fill="url(#memEdge)"/>';}
-  s+='<path d="M'+P(312.67,175.34)+'L'+P(351.86,136.16)+'M'+P(312.93,205.11)+'L'+P(381.78,136.26)+'" fill="none" stroke="'+LINE+'" stroke-width="'+k(1)+'" stroke-dasharray="'+k(4)+' '+k(3)+'"/>';
-  const lab=String(S.sashLabel||"").trim()||SASH_DEFAULTS.sashLabel,ls=num("sashLetterSpacing",0,2)*PT;
-  let sz=num("sashFontPt",4,10)*PT;while(sz>k(4)&&tw(lab,sz,F_SERIF,400,"")+lab.length*ls>k(66))sz-=0.5;
-  s+='<g transform="translate('+P(339.5,165.4)+') rotate(-45)">'+T(0,k(3.5),lab,{size:sz,fam:F_SERIF,w:400,fill:S.sashLabelFill||SASH_DEFAULTS.sashLabelFill,ls:ls||0})+'</g>';
+ if(S.sashOn!==false){ /* "In Memoriam" mourning sash, adjustable from the sidebar; defaults match the reference sash. */
+  s+=drawMemoriamSash((x,y)=>[k(x),k(y)],KK,k(66));
   reg("memoriam","In Memoriam ribbon",k(312),k(160),k(46),k(46),"center");}
  bandEnd("portrait",mPort,-150,150);
  /* Name and dates, on the gray panel */
@@ -1650,7 +1657,6 @@ function renderPage2(){const p2=$("page-2");const back=document.body.classList.c
  h+='<div class="mapwrap"><div class="mapbox" id="mapbox"></div><div class="key"><div class="keytitle">Key to the plate</div>'+REGIONS.map(r=>'<a href="#exp-'+r.num+'"><b>'+r.num+'</b><span>'+esc(r.title)+'</span></a>').join("")+'</div></div>';
  {const sp=summaryText();if(sp.length)h+='<div class="summary" id="service-summary"><h3>Service Summary</h3>'+sp.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';}
  h+='<div class="exps">'+REGIONS.map(r=>'<div class="exp" id="exp-'+r.num+'">'+back+'<h3><span class="num">'+r.num+'</span>'+esc(r.title)+'</h3><p>'+esc(noteFor(r))+'</p></div>').join("")+'</div>';
- h+='<div class="p2foot">Numbers refer to the map above. '+(typeof S.narrText==="string"?"The narrative was edited by the preparer.":"The narrative is extracted from the DD-214.")+' A family note is added after an award description and does not replace it.</div>';
  h+=notesFoot();
  p2.innerHTML=h;$("mapbox").appendChild(cloneForMap());}
 /* ---------- Google preset color picker ---------- */
@@ -1697,7 +1703,7 @@ function updateInsigniaUI(){}
 function buildSilPicker(){const host=$("silGrid");if(!host)return;const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
  host.innerHTML=list.map(s=>'<button type="button" data-sil="'+s.id+'" class="'+(S.silhouette===s.id?"on":"")+'">'+(s.src?'<span class="silswatch"><img alt="" src="'+s.src+'"></span>':'')+'<span>'+esc(s.label)+'</span></button>').join("")+'<button type="button" data-sil="" class="'+(S.silhouette?"":"on")+'"><span>None</span></button>';
  host.querySelectorAll("[data-sil]").forEach(b=>b.onclick=()=>{S.silhouette=b.dataset.sil;buildSilPicker();render();});}
-function syncInputs(){const scl=$("specCountLbl");if(scl)scl.textContent=(({NAVY:"NEC",USCG:"NEC",ARMY:"MOS",USMC:"MOS",USAF:"AFSC",USSF:"AFSC"})[S.branch]||"NEC / AFSC / MOS")+" count (Block 11)";Object.keys(SASH_DEFAULTS).forEach(k=>{if(S[k]===undefined)S[k]=SASH_DEFAULTS[k];});ensureLayout();if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});buildLayoutYUI();updateSashUI();const br=$("branch");if(br)br.value=S.branch;const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();buildCounters();buildSlots();buildRack();buildPickers();updateStripeUI();buildSilPicker();updateSponsorUI();updateInsigniaUI();}
+function syncInputs(){const scl=$("specCountLbl");if(scl)scl.textContent=(({NAVY:"NEC",USCG:"NEC",ARMY:"MOS",USMC:"MOS",USAF:"AFSC",USSF:"AFSC"})[S.branch]||"NEC / AFSC / MOS")+" count (Block 11)";Object.keys(SASH_DEFAULTS).forEach(k=>{if(S[k]===undefined)S[k]=SASH_DEFAULTS[k];});ensureLayout();if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});buildLayoutYUI();updateSashUI();const br=$("branch");if(br)br.value=S.branch;const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();buildCounters();buildSlots();buildRack();buildPickers();updateStripeUI();buildSilPicker();{const sf=$("silFade");if(sf)sf.value=silFadeMode();}updateSponsorUI();updateInsigniaUI();}
 function buildCounters(){const host=$("counterUI");if(!host||!S.counters)return;const L=[["active","Active (12c)"],["prior","Prior active (12d)"],["foreign","Foreign (12f)"],["sea","Sea (12g)"]];
  host.innerHTML=L.map(([k,l])=>'<div class="row4" style="align-items:end"><span class="hint" style="align-self:center">'+l+'</span>'+["y","m","d"].map(f=>'<label>'+{y:"Years",m:"Months",d:"Days"}[f]+'<input type="number" min="0" data-c="'+k+'.'+f+'" value="'+esc(S.counters[k][f])+'"></label>').join("")+'</div>').join("");
  $("counterUI").querySelectorAll("[data-c]").forEach(el=>el.addEventListener("input",()=>{const [k,f]=el.dataset.c.split(".");S.counters[k][f]=el.value;render();}));}
@@ -1776,7 +1782,7 @@ function badgeInfo(){const no=why=>({ok:false,why});
 function collarSizeNote(){const o=OFFICIAL_COLLAR();const g=S.slots.collar;if(!g||!g.src)return "";const inch=Math.min(g.h,GFX_MAXH)/300;return o?("Collar device drawn at "+inch.toFixed(2)+" in box height — official size "+o.in+" in ("+o.src+").")+" Rating/specialty mark: no official standalone size found; drawn at the size set in Imported Graphics.":"Collar device drawn at the size set in Imported Graphics ("+inch.toFixed(2)+" in); no official size on file for this branch/rank.";}
 function OFFICIAL_COLLAR(){const T=(typeof ASSETS!=="undefined"&&ASSETS.collarSizes)||{rules:[]};return (T.rules||[]).find(r=>r.branch===S.branch&&(r.corps||"enlisted")===(S.corps||"enlisted")&&r.grades.includes(S.payGrade))||null;}
 /* ---------- preset / json ---------- */
-async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",schools:"7",specCount:"6",counters:{active:{y:"20",m:"08",d:"01"},prior:{y:"00",m:"00",d:"00"},foreign:{y:"06",m:"04",d:"24"},sea:{y:"03",m:"01",d:"18"}},memoriam:true,decoMode:"both",silhouette:"ceremony",payGrade:"E7",sponsorKind:"honor",sponsorName:"United as 1 Honor Guard",sponsorCity:"Rosenberg",sponsorState:"TX",footLine:"Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.",qrUrl:"zs"});
+async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"NAVY",rankTitle:"Chief Electronics Technician",name:"Sergio Schickler",suffix:"USN",callsign:"",born:"",died:"",joined:"30 JUN 1997",retired:"28 FEB 2018",schools:"7",specCount:"6",counters:{active:{y:"20",m:"08",d:"01"},prior:{y:"00",m:"00",d:"00"},foreign:{y:"06",m:"04",d:"24"},sea:{y:"03",m:"01",d:"18"}},memoriam:true,decoMode:"both",silhouette:"ceremony",payGrade:"E7",sponsorKind:"honor",sponsorName:"Vet 2 Vet · vet2vet.shklr.org",sponsorCity:"Rosenberg",sponsorState:"TX",footLine:"Compiled by a volunteer to honor a veteran and survivors · Not an official document · vet2vet.shklr.org",qrUrl:"zs"});
  applyBuiltinSeals();S.slots.rightSeal.note="Seal of the Department of the Navy — the department under which the U.S. Navy serves (DD-214 Block 2: NAVY-USN).";
  S.slots.rightSeal.autoNote=true;S.pronoun="his";
  S.rack=P.awards.map(a=>({id:a.id,dev:a.dev}));S.notes={};
@@ -1793,7 +1799,7 @@ function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox
 function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);S.layoutY=Object.assign(blankLayoutY(),st.layoutY||{});S.layoutLock=Object.assign(blankLayoutLock(),st.layoutLock||{});delete S.qrMark;delete S.stock;S.guides=false;delete S.showRank;if(typeof S.narrText!=="string")S.narrText=null;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
  if(S.branch&&BRANCHES[S.branch]){const bb=BRANCHES[S.branch];if(!(st.branchTitle||"").trim())S.branchTitle=bb.title;if(!(st.perspective||"").trim())S.perspective=bb.persp;}
  if(st.rackScale===undefined||st.rackScale==="fit"||st.rackScale==="true")S.rackScale="actual";
- if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ceremony";if(S.silBright===undefined||S.silBright==="")S.silBright=1;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
+ if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ceremony";if(S.silBright===undefined||S.silBright==="")S.silBright=1;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;if(S.silFade!=="radial"&&S.silFade!=="none")S.silFade="tb";if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
  S.slots=Object.assign(blankSlots(),st.slots||{});
  ["leftSeal","rightSeal"].forEach(k=>{const g=S.slots[k];if(g.custom===undefined){const b=builtinSeal(k);g.custom=!!g.src&&!(b&&g.src===b.src)&&!(k==="rightSeal"&&g.src===(ASSETS.images.navySeal||{}).src);}if(k==="rightSeal"&&!g.custom&&g.src===(ASSETS.images.navySeal||{}).src)g.src="";});
  applyBuiltinSeals();S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>r&&typeof r.id==="string").map(r=>({id:r.id,dev:(r.dev&&typeof r.dev==="object"&&!Array.isArray(r.dev))?r.dev:{}}));noteSig="";selRack=null;syncInputs();buildChart();render();}
@@ -1882,6 +1888,7 @@ const _btnLogo=$("btnLogoClear");if(_btnLogo)_btnLogo.onclick=()=>{if(S.slots.sp
  const end=e=>{if(!drag)return;drag=null;o.classList.remove("dragging");e.stopPropagation();render();};o.addEventListener("pointerup",end);o.addEventListener("pointercancel",end);
  o.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();});o.addEventListener("dblclick",e=>{e.stopPropagation();S.photoZoom=1;S.photoOx=0;S.photoOy=0;render();syncInputs();});
  o.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey||!PHOTOFRAME||!PHOTOFRAME.has)return;e.preventDefault();let d=e.deltaY;if(e.deltaMode===1)d*=16;S.photoZoom=Math.max(0.25,Math.min(4,(parseFloat(S.photoZoom)||1)*Math.exp(-d*0.0015)));clampO();photoApply();later();},{passive:false});})();
+{const sf=$("silFade");if(sf)sf.onchange=e=>{S.silFade=e.target.value;render();};}
 $("btnPreset").onclick=loadPreset;$("btnSave").onclick=saveJSON;$("btnLoadJson").onclick=()=>$("jsonFile").click();
 $("jsonFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadJSONText(t);}catch(err){alert("Could not read JSON: "+err.message);}});};
 $("btnBlank").onclick=()=>{S=blankState();selRack=null;noteSig="";syncInputs();buildChart();render();};
