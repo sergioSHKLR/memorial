@@ -883,7 +883,7 @@ function frameSVG(o){const W=2550,H=3300;let s="";
  const E=o+134;s+='<rect x="'+E+'" y="'+E+'" width="'+(W-2*E)+'" height="'+(H-2*E)+'" fill="none" stroke="#b8933e" stroke-width="2.5"/><rect x="'+(E+9)+'" y="'+(E+9)+'" width="'+(W-2*E-18)+'" height="'+(H-2*E-18)+'" fill="none" stroke="#b8933e" stroke-opacity=".55" stroke-width="1.2"/>';
  return s;}
 /* ---------- plate ---------- */
-let REGIONS=[],MATDARK=false,PINNOTE="";
+let REGIONS=[],MATDARK=false,PINNOTE="";const P2_SKIP=new Set(["heading","silhouette","photo","memoriam","name","dates","narrative","sponsor","version","qr"]);
 function imgEl(src,x,y,w,h,par,clip){return '<image href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" preserveAspectRatio="'+par+'"'+(clip?' clip-path="url(#'+clip+')"':'')+'/>';}
 function displayName(){return [S.rankTitle,S.name].filter(x=>x.trim()).join(" ")+(S.suffix.trim()?", "+S.suffix.trim():"");}function p2Sub(){const name=displayName()||"Service member";const suf=(S.suffix||"").toUpperCase().replace(/[^A-Z]/g,"");let br="";for(const [k,b] of [["USMC","USMC"],["USAF","USAF"],["USSF","USSF"],["USCG","USCG"],["USN","NAVY"],["USA","ARMY"]])if(!br&&suf.includes(k))br=b;if((br&&br===S.branch)||!(S.branchTitle||"").trim())return name;return name+" · "+S.branchTitle.trim();}
 const MEDAL_IDS=(typeof ASSETS!=="undefined"&&ASSETS.medalIds)||[];let MEDNOTE="",MISSINGMEDALS=[],MISMATCHMEDALS=[];let MEDAL_ALIAS=[],STAGE_MIN=0,STAGE_FULL=0,COMPACT=false,NEEDCOMPACT=false,CUTW=825,CUTH=450;
@@ -1090,7 +1090,7 @@ function drawMemoriamSash(pt,u,maxW){
  o+='<g transform="translate('+c[0].toFixed(2)+' '+c[1].toFixed(2)+') rotate(-45)">'+T(0,3.63*u,lab,{size:szD*u,fam:F_SERIF,w:400,st:"italic",fill:S.sashLabelFill||SASH_DEFAULTS.sashLabelFill,ls:ls||0})+'</g>';
  return o;}
 function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
- const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});const sl=S.slots;const notes=[];
+ const reg=(key,title,x,y,w,h,badge)=>{if(!P2_SKIP.has(key))REGIONS.push({key,title,x,y,w,h,badge});};const sl=S.slots;const notes=[];
  const LINE="#b7b7b7",PT=300/72,LAND=(fmt==="l14"||fmt==="tl");
  const TS=LAND?1.24:1.22; /* type scale versus Letter */
  const LIGHT=(()=>{if(LAND)return false;const rb=S.rack.filter(it=>AW[it.id]).length;const war=["warfare1","warfare2","warfare3"].some(q=>S.slots[q]&&S.slots[q].src);return rb>0&&rb<=6&&!war&&!streamerLayout().n;})();
@@ -1370,7 +1370,7 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
 function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
  applyPlateFormat();if(PLATE_FMT!=="letter"){renderPlateTabloid(PLATE_FMT);return;}
  if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";
- const reg=(key,title,x,y,w,h,badge)=>REGIONS.push({key,title,x,y,w,h,badge});const sl=S.slots;const notes=[];
+ const reg=(key,title,x,y,w,h,badge)=>{if(!P2_SKIP.has(key))REGIONS.push({key,title,x,y,w,h,badge});};const sl=S.slots;const notes=[];
  const M=k(24);
  let s=defs();
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
@@ -1856,7 +1856,6 @@ function syncPrintFoot(){let el=document.getElementById("printFootStyle");if(!el
 function renderPage2(){const p2=$("page-2");const back=document.body.classList.contains("exp-p2")?'<a class="back" href="#page-2-top">↑ Map</a>':'<a class="back" href="#page-1-plate">← Back</a>';
  let h='<div id="page-2-top" class="p2head"><h2>'+esc(S.p2title||"Understanding This Shadowbox")+'</h2><div>'+esc(p2Sub())+'</div></div>';
  h+='<div class="mapwrap"><div class="mapbox" id="mapbox"></div><div class="key"><div class="keytitle">Key to the plate</div>'+REGIONS.map(r=>'<a href="#exp-'+r.num+'"><b>'+r.num+'</b><span>'+esc(r.title)+'</span></a>').join("")+'</div></div>';
- {const sp=summaryText();if(sp.length)h+='<div class="summary" id="service-summary"><h3>Service Summary</h3>'+sp.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';}
  h+='<div class="exps">'+REGIONS.map(r=>'<div class="exp" id="exp-'+r.num+'">'+back+'<h3><span class="num">'+r.num+'</span>'+esc(r.title)+'</h3><p>'+esc(noteFor(r))+'</p></div>').join("")+'</div>';
  h+=notesFoot();
  p2.innerHTML=h;$("mapbox").appendChild(cloneForMap());}
