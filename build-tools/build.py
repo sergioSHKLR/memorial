@@ -34,7 +34,7 @@ imgs={}
 # Built-in seals: crisp resized copies (with alpha) of the full-res originals in ../assets
 import io
 ASSET_DIR=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'assets')
-# Sample portrait (Sergio's Navy dress-blue Chief portrait) used by the sample preset.
+# Sample portrait (MSG Roy P. Benavidez field portrait) used by the sample preset.
 _spp=os.path.join(ASSET_DIR,'sample-portrait.jpg')
 if os.path.exists(_spp):
     from PIL import Image as _SP
@@ -172,6 +172,18 @@ for _k,_f in {'esws':'esws.svg','exw':'exw.svg','chiefET':'usn-e7-et.svg'}.items
             _W,_H=_im.size
             insignia[_k]={'src':uri(_fp),'ar':_W/_H,'box':[round(_bb[0]/_W,4),round(_bb[1]/_H,4),round(_bb[2]/_W,4),round(_bb[3]/_H,4)] if _bb else [0,0,1,1]}
         except Exception as _e: print('insignia fail',_f,_e)
+# Sample-preset badges (MSG Roy P. Benavidez): Combat Infantryman Badge, Master Parachutist Badge,
+# Vietnam Jump Wings and the Special Forces crest, plus the Naval Aviator wings kept with the insignia.
+_nav=os.path.join(ASSET_DIR,'insignia','naval-aviator.png')
+if os.path.isfile(_nav):
+    _im=_PI.open(_nav)
+    insignia['navalAviator']={'src':uri(_nav),'ar':_im.width/_im.height}
+badges={}
+for _k,_f in {'cib':'cib.png','mpb':'mpb.png','vnjw':'vnjw.png','sfCrest':'sf-crest.png'}.items():
+    _fp=os.path.join(ASSET_DIR,'badges',_f)
+    if os.path.isfile(_fp):
+        _im=_PI.open(_fp)
+        badges[_k]={'src':uri(_fp),'ar':_im.width/_im.height}
 assets={'insignia':insignia,'sleeve':sleeve,'awardCats':award_cats,'ribbonCatalog':catalog,'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
 # Ribbon faux-fabric weave: horizontal grosgrain stripes from assets/ribbons/weave-mask.svg, inlined into every ribbon.
 _wv=open(os.path.join(ASSET_DIR,'ribbons','weave-mask.svg'),encoding='utf-8').read()
@@ -182,10 +194,11 @@ assets['weave']={'w':_wvb[2],'h':_wvb[3],'d':_wvd}
 VENDOR_DIR=os.path.join(ASSET_DIR_PRE,'assets','vendor')
 _vm=json.load(open(os.path.join(VENDOR_DIR,'manifest.json')))
 assets['vendor']={k:_vm[k] for k in ('sources','branchCodes','ranks','streamers')}
+assets['badges']=badges
 _core=open(os.path.join(VENDOR_DIR,'streamer','streamer-core.js'),encoding='utf-8').read()
 assert '</script' not in _core.lower()
 tpl=tpl.replace('/*__STREAMER_CORE__*/',_core)
-data='const ASSETS='+json.dumps(assets,separators=(',',':'))+';'
+data='const ASSETS='+json.dumps(assets,separators=(',',':'),ensure_ascii=False)+';'
 out=tpl.replace('/*__DATA__*/',data).replace('String.raw‹AW›',json.dumps(aw))
 open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'index.html'),'w').write(out)
 print(len(out), [ (p['id'],p['dev']) for p in pres][:3], {k:round(v['ar'],3) for k,v in imgs.items()})
