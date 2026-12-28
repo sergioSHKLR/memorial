@@ -127,7 +127,8 @@ a.mapbox{display:block}
 .p2foot{margin-top:10px;font-size:9pt;color:#64748b;text-align:center;font-family:Inter,Arial,sans-serif}
 .p2disc{font-size:8pt;color:#9a9488;margin-bottom:4px}
 .dd214disc{margin:.12in 0 .16in;font-family:Inter,Arial,sans-serif;font-size:8.5pt;line-height:1.4;color:#475569;text-align:center}
-.notesfoot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.08in .12in;align-items:center;margin-top:.2in;padding-top:.06in;font-family:Inter,Arial,sans-serif;font-size:6pt;line-height:1.3;color:#475569}
+.notesfoot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.08in .12in;align-items:center;margin-top:.2in;padding-top:.06in;font-family:Inter,Arial,sans-serif;font-size:6.5pt;line-height:1.3;color:#475569}
+.nf-line{font-weight:500;white-space:nowrap}
 .nf-ver{font-weight:600;white-space:nowrap;letter-spacing:.2px}
 .nf-disc{text-align:center;color:#64748b}
 .nf-qr svg{display:block;width:.42in;height:.42in}
@@ -637,11 +638,35 @@ const LEGAL_DEFAULT="Compiled by a volunteer to honor a veteran and survivors ·
 const LEGAL_OLD="Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.";
 function legalLine(){const t=(S.footLine||"").trim();return t&&t!==LEGAL_OLD?t:LEGAL_DEFAULT;}
 const DISC="Commemorative keepsake from the DD-214 provided. Not an official document; we accept no responsibility for its accuracy.";
-/* Pages 2+ footer mirrors the page 1 footer line: "Sponsored by <sponsor> | <legal line>". */
-function plateFooterLine(){const spName=(S.sponsorName||"").trim();const sponsorBit=spName?("Sponsored by "+spName):(S.guides?"Sponsored by **SPONSOR_NAME**":"");
- let legal=legalLine();
- if(!/full disclaimer/i.test(legal)){legal=/vet2vet\.shklr\.org\s*$/i.test(legal)?legal.replace(/vet2vet\.shklr\.org\s*$/i,"See full disclaimer at vet2vet.shklr.org"):legal+" · See full disclaimer at vet2vet.shklr.org";}
- return [sponsorBit,legal].filter(Boolean).join(" | ");}
+/* Unified single-line footer on every page (one font, size and weight throughout), left of the QR block:
+   "214V · ver. <version> · Sponsored by <Name> (<URL>) · Commemorative keepsake, not an official or government document · Page X of Y".
+   The sponsor segment is "Sponsored by <Name> (<URL>)" when both are known, "Sponsored by <Name>" for a name only,
+   "Sponsored by <URL>" for a URL only, and is left out entirely when the sponsor is blank (never a dangling "·" or empty parentheses).
+   A sponsor URL may be typed in the Sponsor name field after the name ("Vet 2 Vet · vet2vet.shklr.org", "Vet 2 Vet (vet2vet.shklr.org)",
+   "Vet 2 Vet | vet2vet.shklr.org") or stored in S.sponsorUrl. */
+const FOOT_DISCLAIMER="Commemorative keepsake, not an official or government document";
+const FOOT_SEP=" · ";
+function footLooksUrl(t){t=String(t||"").trim();return /^(https?:\/\/)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(t);}
+function footCleanUrl(t){return String(t||"").trim().replace(/^https?:\/\//i,"").replace(/\/+$/,"");}
+function sponsorFooterParts(){let name=(S.sponsorName||"").trim(),url=(S.sponsorUrl||"").trim();
+ if(!url&&name){let m=name.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+  if(m&&footLooksUrl(m[2])){name=m[1].trim();url=m[2].trim();}
+  else{m=name.match(/^(.*?)\s*[·|•]\s*([^·|•]+?)\s*$/);
+   if(m&&footLooksUrl(m[2])){name=m[1].trim();url=m[2].trim();}
+   else if(footLooksUrl(name)){url=name;name="";}}}
+ name=name.replace(/[\s·|•,;-]+$/,"").trim();url=footCleanUrl(url);
+ return {name,url};}
+function sponsorFooterBit(){const {name,url}=sponsorFooterParts();
+ if(name&&url)return "Sponsored by "+name+" ("+url+")";
+ if(name)return "Sponsored by "+name;
+ if(url)return "Sponsored by "+url;
+ return S.guides?"Sponsored by **SPONSOR_NAME**":"";}
+/* Footer text without the page count. */
+function unifiedFooterLead(){return ["214V · ver. "+APP_VERSION,sponsorFooterBit(),FOOT_DISCLAIMER].filter(Boolean).join(FOOT_SEP);}
+/* Full footer text for a known page number (Page 1 plate and the on-screen notes footer). */
+function unifiedFooterText(pageNo,total){return unifiedFooterLead()+FOOT_SEP+"Page "+pageNo+" of "+total;}
+/* Legacy name kept for callers: the sponsor + disclaimer portion of the footer. */
+function plateFooterLine(){return [sponsorFooterBit(),FOOT_DISCLAIMER].filter(Boolean).join(FOOT_SEP);}
 /* Page 1 plate: full footer (version stamp, sponsor/disclaimer line, page 1 of N, QR) in soft light gray.
    Pages 2+ carry the same footer in full black. */
 const P1_FOOT_TEXT="#a0a0a0",P1_FOOT_QR="#969696";
@@ -683,22 +708,26 @@ function p1QrBrackets(x0,y0,size,U){
  const f=v=>v.toFixed(2);
  const d='M'+f(l)+' '+f(t+A)+'V'+f(t)+'H'+f(l+A)+' M'+f(r-A)+' '+f(t)+'H'+f(r)+'V'+f(t+A)+' M'+f(r)+' '+f(b-A)+'V'+f(b)+'H'+f(r-A)+' M'+f(l+A)+' '+f(b)+'H'+f(l)+'V'+f(b-A);
  return '<path class="p1qrbr" d="'+d+'" fill="none" stroke="'+P1_QR_BRACKET+'" stroke-width="'+sw.toFixed(2)+'" stroke-linecap="butt" stroke-linejoin="miter"/>';}
+/* Unified footer type: Inter, one weight, 7.5 pt on the 11x14 Page 1 and 6.5 pt on US Letter Pages 2+; FOOT_QR_GAP is the clear space kept before the QR block. */
+const FOOT_W=500,FOOT_PT_P1=7.5,FOOT_PT_NOTES=6.5,FOOT_QR_GAP=0.18,NOTES_FOOT_W=7.05;
 /* Draws the Page 1 footer in plate units (300 per inch). pw/ph: plate size in inches. */
 const P14_MAT_SAFE=0.40; /* 11x14 portrait: minimum clearance from every sheet edge (mat window overlap is 0.25 in) */
 function plateFullFooter(pw,ph,qrUrl){
  const U=300,total=PAGE_TOTAL||estimateTotalPages(),gray=P1_FOOT_TEXT;
- const pt=U/72,fs=6*pt,fc=4.5*pt;
- /* 11x14 portrait (the default plate): lift and inset the footer block so the version stamp, footer line, "page 1 of N",
+ const pt=U/72;
+ /* 11x14 portrait (the default plate): lift and inset the footer block so the unified footer line,
     QR and its muted-gold brackets all stay at least P14_MAT_SAFE from the sheet edges, clear of a 0.25 in mat overlap. */
  const MAT=Math.abs(pw-11)<0.01&&Math.abs(ph-14)<0.01, LIFT=MAT?0.15:0, IN=MAT?0.16:0;
  const textBottom=ph-0.305-LIFT,base=textBottom-0.012; /* baseline */
- const L=(x,y,t,o)=>'<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-family="Inter, Arial, sans-serif" font-size="'+o.size.toFixed(2)+'" font-weight="'+o.w+'"'+(o.ls?' letter-spacing="'+o.ls+'"':'')+' fill="'+gray+'" text-anchor="'+(o.anc||"start")+'">'+esc(t)+'</text>';
+ const L=(x,y,t,o)=>'<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-family="Inter, Arial, sans-serif" font-size="'+o.size.toFixed(2)+'" font-weight="'+o.w+'"'+(o.ls?' letter-spacing="'+o.ls+'"':'')+' fill="'+(o.fill||gray)+'" text-anchor="'+(o.anc||"start")+'">'+esc(t)+'</text>';
  let o='<g class="p1foot">';
- o+=L(0.64*U,base*U,"214V · ver. "+APP_VERSION,{size:fs,w:600,ls:0.2*pt});
- const line=plateFooterLine();
- let cs=fc;while(tw(line,cs,F_SANS,500,"")>(pw-3.1)*U&&cs>4*pt)cs-=0.1;
- o+=L(pw/2*U,base*U,line,{size:cs,w:500,anc:"middle"});
- o+=L((pw-0.680-IN-(qrUrl?P1_QR_PAGE_SHIFT:0))*U,base*U,"page 1 of "+total,{size:fs,w:600,ls:0.2*pt,anc:"end"});
+ const line=unifiedFooterText(1,total);
+ /* One left-aligned line starting at the 0.64 in content margin; it ends at least FOOT_QR_GAP before the QR block
+    (brackets included). Long custom sponsor names shrink the type rather than wrap. */
+ const qrLeft=qrUrl?(pw-0.280-IN-QR_LAB.size-P1_QR_SHIFT-P1_QR_BR.gap-P1_QR_BR.strokePt/72/2):(S.guides?(pw-0.4475-IN-0.12):(pw-0.40));
+ const maxW=(qrLeft-FOOT_QR_GAP-0.64)*U;
+ let fs=FOOT_PT_P1*pt;while(tw(line,fs,F_SANS,FOOT_W,"")>maxW&&fs>4.5*pt)fs-=0.1*pt;
+ o+=L(0.64*U,base*U,line,{size:fs,w:FOOT_W});
  if(qrUrl){
   try{const q=QR.encode(qrUrl);const n=q.modules.length,quiet=4,size=0.46,ms=size/(n+quiet*2);
    const size2=QR_LAB.size, ms2=size2/(n+quiet*2), qz=quiet*ms2;
@@ -1736,7 +1765,7 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="silhouette"){const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];const hit=list.find(x=>x.id===S.silhouette);return "A quiet silhouette band of service members flanks the portrait"+(hit&&hit.id!=="ceremony"?" ("+hit.label+")":"")+". It is left clear of other graphics.";}
  if(k==="narrative")return narrParas().join(" ")||"Narrative extracted from the DD-214: service time, awards, schools, and specialty count.";
  if(k==="dates"){const life=[(S.born||"").trim(),(S.died||"").trim()].filter(Boolean).join(" – ");const svc=[(S.joined||"").trim(),(S.retired||"").trim()].filter(Boolean).join(" – ");return [life&&"Born and died: "+life+".",svc&&"Entered service and separated: "+svc+"."].filter(Boolean).join(" ");}
- if(k==="disclaimer"||k==="sponsor"||k==="sponsorMark"){const nm=(S.sponsorName||"").trim();const legal=legalLine();return "Page 1 footer watermark"+(nm?": Sponsored by "+nm+" | "+legal:": "+legal)+". The QR sits at the right. No sponsor logo is drawn on the plate.";}
+ if(k==="disclaimer"||k==="sponsor"||k==="sponsorMark"){return "Page 1 footer line: "+unifiedFooterText(1,PAGE_TOTAL||estimateTotalPages())+". The QR sits at the right. No sponsor logo is drawn on the plate.";}
  if(k==="qr"){const u=(S.qrUrl||"").trim();return u?"Short link, encoded at the lowest QR error correction: "+u+".":"Space for a short link, encoded as a QR code.";}
  if(k==="photo")return (sl.photo&&sl.photo.note)||(sl.photo&&sl.photo.src?"Portrait of "+(displayName()||who)+", 2 by 3 inches.":"Space for a 2 by 3 inch portrait. The photograph pans and zooms inside it.");
  if(k==="name"){let t="Rank and name: "+(displayName()||"not yet entered")+".";if((S.callsign||"").trim())t+=" Nickname or callsign: "+S.callsign.trim()+".";return t;}
@@ -1900,16 +1929,26 @@ function footerQrLabeledSVG(url,col){const q=QR.encode(url);const n=q.modules.le
  return s+'</svg>';}
 function footerQrHtml(){const url=(S.qrUrl||"").trim();if(!url)return S.guides?'<span class="nf-qr nf-guide">QR</span>':"";
  try{return '<span class="nf-qr">'+qrSvgMarkup(url)+'</span>';}catch(e){return '<span class="nf-qr nf-guide">QR</span>';}}
-function notesFoot(){return '<div class="notesfoot"><span class="nf-ver">214V · ver. '+esc(APP_VERSION)+'</span><span class="nf-disc">'+esc(plateFooterLine())+'</span>'+footerQrHtml()+'</div>';}
+function notesFoot(){const total=PAGE_TOTAL||estimateTotalPages();return '<div class="notesfoot"><span class="nf-line">'+esc(unifiedFooterText(2,total))+'</span>'+footerQrHtml()+'</div>';}
+function cssStr(t){const Q=String.fromCharCode(34),B=String.fromCharCode(92);return String(t).split(B).join(B+B).split(Q).join(B+Q).replace(/[\n\r]/g," ");}
 function syncPrintFoot(){let el=document.getElementById("printFootStyle");if(!el){el=document.createElement("style");el.id="printFootStyle";document.head.appendChild(el);}
  const url=(S.qrUrl||"").trim();let corner="",qrOn=false;
  if(url){try{const uri="data:image/svg+xml,"+encodeURIComponent(footerQrLabeledSVG(url,"#000000"));corner='@bottom-right-corner{content:url("'+uri+'");width:.68in;height:'+(QR_LAB.scanTopMax+0.02).toFixed(2)+'in;vertical-align:bottom}';qrOn=true;}catch(e){corner='@bottom-right-corner{content:"QR";font-family:Inter,Arial,sans-serif;font-size:8pt;font-weight:600;color:#1b2432;vertical-align:middle}';qrOn=true;}}
  else if(S.guides){corner='@bottom-right-corner{content:"QR";font-family:Inter,Arial,sans-serif;font-size:8pt;font-weight:600;color:#1b2432;vertical-align:middle}';qrOn=true;}
  const margin=qrOn?".64in .68in "+(QR_LAB.scanTopMax+0.02).toFixed(2)+"in .64in":".64in .64in .70in .64in";
+ /* One unified line in @bottom-left (left aligned at the 0.64 in margin), with the live page counters.
+    The left box is widened to NOTES_FOOT_W so the whole line stays on one line; center and right boxes are left empty. */
+ const lead=unifiedFooterLead()+FOOT_SEP+"Page ";
+ const total=PAGE_TOTAL||estimateTotalPages();
+ const probe=unifiedFooterText(total,total);
+ const [pw]=String(plateDims().notes).split(/\s+/).map(parseFloat);
+ const qrLeft=qrOn?(pw-0.284-QR_LAB.size):pw-0.40; /* Pages 2+ QR symbol (incl. quiet zone) left edge */
+ const maxW=(qrLeft-FOOT_QR_GAP-0.64)*96;
+ let fs=FOOT_PT_NOTES;while(tw(probe,fs*96/72,F_SANS,FOOT_W,"")>maxW&&fs>4.5)fs-=0.1;
  el.textContent="@page notes{margin:"+margin+";"
-  +'@bottom-left{content:"214V  ·  ver. '+APP_VERSION+'";font-family:Inter,Arial,sans-serif;font-size:6pt;font-weight:600;letter-spacing:.2px;color:#000000;'+(qrOn?'vertical-align:bottom;padding-bottom:.302in':'vertical-align:middle')+'}'
-  +'@bottom-center{content:"'+plateFooterLine().replace(/\\/g,"").replace(/"/g,"")+'";font-family:Inter,Arial,sans-serif;font-size:4.5pt;font-weight:500;color:#000000;'+(qrOn?'vertical-align:bottom;padding-bottom:.320in':'vertical-align:middle')+'}'
-  +'@bottom-right{content:"page " counter(page) " of " counter(pages);font-family:Inter,Arial,sans-serif;font-size:6pt;font-weight:600;letter-spacing:.2px;color:#000000;'+(qrOn?'vertical-align:bottom;padding-bottom:.302in':'vertical-align:middle')+'}'
+  +'@bottom-left{content:"'+cssStr(lead)+'" counter(page) " of " counter(pages);font-family:Inter,Arial,sans-serif;font-size:'+fs.toFixed(2)+'pt;font-weight:'+FOOT_W+';color:#000000;white-space:nowrap;width:'+NOTES_FOOT_W.toFixed(2)+'in;justify-self:start;'+(qrOn?'vertical-align:bottom;padding-bottom:.302in':'vertical-align:middle')+'}'
+  +'@bottom-center{content:none}'
+  +'@bottom-right{content:none}'
   +corner+"}";}
 function renderPage2(){const p2=$("page-2");
  let h='<div id="page-2-top" class="p2head"><h2>'+esc(S.p2title||"Understanding This Shadowbox")+'</h2><div>'+esc(p2Sub())+'</div></div>';
