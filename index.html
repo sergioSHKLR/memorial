@@ -221,7 +221,7 @@ details.group[hidden]{display:none!important}
 
 <details class="group"><summary>Narrative</summary><div class="gbody">
 <label class="chk"><input type="checkbox" data-k="narrOn" checked> Show the narrative on the plate</label>
-<div class="hint">The narrative starts as a summary of the DD-214: service time, the award rack, schools, and specialty count. Edit the text below to write your own.</div>
+<div class="hint">The narrative starts as a summary of the DD-214: service time, the award rack, schools, and specialties. Edit the text below to write your own.</div>
 <label>Narrative text<textarea id="narrText" rows="8" maxlength="1500"></textarea></label>
 <div class="btnrow"><button type="button" id="btnNarrAuto">Reset to auto</button></div>
 <div class="hint" id="narrState"></div>
@@ -262,7 +262,6 @@ details.group[hidden]{display:none!important}
 <details class="group"><summary>Footer</summary><div class="gbody">
 <label>Sponsor name<input type="text" data-k="sponsorName" placeholder="Vet 2 Vet · vet2vet.shklr.org"></label>
 <label>QR link<input type="text" data-k="qrUrl" placeholder="zs"></label>
-<label>Watermark after “|”<input type="text" data-k="footLine" placeholder="Compiled by a volunteer to honor a veteran and survivors · Not an official document · vet2vet.shklr.org"></label>
 </div></details>
 
 <details class="group"><summary>Page 2 notes</summary><div class="gbody">
@@ -634,10 +633,6 @@ function sortRack(){S.rack.sort((x,y)=>{const ax=AW[x.id],ay=AW[y.id];if(!ax&&!a
 function tw(str,size,fam,weight,style){const t=$("mtext");t.setAttribute("font-size",size);t.setAttribute("font-family",fam);t.setAttribute("font-weight",weight||400);t.setAttribute("font-style",style||"normal");t.textContent=str;return t.getComputedTextLength();}
 function fit(str,base,max,fam,weight,style,min){let s=base;while(s>(min||14)&&tw(str,s,fam,weight,style)>max)s-=1;return s;}
 const F_TITLE="Cinzel, Georgia, serif",F_SERIF="'EB Garamond', Georgia, serif",F_SANS="Inter, Arial, sans-serif",F_DATE="Montserrat, Arial, sans-serif",F_FOOT="Lato, Arial, sans-serif";
-const LEGAL_DEFAULT="Compiled by a volunteer to honor a veteran and survivors · Not an official document · vet2vet.shklr.org";
-const LEGAL_OLD="Compiled from provided DD-214, not official, nor responsible for accuracy or legitimacy.";
-function legalLine(){const t=(S.footLine||"").trim();return t&&t!==LEGAL_OLD?t:LEGAL_DEFAULT;}
-const DISC="Commemorative keepsake from the DD-214 provided. Not an official document; we accept no responsibility for its accuracy.";
 /* Unified single-line footer on every page (one font, size and weight throughout), left of the QR block:
    "214V · ver. <version> · Sponsored by <Name> (<URL>) · Commemorative keepsake, not an official or government document · Page X of Y".
    The sponsor segment is "Sponsored by <Name> (<URL>)" when both are known, "Sponsored by <Name>" for a name only,
@@ -665,8 +660,6 @@ function sponsorFooterBit(){const {name,url}=sponsorFooterParts();
 function unifiedFooterLead(){return ["214V · ver. "+APP_VERSION,sponsorFooterBit(),FOOT_DISCLAIMER].filter(Boolean).join(FOOT_SEP);}
 /* Full footer text for a known page number (Page 1 plate and the on-screen notes footer). */
 function unifiedFooterText(pageNo,total){return unifiedFooterLead()+FOOT_SEP+"Page "+pageNo+" of "+total;}
-/* Legacy name kept for callers: the sponsor + disclaimer portion of the footer. */
-function plateFooterLine(){return [sponsorFooterBit(),FOOT_DISCLAIMER].filter(Boolean).join(FOOT_SEP);}
 /* Page 1 plate: full footer (version stamp, sponsor/disclaimer line, page 1 of N, QR) in soft light gray.
    Pages 2+ carry the same footer in full black. */
 const P1_FOOT_TEXT="#a0a0a0",P1_FOOT_QR="#969696";
@@ -1387,16 +1380,6 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
   reg("narrative","Narrative",nbx,nby,nbw,Math.min(nbh,NL.h+I(0.1)));
   notes.push("Narrative: "+NL.pt+" pt.");}
  else SPLITINFO=null;
- /* ---- service counters line (Schools / NEC / AFSC / MOS), independent of the narrative text ---- */
- {const items=plateCounterItems();
-  if(items.length){let size=k(LIGHT?15:13.5)*TS;const txt=items.join("   ·   "),wide=nbw-I(0.2);
-   while(size>k(9) && tw(txt,size,F_SERIF,600,"")+txt.length*size*0.04>wide)size-=k(0.5);
-   const lines=[];txt.split(/\s+/).forEach(wd=>{const cur=lines.length?lines[lines.length-1]+" "+wd:wd;if(lines.length&&tw(cur,size,F_SERIF,600,"")+cur.length*size*0.04<=wide)lines[lines.length-1]=cur;else lines.push(wd);});
-   const top0=narrEnd!==null?narrEnd+I(0.10):(paras.length?nby+nbh:nby)+I(0.02);
-   const lh=size*1.25;let base=top0+size*0.95;
-   lines.forEach((ln,i)=>{s+='<text class="svcCounters" x="'+(nbx+nbw/2).toFixed(1)+'" y="'+(base+i*lh).toFixed(1)+'" text-anchor="middle" fill="#1b2432" font-family="'+esc(F_SERIF)+'" font-size="'+size.toFixed(1)+'" font-weight="600" letter-spacing="'+(size*0.04).toFixed(2)+'">'+esc(ln)+'</text>';});
-   base+=(lines.length-1)*lh;
-   if(narrEnd!==null||!paras.length)narrEnd=base+size*0.3;}}
  /* ---- light rack: quiet personal tribute band between narrative and decorations ---- */
  if(LIGHT){const ty=I(G.tributeY);const line=(S.lightTribute||"Steadfast in duty, deeply loved at home.").trim();
   const rule=(x1,x2)=>'<line x1="'+I(x1)+'" y1="'+ty+'" x2="'+I(x2)+'" y2="'+ty+'" stroke="#b9a77a" stroke-width="'+k(0.8).toFixed(2)+'"/>';
@@ -1409,8 +1392,7 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
  /* ---- footer ---- */
  s+="<!--foot-->";
  const mFoot=bandStart();
- const spName=(S.sponsorName||"").trim(),qrUrl=(S.qrUrl||"").trim();
- const sponsorBit=spName?("Sponsored by "+spName):(S.guides?"Sponsored by **SPONSOR_NAME**":"");
+ const qrUrl=(S.qrUrl||"").trim();
  s+=plateFullFooter(W/300,H/300,qrUrl);
  bandEnd("footer",mFoot,-150,k(11));
  s+="<!--/foot-->";
@@ -1740,14 +1722,9 @@ function headerSummaryParas(){const W=true;const br=S.branch;const bname=BRANCH_
  const fw=rack.filter(it=>(AWC.awards[it.id]||{}).foreignWar);
  if(fw.length){const items=fw.map(it=>{const st=(AWC.awards[it.id]||{}).stars==="campaign"?campStars(it.dev):0;return "the "+AW[it.id].name.replace(/\s*\(.*\)$/,"")+(st?" with "+nWord(st,W)+" campaign "+(st===1?"star":"stars"):"");});
   out.push((fw.length===1?"The campaign medal for service in foreign wars and operations is ":"Campaign medals for service in foreign wars and operations include ")+joinAnd(items)+".");}
- const nc=parseInt(S.specCount)||0,sc=parseInt(S.schools)||0;
- if(nc>0||sc>0){const pron=S.pronoun==="her"?"She":S.pronoun==="their"?"They":"He";
-  const sch=sc>0?nWord(sc,W)+" military "+(sc===1?"school or course":"schools and courses"):"";
-  const spc=nc>0?nWord(nc,W)+" "+specPlural(br,nc):"";
-  // schools first, then specialty codes earned
-  if(sc>0&&nc>0)out.push(pron+" completed "+sch+", earning "+spc+".");
-  else if(sc>0)out.push(pron+" completed "+sch+".");
-  else out.push(pron+" earned "+spc+".");}
+ /* Schools (Block 14) and specialty codes (Block 11) close the narrative as one plain-language sentence,
+    e.g. "Qualified in two Military Occupational Specialties: Infantryman and Chemical Staff Specialist." */
+ plateCounterItems().forEach(t=>{if(t&&!out.join(" ").includes(t))out.push(t);});
  return [out.join(" ")];}
 function summaryText(){if(S.summaryOn===false||!S.counters||!hasRecord())return [];const paras=summaryParas(true,{gc:true,rank:true}).map(s=>(s||"").trim()).filter(Boolean);return paras.length>1?paras.slice(0,-1):paras;}
 let COMPACTUSED=false,ROWPLAN=null,ROWFORCE="",STAGE_PREV=0,RIGHTMODE="stack",RIGHTNOTE="",ROWINFO=null,STAGEW=0,STAGEPAD=0;let PHOTO_PX=900,PHOTO_AUTO=true,ROWCLEAR=false,LAYOUT="row",LAYNOTE="",STAGE_NEED=0,FITSLACK=0,STAGEOVR="",MODENOTE="",PHOTONOTE="";let P1SUMNOTE="",HDRNOTE="",HDRINFO=null,HDRON_LAST=false;
@@ -1995,7 +1972,7 @@ function updateStripeUI(){const sp=bevSpec(),pt=v=>(v*72/300).toFixed(2)+" pt";c
  if(e1)e1.textContent=sp.w1+" px · "+pt(sp.w1);if(e2)e2.textContent=sp.w2+" px · "+pt(sp.w2);if(bc)bc.hidden=S.bevelStyle==="classic";if(tr)tr.hidden=sp.n===1;if(tw)tw.hidden=sp.n===1;
  const m=S.matStyle||"solid";const a=$("stripeCtl"),b=$("stripe2Row");if(a)a.hidden=m==="solid";if(b)b.hidden=m!=="stripe2";}
 /* ---------- sidebar UI ---------- */
-function bindInputs(){document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;const ev=el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input";el.addEventListener(ev,()=>{let v=el.type==="checkbox"?el.checked:el.value;if(k==="sponsorState"&&typeof v==="string"){v=v.toUpperCase().slice(0,2);el.value=v;}S[k]=v;if(k==="stageMode")S.stageModeSet=true;if(k==="title")S.titleAuto=false;if(HEADING_URL_KEYS.includes(k))writeHeadingURL();if(k==="memoriam"&&S.borderPreset!=="custom")S.borderPreset="auto";if(k==="perspective"&&!S.manualOrder)sortRack();if(k==="deptSeal")applyBuiltinSeal("leftSeal");render();});});}
+function bindInputs(){document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;const ev=el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input";el.addEventListener(ev,()=>{let v=el.type==="checkbox"?el.checked:el.value;S[k]=v;if(k==="stageMode")S.stageModeSet=true;if(k==="title")S.titleAuto=false;if(HEADING_URL_KEYS.includes(k))writeHeadingURL();if(k==="memoriam"&&S.borderPreset!=="custom")S.borderPreset="auto";if(k==="perspective"&&!S.manualOrder)sortRack();if(k==="deptSeal")applyBuiltinSeal("leftSeal");render();});});}
 function updateSponsorUI(){const fam=S.sponsorKind==="family";const a=$("initialsRow"),b=$("logoRow");if(a)a.hidden=!fam;if(b)b.hidden=fam;}
 function updateInsigniaUI(){}
 function buildSilPicker(){const host=$("silGrid");if(!host)return;const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
@@ -2085,7 +2062,7 @@ async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S
  S.slots.rightSeal.autoNote=true;S.pronoun="his";
  S.rack=P.awards.map(a=>{const o={id:a.id,dev:a.dev};if(a.count!=null&&a.count!==""&&isFinite(+a.count)&&+a.count>=1)o.count=Math.round(+a.count);return o;});S.notes={"aw-moh":"Official Citation (2 May 1968, west of Loc Ninh, Republic of Vietnam): Master Sergeant (then Staff Sergeant) Roy P. Benavidez, United States Army, distinguished himself by a series of daring and extremely valorous actions while assigned to Detachment B-56, 5th Special Forces Group (Airborne), 1st Special Forces. When a 12-man Special Forces Reconnaissance Team met heavy North Vietnamese Army resistance and three extraction helicopters were driven back by intense small-arms and anti-aircraft fire, Sergeant Benavidez voluntarily boarded a returning aircraft to assist. Realizing the team members were dead or wounded and unable to reach the pickup zone, he jumped from the hovering helicopter and ran approximately 75 meters under withering fire to the crippled team, suffering wounds to his right leg, face, and head before reaching them. Despite his injuries, he took charge, repositioned the team, threw smoke canisters, and carried and dragged half of the wounded to the awaiting aircraft while providing protective fire. Hurrying to recover the dead team leader's body and classified documents, he was severely wounded in the abdomen and back just as the pilot was mortally wounded and the helicopter crashed. In critical condition, he secured the classified documents, aided the wounded from the overturned wreckage, organized a defensive perimeter, distributed water and ammunition, and called in tactical air strikes and gunship fire to suppress the enemy for another extraction. Wounded again in the thigh while administering first aid, he ferried his comrades to the incoming helicopter, killed an enemy soldier in hand-to-hand combat after being clubbed, and shot two more rushing the craft. After one final trip to confirm all classified material was recovered and the remaining wounded were aboard, he allowed himself to be pulled into the aircraft. His gallant choice to join his comrades and refusal to stop despite numerous severe wounds saved the lives of at least eight men."};
  /* Sample narrative: ceremonial summary from the NARA retirement DD-214 (10 Sep 1976), the DD-215 (8 Jul 1982) adding the Medal of Honor, and the National Museum of the United States Army biography. */
- S.narrText="Master Sergeant Roy Perez Benavidez served more than twenty-one years in the United States Army, including service with Special Forces and MACV-SOG. He completed two tours in Vietnam, from December 1965 to March 1966 and from April 1968 to May 1969. On 2 May 1968, near Loc Ninh, he joined the rescue of a surrounded reconnaissance team, the action for which he was awarded the Medal of Honor. He retired at Fort Sam Houston in September 1976.";
+ S.narrText="Master Sergeant Roy Perez Benavidez served more than twenty-one years in the United States Army, including service with Special Forces and MACV-SOG. He completed two tours in Vietnam, from December 1965 to March 1966 and from April 1968 to May 1969. On 2 May 1968, near Loc Ninh, he joined the rescue of a surrounded reconnaissance team, the action for which he was awarded the Medal of Honor. Qualified in two Military Occupational Specialties: Infantryman and Chemical Staff Specialist. He retired at Fort Sam Houston in September 1976.";
  /* Sample campaign streamers: Block 26 lists the Vietnam Service Medal and the Armed Forces Expeditionary Medal with no campaign stars, so each flies one streamer with the default campaign title. The Block 27 Vietnam dates span six campaigns, and the Vietnam phase list includes those six phases, but six streamers would require campaign stars that Block 26 does not record. */
  S.streamerText={};streamerSig="";
  /* Badges and Special Forces crest: Block 26 (10 Sep 1976) lists PrchtBad, CIB, and VNJW. The official Army portrait shows the Master Parachutist Badge (star and wreath), so that badge is used for PrchtBad. Dress-uniform layout: CIB above the ribbons, Master Parachutist Badge below; SF crest in the specialty slot. The Vietnam Jump Wings (VNJW) listed in Block 26 are omitted from this sample. */
