@@ -85,10 +85,10 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 .preview{touch-action:none;cursor:grab}
 .preview.dragging{cursor:grabbing;user-select:none}
 .preview.dragging *{user-select:none}
-.pages{transform-origin:top left;display:flex;flex-direction:column;gap:28px;align-items:center;width:8.5in;margin:0 auto}
+.pages{transform-origin:top left;display:flex;flex-direction:column;gap:28px;align-items:center;width:auto;margin:0 auto}
 .sheet{width:8.5in;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.7);color:#1b2432}
-#page-1-plate{height:11in;position:relative;overflow:hidden}
-#page-1-plate svg{display:block;width:8.5in;height:11in}
+#page-1-plate{width:11in;height:14in;position:relative;overflow:hidden}
+#page-1-plate svg{display:block;width:11in;height:14in}
 .plate-links a{position:absolute;display:block;text-decoration:none}
 #photoDrag{position:absolute;z-index:6;display:none;cursor:grab;touch-action:none;box-sizing:border-box}
 #photoDrag:hover,#photoDrag.on,#photoDrag.dragging{outline:2px dashed rgba(201,162,63,.95);outline-offset:3px}
@@ -112,7 +112,12 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 .exp h3{font-size:13pt;display:flex;align-items:center;gap:7px;color:#1b2432}
 .exp h3 .num{min-width:22px;height:22px;border-radius:11px;font-size:9pt}
 .exp p{font-size:12pt;line-height:1.4;margin-top:3px;color:#24303f}
-.exp .back{float:right;font-family:Inter,Arial,sans-serif;font-size:7.5pt;font-weight:700;color:#7a5d1f;text-decoration:none;border:1px solid #d6c7a1;border-radius:9px;padding:1px 7px;margin-left:8px}
+/* Invisible back-links to the plate (Pages 2+): card header row and the watermark map. Unstyled so screen and print look unchanged. */
+a.p1back{color:inherit;text-decoration:none;cursor:pointer}
+.exp h3>a.p1back{display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:0}
+a.mapbox{display:block}
+/* Visible back pill in the builder's on-screen preview only (Pages 2+ card headers); hidden when printing. */
+.exp .back{margin-left:auto;flex:0 0 auto;font-family:Inter,Arial,sans-serif;font-size:7.5pt;font-weight:700;color:#7a5d1f;text-decoration:none;border:1px solid #d6c7a1;border-radius:9px;padding:1px 7px}
 .qrcolo{display:flex;flex-direction:column;align-items:center;gap:5px;break-inside:avoid;page-break-inside:avoid;margin:14px auto 2px;width:fit-content}
 .qrcolo svg{display:block}
 .qrtext{text-align:center;font-family:Inter,Arial,sans-serif}
@@ -131,20 +136,10 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 body.view-p1 #page-2,body.view-p2 #page-1-plate{display:none}
 #measure{position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden}
 
-body.plate-p14 .pages,body.plate-l14 .pages,body.plate-tp .pages,body.plate-tl .pages,body.plate-lg .pages{width:auto}
-body.plate-p14 #page-1-plate{width:11in;height:14in}
-body.plate-p14 #page-1-plate svg{width:11in;height:14in}
-body.plate-l14 #page-1-plate{width:14in;height:11in}
-body.plate-l14 #page-1-plate svg{width:14in;height:11in}
-body.plate-tp #page-1-plate{width:11in;height:17in}
-body.plate-tp #page-1-plate svg{width:11in;height:17in}
-body.plate-tl #page-1-plate{width:17in;height:11in}
-body.plate-tl #page-1-plate svg{width:17in;height:11in}
-body.plate-lg #page-1-plate{width:8.5in;height:14in}
-body.plate-lg #page-1-plate svg{width:8.5in;height:14in}
-body.plate-p14 #page-2,body.plate-l14 #page-2,body.plate-lg #page-2{width:8.5in;min-height:14in}
+/* Sole layout: Page 1 is 11 x 14 in portrait; Pages 2+ are US Letter (8.5 x 11 in). */
+#page-2{width:8.5in}
 @page{size:8.5in 11in;margin:0}
-@page plate{size:8.5in 11in;margin:0}
+@page plate{size:11in 14in;margin:0}
 @page notes{size:8.5in 11in;margin:.64in .68in .72in .64in}
 /* Notes footer (version, short disclaimer, page count, QR) is written by syncPrintFoot(). The plate uses @page plate and has none of it. */
 @media print{
@@ -155,14 +150,14 @@ body.plate-p14 #page-2,body.plate-l14 #page-2,body.plate-lg #page-2{width:8.5in;
  .pages{zoom:1!important;transform:none!important;display:block;width:auto!important;gap:0;margin:0!important}
  .sheet{box-shadow:none}
  .p2disc,.notesfoot{display:none!important}
- .exp .back{color:transparent!important;border-color:transparent!important;background:transparent!important}
+ .exp .back{display:none!important}
  #page-1-plate{page:plate;break-after:page;page-break-after:always;display:block!important}
  #page-2{page:notes;padding:0;min-height:0;display:block!important;width:auto}
  body.exp-p1 #page-2{display:none!important}
  body.exp-p2 #page-1-plate{display:none!important}
  body.exp-p1 #page-1-plate{break-after:auto;page-break-after:auto}
- /* Screen-only Legal preview sizing (body.plate-p14/l14 #page-2) is more specific than #page-2 above; reset it for print so Pages 2+ fill the notes page content box instead of overflowing it (which made Chromium shrink the whole document, plate included). */
- body.plate-p14 #page-2,body.plate-l14 #page-2,body.plate-tp #page-2,body.plate-tl #page-2,body.plate-lg #page-2{width:auto;min-height:0}
+ /* Screen-only preview sizing of #page-2 is reset for print so Pages 2+ fill the Letter notes page content box instead of overflowing it (which would make Chromium shrink the whole document, plate included). */
+ #page-2{width:auto;min-height:0}
 }
 details.group[hidden]{display:none!important}
 .toolbadge{align-self:flex-start;font-size:.6rem;color:#94a3b8;border:1px solid #334155;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
@@ -179,7 +174,6 @@ details.group[hidden]{display:none!important}
 <div class="btnrow"><button id="btnSave">Save JSON</button><button id="btnLoadJson">Load JSON</button><button id="btnBlank">Blank</button><button id="btnPreset">Load sample rack</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div>
 
 <details class="group"><summary>Branch</summary><div class="gbody">
-<label>Plate size<select id="plateSizeSel"><option value="lg">8.5×14" Legal Portrait · All pages Legal</option><option value="p14">11×14" Portrait · Pages 2+ Legal</option><option value="l14">11×14" Landscape · Pages 2+ Legal</option><option value="tp">11×17" Portrait · Pages 2+ Letter</option><option value="tl">11×17" Landscape · Pages 2+ Letter</option><option value="letter">8.5×11" Letter</option></select></label>
 <label>Service branch<select id="branch"><option value="NAVY">Navy</option><option value="ARMY">Army</option><option value="USMC">Marine Corps</option><option value="USAF">Air Force</option><option value="USSF">Space Force</option><option value="USCG">Coast Guard</option></select></label>
 </div></details>
 
@@ -191,14 +185,11 @@ details.group[hidden]{display:none!important}
 <div class="row2"><label>Entered service<input type="text" data-k="joined" placeholder="DD MMM YYYY"></label><label>Separated<input type="text" data-k="retired" placeholder="DD MMM YYYY"></label></div>
 </div></details>
 
-<details class="group"><summary>Rank insignia and battle streamers</summary><div class="gbody">
+<details class="group"><summary>Rank insignia</summary><div class="gbody">
 <div class="toolbadge" data-tool="nametag"></div>
 <label>Pay grade (Blocks 4a/4b)<select id="gradeSel"></select></label>
 <div class="hint" id="rankStatus"></div>
 <label>Your own rank art (optional)<input type="file" id="rankFile" accept="image/*"></label>
-<div class="toolbadge" data-tool="streamer"></div>
-<label class="chk"><input type="checkbox" data-k="streamersOn" checked> Show battle streamers for Block 13 campaign awards</label>
-<div id="streamerUI"></div>
 </div></details>
 
 <details class="group"><summary>Portrait and silhouette</summary><div class="gbody">
@@ -217,8 +208,8 @@ details.group[hidden]{display:none!important}
 <div class="silgrid" id="silGrid"></div>
 <label>Brightness <b id="silBrightV"></b><input type="range" min="0" max="1" step="0.01" value="1" data-k="silBright"></label>
 <label>Opacity <b id="silAlphaV"></b><input type="range" min="0" max="1" step="0.01" value="1" data-k="silAlpha"></label>
-<label>Silhouette fade<select id="silFade"><option value="linear">Linear (100→0)</option><option value="radial">Radial from center (100→0)</option><option value="none">None (flat)</option></select></label>
-<label id="silAngleWrap">Angle <b id="silAngleV">180°</b><input type="range" id="silAngle" min="0" max="360" step="1" value="180"><span class="hint" id="silAngleHint" style="font-weight:400">0° bottom → top · 90° left → right · 180° top → bottom · 270° right → left</span></label>
+<label>Silhouette fade<select id="silFade"><option value="lin90_0">Linear 90–0 (top → bottom)</option><option value="lin0_90">Linear 0–90 (bottom → top)</option><option value="radial">Radial from center</option></select></label>
+<div class="hint">The silhouette and the curtain below its ground line share this fade. Both end at the bottom edge of the portrait, so the name, narrative and awards sit on clean white paper.</div>
 </div></details>
 
 <details class="group"><summary>Vertical placement</summary><div class="gbody">
@@ -236,6 +227,7 @@ details.group[hidden]{display:none!important}
 <div id="counterUI"></div>
 <label class="chk"><input type="checkbox" data-k="addPrior" checked> Include prior active service (block 12d) in the total</label>
 <div class="row2"><label><span id="specCountLbl">NEC / AFSC / MOS count (Block 11)</span><input type="number" min="0" data-k="specCount"></label><label>Schools and courses (Block 14)<input type="number" min="0" data-k="schools"></label></div>
+<label>Specialty titles (optional, separate with semicolons)<input type="text" data-k="specTitles" placeholder="Infantryman; Chemical Staff Specialist"></label>
 <div class="row2"><label>Narrative / decorations split <b id="splitV"></b><input type="range" id="splitSlider" min="0" max="3" step="0.01"></label><button id="btnSplitAuto" style="align-self:end">Auto</button></div>
 </div></details>
 
@@ -260,6 +252,12 @@ details.group[hidden]{display:none!important}
 <div class="btnrow"><button type="button" id="btnInsClear">Clear right column</button></div>
 </div></details>
 
+<details class="group"><summary>Battle streamers</summary><div class="gbody">
+<div class="toolbadge" data-tool="streamer"></div>
+<label class="chk"><input type="checkbox" data-k="streamersOn" checked> Show battle streamers for Block 13 campaign awards</label>
+<div id="streamerUI"></div>
+</div></details>
+
 <details class="group"><summary>Footer</summary><div class="gbody">
 <label>Sponsor name<input type="text" data-k="sponsorName" placeholder="Vet 2 Vet · vet2vet.shklr.org"></label>
 <label>QR link<input type="text" data-k="qrUrl" placeholder="zs"></label>
@@ -271,13 +269,14 @@ details.group[hidden]{display:none!important}
 <div id="noteUI"></div>
 </div></details>
 
-<div class="actions"><button class="primary" id="btnPrint">Print / Save PDF</button><button id="btnPng">Plate · 300 DPI PNG</button></div>
+<div class="actions"><button class="primary" id="btnPrint">Print / Save PDF</button><button id="btnPng" title="Saves Page 1 as a 300 DPI PNG (3300 × 4200 px at 11 × 14 in) for photo-counter prints">Export Page 1 PNG (11×14, 300 DPI)</button></div>
+<div class="hint" id="printGuide" style="margin-top:6px">Page 1 is 11 × 14 in: order it as an 11 × 14 in photo print at a photo counter, or print it at 100% on 11 × 17 in at a copy shop and trim the extra margin down to 11 × 14 in. It fits a standard 16 × 20 in frame matted to 11 × 14 in. Pages 2+ are US Letter (8.5 × 11 in) and print on any home printer.</div>
 </aside>
 <div id="sideResize" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-valuemin="260" aria-valuemax="1200" aria-valuenow="460" tabindex="0"></div>
 <main>
 <div class="toolbar"><b style="font-size:.72rem;color:#94a3b8">PREVIEW</b><button class="tab" data-view="p1">Page 1</button><button class="tab" data-view="p2">Page 2+</button><button class="tab on" data-view="both">Both</button><span class="zoombar" id="zoomBar" role="group" aria-label="Preview zoom"><button type="button" id="zOut" title="Zoom out">−</button><span id="zPct" title="Preview zoom (preview only, never affects the PDF)">100%</span><button type="button" id="zIn" title="Zoom in">+</button><button type="button" id="zFit" title="Fit one page height (double-click the preview)">Fit</button><button type="button" id="z100" title="Actual size">100%</button><span class="zpan" title="Pan"><button type="button" data-pan="l" aria-label="Pan left">◀</button><button type="button" data-pan="u" aria-label="Pan up">▲</button><button type="button" data-pan="d" aria-label="Pan down">▼</button><button type="button" data-pan="r" aria-label="Pan right">▶</button></span></span><span id="status" class="hint" style="margin-left:auto"></span></div>
 <div class="preview" id="previewArea"><div class="pages" id="pages">
-<div class="sheet" id="page-1-plate"><svg id="plate" viewBox="0 0 2550 3300" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg><div class="plate-links" id="plateLinks"></div><div id="photoDrag" title="Drag to pan the photo; mouse wheel to zoom"></div></div>
+<div class="sheet" id="page-1-plate"><svg id="plate" viewBox="0 0 3300 4200" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg><div class="plate-links" id="plateLinks"></div><div id="photoDrag" title="Drag to pan the photo; mouse wheel to zoom"></div></div>
 <div class="sheet" id="page-2"></div>
 </div></div>
 </main>
@@ -391,7 +390,7 @@ function buildLayoutYUI(){ensureLayout();const host=$("layoutYUI");if(!host)retu
  const rst=$("btnLayoutReset");if(rst)rst.onclick=()=>{LAYOUT_BANDS.forEach(([id])=>{S.layoutY[id]=0;});buildLayoutYUI();render();};
  const lk=$("btnLayoutLockAll");if(lk)lk.onclick=()=>{LAYOUT_BANDS.forEach(([id])=>{S.layoutLock[id]=true;});buildLayoutYUI();};
  const ul=$("btnLayoutUnlockAll");if(ul)ul.onclick=()=>{LAYOUT_BANDS.forEach(([id])=>{S.layoutLock[id]=false;});buildLayoutYUI();};}
-function blankState(){return {narrText:null,...SASH_DEFAULTS,layoutY:blankLayoutY(),layoutLock:blankLayoutLock(),branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ceremony",silBright:1,silAlpha:1,silFade:"linear",silAngle:180,sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
+function blankState(){return {narrText:null,...SASH_DEFAULTS,layoutY:blankLayoutY(),layoutLock:blankLayoutLock(),branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ceremony",silBright:1,silAlpha:1,silFade:"lin90_0",silAngle:180,sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
  tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:false,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true,showRank:true,streamersOn:true,streamerOff:{},streamerText:{}};}
@@ -431,6 +430,13 @@ function plateFooterLine(){const spName=(S.sponsorName||"").trim();const sponsor
 /* Page 1 plate: full footer (version stamp, sponsor/disclaimer line, page 1 of N, QR) in soft light gray.
    Pages 2+ carry the same footer in full black. */
 const P1_FOOT_TEXT="#a0a0a0",P1_FOOT_QR="#969696";
+/* Page 1 QR, set up to scan through frame glass: near-black modules, charcoal SCAN IT / REPRINT labels, and thin
+   muted-gold viewfinder corner brackets just outside the QR quiet zone. The QR block sits P1_QR_SHIFT left of the
+   Pages 2+ position so the right brackets stay inside the 0.25 in print safe area; "page 1 of N" moves left with it,
+   and REPRINT drops P1_QR_REP_DROP to clear the bottom brackets. */
+const P1_QR_INK="#181818",P1_QR_LABEL="#4a4a4a",P1_QR_BRACKET="#9c7c38";
+const P1_QR_SHIFT=0.058,P1_QR_PAGE_SHIFT=0.10,P1_QR_REP_DROP=0.034;
+const P1_QR_BR={gap:0.014,arm:0.072,strokePt:1.15};
 /* QR labels: small all-caps "SCAN IT" above and "REPRINT" below the footer QR on every page.
    Vertical layout in inches measured up from the bottom paper edge (shared by Page 1 and Pages 2+). */
 const QR_LAB={size:0.42,labelPt:3.8,repBottom:0.283,gap:0.020,scanTopMax:0.90};
@@ -455,31 +461,43 @@ function estimateTotalPages(){
  let pages=1,start=0;
  for(const [t,b] of blocks){if(b-start>ch+0.5){pages++;start=t;}}
  return pages+1;}
+/* Four muted-gold viewfinder corners around the Page 1 QR. x0/y0: top-left of the quiet-zone box, size: its side (inches). */
+function p1QrBrackets(x0,y0,size,U){
+ const g=P1_QR_BR.gap,a=P1_QR_BR.arm,sw=P1_QR_BR.strokePt/72*U;
+ const l=(x0-g)*U,t=(y0-g)*U,r=(x0+size+g)*U,b=(y0+size+g)*U,A=a*U;
+ const f=v=>v.toFixed(2);
+ const d='M'+f(l)+' '+f(t+A)+'V'+f(t)+'H'+f(l+A)+' M'+f(r-A)+' '+f(t)+'H'+f(r)+'V'+f(t+A)+' M'+f(r)+' '+f(b-A)+'V'+f(b)+'H'+f(r-A)+' M'+f(l+A)+' '+f(b)+'H'+f(l)+'V'+f(b-A);
+ return '<path class="p1qrbr" d="'+d+'" fill="none" stroke="'+P1_QR_BRACKET+'" stroke-width="'+sw.toFixed(2)+'" stroke-linecap="butt" stroke-linejoin="miter"/>';}
 /* Draws the Page 1 footer in plate units (300 per inch). pw/ph: plate size in inches. */
+const P14_MAT_SAFE=0.40; /* 11x14 portrait: minimum clearance from every sheet edge (mat window overlap is 0.25 in) */
 function plateFullFooter(pw,ph,qrUrl){
  const U=300,total=PAGE_TOTAL||estimateTotalPages(),gray=P1_FOOT_TEXT;
  const pt=U/72,fs=6*pt,fc=4.5*pt;
- const textBottom=ph-0.305,base=textBottom-0.012; /* baseline */
+ /* 11x14 portrait (the default plate): lift and inset the footer block so the version stamp, footer line, "page 1 of N",
+    QR and its muted-gold brackets all stay at least P14_MAT_SAFE from the sheet edges, clear of a 0.25 in mat overlap. */
+ const MAT=Math.abs(pw-11)<0.01&&Math.abs(ph-14)<0.01, LIFT=MAT?0.15:0, IN=MAT?0.16:0;
+ const textBottom=ph-0.305-LIFT,base=textBottom-0.012; /* baseline */
  const L=(x,y,t,o)=>'<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-family="Inter, Arial, sans-serif" font-size="'+o.size.toFixed(2)+'" font-weight="'+o.w+'"'+(o.ls?' letter-spacing="'+o.ls+'"':'')+' fill="'+gray+'" text-anchor="'+(o.anc||"start")+'">'+esc(t)+'</text>';
  let o='<g class="p1foot">';
  o+=L(0.64*U,base*U,"214V · ver. "+APP_VERSION,{size:fs,w:600,ls:0.2*pt});
  const line=plateFooterLine();
  let cs=fc;while(tw(line,cs,F_SANS,500,"")>(pw-3.1)*U&&cs>4*pt)cs-=0.1;
  o+=L(pw/2*U,base*U,line,{size:cs,w:500,anc:"middle"});
- o+=L((pw-0.680)*U,base*U,"page 1 of "+total,{size:fs,w:600,ls:0.2*pt,anc:"end"});
+ o+=L((pw-0.680-IN-(qrUrl?P1_QR_PAGE_SHIFT:0))*U,base*U,"page 1 of "+total,{size:fs,w:600,ls:0.2*pt,anc:"end"});
  if(qrUrl){
   try{const q=QR.encode(qrUrl);const n=q.modules.length,quiet=4,size=0.46,ms=size/(n+quiet*2);
    const size2=QR_LAB.size, ms2=size2/(n+quiet*2), qz=quiet*ms2;
-   const ix=pw-0.280-size2*n/(n+quiet*2); /* ink box right */
-   const symB=QR_LAB.repBottom+QR_LAB.labelPt/72*0.74+QR_LAB.gap; /* symbol (incl. quiet zone) bottom, above REPRINT */
+   const ix=pw-0.280-IN-size2*n/(n+quiet*2); /* ink box right */
+   const symB=QR_LAB.repBottom+LIFT+QR_LAB.labelPt/72*0.74+QR_LAB.gap; /* symbol (incl. quiet zone) bottom, above REPRINT */
    const iy=symB+qz; /* ink bottom */
-   const x0=ix-qz, y0=(ph-iy)-size2*n/(n+quiet*2)-qz;
-   o+='<g class="p1qr">'+qrModulesSVG(q,x0*U+qz*U,y0*U+qz*U,ms2*U,P1_FOOT_QR)+'</g>';
+   const x0=ix-qz-P1_QR_SHIFT, y0=(ph-iy)-size2*n/(n+quiet*2)-qz;
+   o+='<g class="p1qr">'+qrModulesSVG(q,x0*U+qz*U,y0*U+qz*U,ms2*U,P1_QR_INK)+p1QrBrackets(x0,y0,size2,U)+'</g>';
    const cx=(x0+size2/2)*U, ls=0.3*pt;
-   o+=L(cx,(ph-(symB+size2+QR_LAB.gap))*U,"SCAN IT",{size:QR_LAB.labelPt*pt,w:600,ls:ls,anc:"middle"}).replace('<text ','<text dominant-baseline="text-after-edge" ');
-   o+=L(cx,(ph-QR_LAB.repBottom)*U,"REPRINT",{size:QR_LAB.labelPt*pt,w:600,ls:ls,anc:"middle"}).replace('<text ','<text dominant-baseline="text-after-edge" ');
+   const lab=(t)=>t.replace('<text ','<text dominant-baseline="text-after-edge" ').replace('fill="'+gray+'"','fill="'+P1_QR_LABEL+'"');
+   o+=lab(L(cx,(ph-(symB+size2+QR_LAB.gap))*U,"SCAN IT",{size:QR_LAB.labelPt*pt,w:600,ls:ls,anc:"middle"}));
+   o+=lab(L(cx,(ph-(QR_LAB.repBottom+LIFT-P1_QR_REP_DROP))*U,"REPRINT",{size:QR_LAB.labelPt*pt,w:600,ls:ls,anc:"middle"}));
   }catch(e){}
- } else if(S.guides){o+=L((pw-0.4475)*U,(ph-0.49)*U,"QR",{size:8*pt,w:600,anc:"middle"});}
+ } else if(S.guides){o+=L((pw-0.4475-IN)*U,(ph-0.49-LIFT)*U,"QR",{size:8*pt,w:600,anc:"middle"});}
  return o+'</g>';}
 const INKMAP={"#1b2432":"#f6f1e4","#334155":"#e6dfcf","#475569":"#d9d1bf","#64748b":"#bdb6a5","#94a3b8":"#bdb6a5"};
 function ink(f){return MATDARK&&INKMAP[f]?INKMAP[f]:f;}
@@ -797,6 +815,24 @@ function borderPath(){return borderFrames()[0].d;}
 function borderSVG(){return '<g id="certBorder" fill="none" stroke-linecap="butt" stroke-miterlimit="8">'+borderFrames().map(f=>'<path d="'+f.d+'" stroke="'+f.c+'" stroke-width="'+f.w.toFixed(2)+'"/>').join("")+'</g>';}
 function ovalSVG(){const OVAL_D=[["m311.2 320.0c0 -9.9687805 0.67529297 -19.72873 1.9577026 -29.12915c1.2825928 -9.401825 3.1800232 -18.498657 5.6164856 -27.139282c2.4368896 -8.642212 5.4289856 -16.883667 8.891663 -24.571869c3.463562 -7.6900787 7.424286 -14.883896 11.786255 -21.426834c4.3634033 -6.5450745 9.168701 -12.497879 14.303955 -17.701828c5.1373596 -5.2061157 10.664764 -9.721268 16.447815 -13.39032c5.7854614 -3.6705475 11.910675 -6.5451508 18.21402 -8.479935c6.304291 -1.9350586 12.892761 -2.960785 19.582092 -2.960785c6.689331 0 13.2778015 1.0257263 19.582092 2.960785c6.3033447 1.9347839 12.428558 4.809387 18.21402 8.479935c5.7830505 3.6690521 11.310455 8.184204 16.447815 13.39032c5.135254 5.203949 9.940552 11.156754 14.303986 17.701828c4.3619385 6.542938 8.322662 13.736755 11.786224 21.426834c3.462677 7.688202 6.454773 15.929657 8.891663 24.571869c2.4364624 8.640625 4.333893 17.737457 5.6164856 27.139282c1.2823792 9.400421 1.9577026 19.16037 1.9577026 29.12915c0 9.9687805 -0.6753235 19.72873 -1.9577026 29.12918c-1.2825928 9.401794 -3.1800232 18.498627 -5.6164856 27.139252c-2.4368896 8.642242 -5.4289856 16.883698 -8.891663 24.571869c-3.463562 7.6900635 -7.424286 14.883881 -11.786224 21.426819c-4.363434 6.5450745 -9.168732 12.497925 -14.303986 17.701874c-5.1373596 5.206085 -10.664764 9.721222 -16.447815 13.390289c-5.7854614 3.6705627 -11.910675 6.5451355 -18.21402 8.479919c-6.304291 1.9350891 -12.892761 2.960785 -19.582092 2.960785c-6.689331 0 -13.2778015 -1.0256958 -19.582092 -2.960785c-6.3033447 -1.9347839 -12.428558 -4.8093567 -18.21402 -8.479919c-5.7830505 -3.6690674 -11.310455 -8.184204 -16.447815 -13.390289c-5.135254 -5.203949 -9.940552 -11.156799 -14.303955 -17.701874c-4.361969 -6.542938 -8.322693 -13.736755 -11.786255 -21.426819c-3.462677 -7.6881714 -6.454773 -15.929626 -8.891663 -24.571869c-2.4364624 -8.640625 -4.333893 -17.737457 -5.6164856 -27.139252c-1.2824097 -9.400452 -1.9577026 -19.1604 -1.9577026 -29.12918z",2.4000],["m313.6 320.0c0 -9.885834 0.6640625 -19.483429 1.9356995 -28.804749c1.2712097 -9.318512 3.134491 -18.251678 5.548401 -26.812317c2.4129944 -8.557404 5.3442993 -16.631454 8.77005 -24.23764c3.4240417 -7.6023865 7.289337 -14.6228485 11.594879 -21.081146c4.302704 -6.45401 8.964111 -12.228577 14.01532 -17.347366c5.0470276 -5.1145477 10.363525 -9.457443 16.025269 -13.049515c5.6570435 -3.5890808 11.49115 -6.327072 17.632507 -8.212128c6.139557 -1.884491 12.374237 -2.855133 18.877869 -2.855133c6.5036316 0 12.738312 0.9706421 18.877869 2.855133c6.1413574 1.8850555 11.975464 4.623047 17.632507 8.212128c5.661743 3.5920715 10.978241 7.934967 16.025269 13.049515c5.0512085 5.1187897 9.712616 10.893356 14.01532 17.347366c4.305542 6.4582977 8.170837 13.47876 11.594879 21.081146c3.4257507 7.606186 6.3570557 15.680237 8.77005 24.23764c2.4138794 8.560638 4.277191 17.493805 5.548401 26.812317c1.2716064 9.32132 1.9356995 18.918915 1.9356995 28.804749c0 9.885834 -0.664093 19.483429 -1.9356995 28.80478c-1.2712097 9.318451 -3.1345215 18.251648 -5.548401 26.812286c-2.4129944 8.557434 -5.3442993 16.63147 -8.77005 24.23764c-3.4240417 7.6023865 -7.289337 14.622833 -11.594879 21.081146c-4.302704 6.45401 -8.964111 12.228607 -14.01532 17.347382c-5.046997 5.1145325 -10.363525 9.457397 -16.025269 13.0494995c-5.6570435 3.5891113 -11.49115 6.327057 -17.632507 8.212128c-6.139557 1.8845215 -12.374237 2.855133 -18.877869 2.855133c-6.5036316 0 -12.738312 -0.9706116 -18.877869 -2.855133c-6.1413574 -1.8850708 -11.975464 -4.6230164 -17.632507 -8.212128c-5.661743 -3.592102 -10.9782715 -7.934967 -16.025269 -13.0494995c-5.0512085 -5.1187744 -9.712616 -10.893372 -14.01532 -17.347382c-4.305542 -6.458313 -8.170837 -13.47876 -11.594879 -21.081146c-3.4257507 -7.6061707 -6.3570557 -15.680206 -8.77005 -24.23764c-2.41391 -8.560638 -4.277191 -17.493835 -5.548401 -26.812286c-1.271637 -9.32135 -1.9356995 -18.918945 -1.9356995 -28.80478z",0.8000]];return '<g id="ovalRule" fill="none" stroke="#000000" stroke-linecap="butt" stroke-miterlimit="8">'+OVAL_D.map(([d,w])=>'<path d="'+scalePath(d)+'" stroke="#000000" stroke-width="'+(w*KK).toFixed(2)+'"/>').join("")+'</g>';}
 function hasRecord(){const c=S.counters||{};const any=o=>o&&["y","m","d"].some(k=>parseInt(o[k])>0);return !!((S.name||"").trim()||(S.rankTitle||"").trim()||(S.joined||"").trim()||(S.retired||"").trim()||(S.rack&&S.rack.length)||parseInt(S.schools)||parseInt(S.specCount)||(S.payGrade||"").trim()||any(c.active)||any(c.prior)||any(c.foreign)||any(c.sea));}
+/* Page 1 service counters line: schools (Block 14) and specialty codes (Block 11) as one plain-language sentence,
+   e.g. "Qualified in two Military Occupational Specialties: Infantryman and Chemical Staff Specialist."
+   Never a bare fragment such as "2 MOS" or "1 MOS". Optional specialty titles come from S.specTitles (semicolon-separated). */
+const SPEC_SENT={NAVY:["Navy Enlisted Classification","Navy Enlisted Classifications"],USCG:["Coast Guard specialty qualification","Coast Guard specialty qualifications"],ARMY:["Military Occupational Specialty","Military Occupational Specialties"],USMC:["Military Occupational Specialty","Military Occupational Specialties"],USAF:["Air Force Specialty Code","Air Force Specialty Codes"],USSF:["Space Force Specialty Code","Space Force Specialty Codes"]};
+function specTitlesList(){return String(S.specTitles||"").split(/[;\n]+/).map(t=>t.trim()).filter(Boolean);}
+function plateCounterItems(){const out=[];const sc=parseInt(S.schools)||0,nc=parseInt(S.specCount)||0;
+ const pair=SPEC_SENT[S.branch]||["specialty","specialties"];
+ const titles=specTitlesList();
+ const list=titles.length>1?titles.slice(0,-1).join(", ")+(titles.length>2?",":"")+" and "+titles[titles.length-1]:(titles[0]||"");
+ let spec="";
+ if(nc>0){spec="Qualified in "+words(nc)+" "+pair[nc===1?0:1];if(list)spec+=": "+list;}
+ let sch="";
+ if(sc>0)sch=(sc===1?"Completed one military school or course":"Completed "+words(sc)+" military schools and courses");
+ let t="";
+ if(spec&&sch)t=sch+", and was "+spec.charAt(0).toLowerCase()+spec.slice(1);
+ else t=spec||sch;
+ if(t)out.push(t+".");
+ return out;}
 function narrParas(){if(S.narrOn===false)return [];const custom=typeof S.narrText==="string";if(!custom&&(!S.counters||!hasRecord()))return [];return (custom?S.narrText.split(/\n+/):headerSummaryParas()).map(s=>(s||"").trim()).filter(Boolean);}
 function isMedalId(id){return MEDAL_IDS.includes(id)||(!!AW[id]&&!/ribbon|unit (award|citation|commendation)|unit award|excellence award|citation/i.test(AW[id].name));}
 function dashBox(x,y,w,h,l1,l2){return '<rect x="'+(x+3).toFixed(1)+'" y="'+(y+3).toFixed(1)+'" width="'+(w-6).toFixed(1)+'" height="'+(h-6).toFixed(1)+'" rx="12" fill="none" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="14 10"/>'+T(x+w/2,y+h/2-(l2?8:-8),l1,{size:26,fam:F_SANS,w:600,fill:"#7b8794",max:w-24})+(l2?T(x+w/2,y+h/2+28,l2,{size:21,fam:F_SANS,w:500,fill:"#8b95a1",max:w-24}):"");}
@@ -833,36 +869,60 @@ function silTone(){const t=silLevel(),h=Math.round(17+(236-17)*t).toString(16).p
 const SIL_DARK="#1f2937";
 /* Fade choices (Sergio, 26-27 Dec 2026): "linear" at an angle (default 180° = top-to-bottom), "radial" from the portrait center, "none" flat charcoal with no mask.
    Older saves used "tb" for the top-to-bottom fade; that maps to "linear" at 180°. */
-function silFadeMode(){return (S.silFade==="radial"||S.silFade==="none")?S.silFade:"linear";}
-function silFadeAngle(){const a=parseFloat(S.silAngle);if(!isFinite(a))return 180;return Math.max(0,Math.min(360,a));}
-function silFadeDefs(sil,x,y,w,h,yTop,yBot){
+/* Per-render suffix for the silhouette / safe-area <defs> IDs. The sidebar has a <select id="silFade">, and the Page 2
+   watermark map clones the plate, so fixed IDs such as silFade, silFadeG or paperClip can resolve to the wrong element in the DOM. */
+let SIL_UID_N=0,SIL_SFX="",SIL_FADE=null;
+function beginSilIds(){SIL_SFX="_r"+(++SIL_UID_N);}
+/* Fade choices (Sergio, 28 Dec 2026): "lin90_0" Linear 90–0 = top→bottom 100→0 (default, the ceremonial fade to white at the
+   bottom of the portrait), "lin0_90" Linear 0–90 = bottom→top 0→100, "radial" from the portrait center.
+   Older saves ("tb", "linear" + silAngle, "none") map onto these: a saved linear angle of 0° becomes Linear 0–90, anything else Linear 90–0. */
+function silFadeMode(){
+ if(S.silFade==="radial")return "radial";
+ if(S.silFade==="lin0_90")return "lin0_90";
+ if(S.silFade==="lin90_0")return "lin90_0";
+ const a=parseFloat(S.silAngle);return (isFinite(a)&&Math.round(a)===0&&S.silFade!=="none")?"lin0_90":"lin90_0";}
+function silFadeAngle(){return silFadeMode()==="lin0_90"?0:180;}
+function silFadeDefs(sil,x,y,w,h,yTop,yBot,mb){
  const cer=sil.id==="ceremony";
  /* ceremony art is drawn at ~8% alpha; boost its alpha so the heads reach full charcoal. Every band is tinted dark charcoal. */
  const tone=SIL_DARK;
- let d='<filter id="silTint" color-interpolation-filters="sRGB">'+(cer?'<feComponentTransfer in="SourceAlpha" result="silA"><feFuncA type="linear" slope="12.75"/></feComponentTransfer>':'')+'<feFlood flood-color="'+tone+'" result="flood"/><feComposite in="flood" in2="'+(cer?'silA':'SourceAlpha')+'" operator="in"/></filter>';
+ let d='<filter id="silTint'+SIL_SFX+'" color-interpolation-filters="sRGB">'+(cer?'<feComponentTransfer in="SourceAlpha" result="silA"><feFuncA type="linear" slope="12.75"/></feComponentTransfer>':'')+'<feFlood flood-color="'+tone+'" result="flood"/><feComposite in="flood" in2="'+(cer?'silA':'SourceAlpha')+'" operator="in"/></filter>';
+ SIL_FADE={sil,x,y,w,h,yTop,yBot};
  const mode=silFadeMode();
  if(mode==="none")return d;
  if(mode==="radial"){
   const cx=x+w/2,cy=y+h*0.45,r=w*0.50;
-  d+='<radialGradient id="silFadeG" gradientUnits="userSpaceOnUse" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(1)+'"><stop offset="0" stop-color="#ffffff"/><stop offset="0.30" stop-color="#ffffff"/><stop offset="0.68" stop-color="#888888"/><stop offset="1" stop-color="#000000"/></radialGradient>';
+  d+='<radialGradient id="silFadeGrad'+SIL_SFX+'" gradientUnits="userSpaceOnUse" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(1)+'"><stop offset="0" stop-color="#ffffff"/><stop offset="0.30" stop-color="#ffffff"/><stop offset="0.68" stop-color="#888888"/><stop offset="1" stop-color="#000000"/></radialGradient>';
  }else{
   /* Linear fade at S.silAngle (CSS angle convention): 180° top→bottom (the original vertical fade from yTop to yBot),
      0° bottom→top, 90° left→right, 270° right→left. The gradient line runs through the center of the fade box
      (x, yTop)-(x+w, yBot); its length |w·sin a| + |h·cos a| makes the 100→0 fade span the whole box at every angle. */
-  const yB=Math.max(yBot,yTop+1),ang=silFadeAngle();
-  if(ang===180){
-   d+='<linearGradient id="silFadeG" gradientUnits="userSpaceOnUse" x1="0" y1="'+yTop.toFixed(1)+'" x2="0" y2="'+yB.toFixed(1)+'"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></linearGradient>';
-  }else{
-   const rad=ang*Math.PI/180,dx=Math.sin(rad),dy=-Math.cos(rad),bh=yB-yTop;
-   const len=Math.abs(w*dx)+Math.abs(bh*dy),cx=x+w/2,cy=yTop+bh/2;
-   d+='<linearGradient id="silFadeG" gradientUnits="userSpaceOnUse" x1="'+(cx-dx*len/2).toFixed(1)+'" y1="'+(cy-dy*len/2).toFixed(1)+'" x2="'+(cx+dx*len/2).toFixed(1)+'" y2="'+(cy+dy*len/2).toFixed(1)+'"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></linearGradient>';
-  }
+  /* Linear 90–0: full strength at yTop (top of the silhouette band), nothing at yBot (bottom edge of the portrait).
+     Linear 0–90: the reverse, nothing at yTop and full strength at yBot. */
+  const yB=Math.max(yBot,yTop+1),up=mode==="lin0_90";
+  d+='<linearGradient id="silFadeGrad'+SIL_SFX+'" gradientUnits="userSpaceOnUse" x1="0" y1="'+yTop.toFixed(1)+'" x2="0" y2="'+yB.toFixed(1)+'"><stop offset="0" stop-color="'+(up?'#000000':'#ffffff')+'" stop-opacity="'+(up?'0':'1')+'"/><stop offset="1" stop-color="'+(up?'#ffffff':'#000000')+'" stop-opacity="'+(up?'1':'0')+'"/></linearGradient>';
  }
- d+='<mask id="silFade" maskUnits="userSpaceOnUse" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" mask-type="luminance"><rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="url(#silFadeG)"/></mask>';
+ const MR=mb||[x,y,w,h];
+ d+='<mask id="silFade'+SIL_SFX+'" maskUnits="userSpaceOnUse" x="'+MR[0].toFixed(1)+'" y="'+MR[1].toFixed(1)+'" width="'+MR[2].toFixed(1)+'" height="'+MR[3].toFixed(1)+'" mask-type="luminance"><rect x="'+MR[0].toFixed(1)+'" y="'+MR[1].toFixed(1)+'" width="'+MR[2].toFixed(1)+'" height="'+MR[3].toFixed(1)+'" fill="url(#silFadeGrad'+SIL_SFX+')"/></mask>';
  return d;}
+/* Curtain (restored from v3d, shortened per Sergio 28 Dec 2026): a panel in the silhouette's charcoal running from the silhouette
+   ground line down to the bottom edge of the portrait (curtainBot), never below it. It shares the silhouette's fade mask, so every
+   fade mode (Linear 90–0, Linear 0–90, Radial) carries straight on from the figures, and it is clipped to the 0.25 in safe area. */
+function silCurtainRect(sil,groundY,M,W,curtainBot){const top=groundY-2,bot=curtainBot,hc=bot-top;
+ if(!(hc>0))return "";
+ return '<rect class="silCurtain" x="'+M.toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+(W-2*M).toFixed(1)+'" height="'+hc.toFixed(1)+'" fill="'+SIL_DARK+'" mask="url(#silFade'+SIL_SFX+')" opacity="'+silAlpha().toFixed(3)+'"/>';}
 /* Warfare / qualification pins: wide wings and badges (aspect >= 2) keep the regulation 2.75 in width (2 ribbon widths).
    Square or tall badges (Command Ashore, shooting badges, Ranger tabs) are capped at 1.25 ribbon heights (~1.72 in at full size) and scaled proportionally. */
 function pinDims(rw,ar,maxW){ar=ar||2.9;let w=rw*2.0;if(maxW)w=Math.min(maxW,w);let h=w/ar;const maxH=1.25*rw;if(h>maxH){h=maxH;w=h*ar;}return {w,h};}
+/* Ground line of each silhouette band (fraction of the drawn art height); the curtain drapes from this line down. */
+const SIL_GROUND_CEREMONY=0.905;
+function silGroundY(sil,sx,sy,sw,sh){
+ const gf=sil.id==="ceremony"?SIL_GROUND_CEREMONY:SIL_GROUND[sil.id];
+ if(gf==null)return sy+sh;
+ if(sil.id==="ceremony")return sy+gf*sh; /* stretched to the box (preserveAspectRatio none) */
+ /* xMidYMax meet: uniform scale, aligned to the bottom of the box */
+ const ar=sil.ar||5.53;let dw=sw,dh=sw/ar;if(dh>sh){dh=sh;dw=sh*ar;}
+ return sy+sh-dh+gf*dh;}
 const SIL_GROUND={"ww2-ground":0.830,"kv-ground":0.868,"gulf-ground":0.891,"ww2-naval":0.751,"kv-naval":0.785,"gulf-naval":0.785,"ww2-air":0.872,"kv-air":0.875,"gulf-air":0.860};
 /* ---------- vendored rank insignia (nametag) and battle streamers (streamer-core) ---------- */
 const VENDOR=ASSETS.vendor,RANKCACHE={};
@@ -906,12 +966,20 @@ function streamerLayout(){const src=activeStreamers(),n=src.length;if(!n)return 
  const list=L.concat(R);
  const per=Math.max(L.length,R.length),gap=4*KK,th=Math.min(35*KK,(110*KK-(per-1)*gap)/per),side=per*th+(per-1)*gap;
  return {list,n,per,gap,th,side,leftN:L.length,rightN:R.length};}
-function streamersSVG(L,top,bottom){const items=L.list.map((m,i)=>{const col=m.col,left=m.left;
-  const svg=StreamerCore.buildStreamerSVG(m.preset,{flat:true,grommetEnd:"pointed",height:96,width:Math.max(400,Math.round((bottom-top)/L.th*108-46)),inscription:streamerTitle(m),fontFamily:F_SANS,measureText:(t,f)=>tw(t,f.fontSize,f.fontFamily,f.fontWeight,"")+t.length*f.letterSpacing*f.fontSize});
-  const vb=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),vw=+vb[1],vh=+vb[2],len=Math.min(bottom-top,L.th*vw/vh),th=len*vh/vw;
-  const x=(left?46*KK+col*(L.th+L.gap):770*KK-L.th-col*(L.th+L.gap))+(L.th-th)/2,y=top+(bottom-top-len)/2;
-  return {m,x,y,w:th,h:len,g:'<g class="streamerV" transform="translate('+(x+th).toFixed(1)+' '+y.toFixed(1)+') rotate(90)">'+svg.replace(/ width="[\d.]+" height="[\d.]+"/,' x="0" y="0" width="'+len.toFixed(1)+'" height="'+th.toFixed(1)+'"')+'</g>'};});
- return items;}
+/* 11 x 14 portrait (p14) streamer plan: symmetric flanking rails plus centered horizontal streamers for odd counts / extras.
+   0: none. 1: one horizontal streamer centered below the insignia block. 2: one full-height vertical rail each side.
+   3: one rail each side + one horizontal below. 4: two rails each side. 5+: two rails each side, the rest horizontal below.
+   Rails are filled left, right, left, right in campaign order; whatever is left over goes to the horizontal row(s). */
+function p14StreamerPlan(){const base=streamerLayout(),n=base.n;
+ if(!n)return {n:0,per:0,vert:[],horiz:[],railW:0,railGap:0.06,sideW:0};
+ const list=base.list.slice().sort((a,b)=>(a.left===b.left?a.col-b.col:(a.left?-1:1)));
+ let nVert=n<=1?0:(n<=3?2:4);
+ const vert=list.slice(0,nVert).map((m,i)=>Object.assign({},m,{left:i%2===0,col:Math.floor(i/2)}));
+ const horiz=list.slice(nVert);
+ const per=nVert?Math.ceil(nVert/2):0;
+ const railW=per>1?0.38:0.53, railGap=0.06;
+ const sideW=per?per*railW+(per-1)*railGap:0;
+ return {n,per,vert,horiz,railW,railGap,sideW,outer:0.42};}
 let streamerSig="";
 function updateRankUI(){const sel=$("gradeSel"),g=payGradeKey(),have=VENDOR.ranks[VENDOR.branchCodes[S.branch]]||{};
  const opts='<option value="">Choose…</option>'+["E","W","O"].map(c=>'<optgroup label="'+({E:"Enlisted",W:"Warrant",O:"Officer"})[c]+'">'+Object.keys(have).filter(k=>k[0]===c).map(k=>'<option value="'+k+'">'+k+'</option>').join("")+'</optgroup>').join("");
@@ -928,16 +996,16 @@ $("gradeSel").onchange=e=>{S.payGrade=e.target.value;if(!e.target.value)S.corps=
 $("rankFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{loadSlotImage("collar",ev.target.result).then(()=>{buildSlots();render();});};rd.readAsDataURL(f);});
 
 
-/* ===== MC-55: Plate size. 11x14 portrait (default, Pages 2+ Legal 8.5x14), 11x14 landscape (Pages 2+ Legal), 8.5x11 Letter fallback (Pages 2+ Letter). ===== */
-const PLATE_FORMATS={lg:{w:2550,h:4200,css:"8.5in 14in",notes:"8.5in 14in",cls:"plate-lg",label:"8.5 × 14 in Legal portrait"},p14:{w:3300,h:4200,css:"11in 14in",notes:"8.5in 14in",cls:"plate-p14",label:"11 × 14 in portrait"},l14:{w:4200,h:3300,css:"14in 11in",notes:"8.5in 14in",cls:"plate-l14",label:"11 × 14 in landscape"},tp:{w:3300,h:5100,css:"11in 17in",notes:"8.5in 11in",cls:"plate-tp",label:"11 × 17 in portrait"},tl:{w:5100,h:3300,css:"17in 11in",notes:"8.5in 11in",cls:"plate-tl",label:"11 × 17 in landscape"},letter:{w:2550,h:3300,css:"8.5in 11in",notes:"8.5in 11in",cls:"",label:"Letter 8.5 × 11 in"}};
-let PLATE_FMT=(function(){try{const q=new URLSearchParams(location.search).get("plate");if(q&&PLATE_FORMATS[q])return q;}catch(e){}return "lg";})();
-function plateDims(){return PLATE_FORMATS[PLATE_FMT]||PLATE_FORMATS.p14;}
-function applyPlateFormat(){const F=plateDims(),svg=$("plate");
+/* ===== Sole layout: Page 1 is 11 x 14 in portrait (792 x 1008 pt); Pages 2+ are US Letter 8.5 x 11 in (612 x 792 pt).
+   Legacy plate-size choices (Letter, Legal, Tabloid, landscape) were removed; an old ?plate= query, URL hash or saved
+   JSON "pageSize" / "plateSize" / "plate" field is ignored and the plate always renders 11 x 14. ===== */
+const PLATE={w:3300,h:4200,css:"11in 14in",notes:"8.5in 11in",label:"11 × 14 in portrait"};
+function plateDims(){return PLATE;}
+function applyPlateFormat(){const F=PLATE,svg=$("plate");
  svg.setAttribute("viewBox","0 0 "+F.w+" "+F.h);
- document.body.classList.remove("plate-p14","plate-l14","plate-tp","plate-tl","plate-lg");if(F.cls)document.body.classList.add(F.cls);
  let st=document.getElementById("platePageStyle");if(!st){st=document.createElement("style");st.id="platePageStyle";document.head.appendChild(st);}
  st.textContent="@page plate{size:"+F.css+";margin:0}@page notes{size:"+F.notes+";margin:.64in .68in .72in .64in}";
- const sel=$("plateSizeSel");if(sel&&sel.value!==PLATE_FMT)sel.value=PLATE_FMT;}
+ const pb=$("btnPng");if(pb){pb.textContent="Export Page 1 PNG (11×14, 300 DPI)";pb.title="Saves Page 1 as a 300 DPI PNG (3300 × 4200 px at 11 × 14 in) for photo-counter or copy-shop prints";}}
 /* Shared "In Memoriam" corner sash (larger formats and Letter). Coordinates are Letter design units.
    pt(x,y) maps a design point to plate units; u = plate units per design unit. Flat near-black, no gradient or outer outline. */
 const SASH_STITCHES=[[378.846,138.894],[373.461,144.279],[368.076,149.664],[362.691,155.048],[357.306,160.433],[351.922,165.818],[346.537,171.203],[341.152,176.588],[335.767,181.973],[330.382,187.358],[324.997,192.742],[319.612,198.127],[314.228,203.512],[347.958,140.598],[342.574,145.983],[337.189,151.368],[331.804,156.753],[326.419,162.138],[321.034,167.523],[315.649,172.907]];
@@ -953,25 +1021,16 @@ function drawMemoriamSash(pt,u,maxW){
  const c=pt(339.535,163.6675);
  o+='<g transform="translate('+c[0].toFixed(2)+' '+c[1].toFixed(2)+') rotate(-45)">'+T(0,3.63*u,lab,{size:szD*u,fam:F_SERIF,w:400,st:"italic",fill:S.sashLabelFill||SASH_DEFAULTS.sashLabelFill,ls:ls||0})+'</g>';
  return o;}
-function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
+function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";beginSilIds();
  const reg=(key,title,x,y,w,h,badge)=>{if(!P2_SKIP.has(key))REGIONS.push({key,title,x,y,w,h,badge});};const sl=S.slots;const notes=[];
- const LINE="#b7b7b7",PT=300/72,LAND=(fmt==="l14"||fmt==="tl"),LEGAL=(fmt==="lg");
- const TS=LAND?1.24:1.22; /* type scale versus Letter */
- const LIGHT=(()=>{if(LAND)return false;const rb=S.rack.filter(it=>AW[it.id]).length;const war=["warfare1","warfare2","warfare3"].some(q=>S.slots[q]&&S.slots[q].src);return rb>0&&rb<=6&&!war&&!streamerLayout().n;})();
+ const LINE="#b7b7b7",PT=300/72;
+ const TS=1.22; /* type scale versus Letter */
+ const LIGHT=(()=>{const rb=S.rack.filter(it=>AW[it.id]).length;const war=["warfare1","warfare2","warfare3"].some(q=>S.slots[q]&&S.slots[q].src);return rb>0&&rb<=6&&!war&&!streamerLayout().n;})();
  let s=defs();
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
  const rectO=(x,y,w,h,fill,cls)=>'<rect'+(cls?' class="'+cls+'"':'')+' x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(fill||"none")+'" stroke="'+LINE+'" stroke-width="'+k(1).toFixed(3)+'"/>';
  /* ---- geometry (inches) ---- */
- const G=LAND?{
-   flagTop:0.32,flagS:1.22,h1:1.34,h2:1.70,
-   sil:{x:0.30,y:1.86,w:13.40,h:1.62},panelTop:2.86,
-   photo:{x:2.62,y:2.46,w:2.60,h:3.90},
-   nameX:3.92,nameY:6.92,narr:{x:1.62,y:7.72,w:4.80,h:1.78},
-   deco:{top:3.12,bot:9.86},
-   stm:{lx:0.40,rx:13.60,th:0.40,gap:0.06},
-   zone:{l:6.50,r:13.02},badgeCol:1.50,
-   footY:10.12,footSq:0.56,footL:0.40,footR:13.04,footBase:10.66,footTextW:11.0
-  }:{
+ const G={
    flagTop:0.30,flagS:1.18,h1:1.32,h2:1.66,
    sil:{x:0.30,y:3.30,w:10.40,h:1.80},panelTop:4.92,
    photo:{x:4.22,y:1.90,w:2.56,h:3.84},
@@ -981,14 +1040,9 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
    zone:null,badgeCol:1.50,
    footY:13.10,footSq:0.56,footL:0.44,footR:10.00,footBase:13.64,footTextW:8.6
   };
- /* 8.5 x 14 in Legal portrait (lg): same 14 in height as 11x14, 2.5 in narrower. Vertical positions stay;
-    horizontal positions are re-centred on 4.25 in and side margins tightened so the lower band keeps its balance. */
- if(LEGAL){Object.assign(G,{
-   sil:{x:-0.95,y:3.30,w:10.40,h:1.80}, /* same scale as 11x14 so the figures beside the portrait stay clear of it; outer margins clip */
-   photo:{x:2.97,y:1.90,w:2.56,h:3.84},
-   nameX:4.25,narr:{x:0.45,y:6.92,w:7.60,h:1.12},
-   stm:{lx:0.36,rx:8.14,th:0.44,gap:0.08},
-   footL:0.36,footR:7.58,footTextW:6.3});}
+ /* 11 x 14 in portrait (p14): brick-and-mortar 16x20 frames matted to 11x14 have a 10.5x13.5 in window (0.25 in overlap per edge).
+    Keep the folded flag at least 0.4 in from the top edge; the footer and QR are inset in plateFullFooter. */
+ G.flagTop=0.42;
  if(LIGHT){ /* Light rack: larger portrait centerpiece, roomier narrative, tribute band, matted lower band. */
   Object.assign(G,{
    sil:{x:0.30,y:4.55,w:10.40,h:1.85},panelTop:6.15,
@@ -996,33 +1050,53 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
    nameX:5.50,nameY:7.56,narr:{x:0.95,y:8.30,w:9.10,h:1.40},
    tributeY:10.08,
    deco:{top:10.46,bot:12.92}});
-  if(LEGAL)Object.assign(G,{sil:{x:-0.95,y:4.55,w:10.40,h:1.85},photo:{x:2.53,y:1.92,w:3.44,h:5.16},nameX:4.25,narr:{x:0.55,y:8.30,w:7.40,h:1.40}});
  }
- /* 11 x 17 in portrait (tp): use the extra 3 in of height for the decorations band and move the footer to the bottom. */
- if(!LAND&&H>14.5*U){G.deco.bot+=3;G.footY+=3;G.footBase+=3;}
  const I=v=>v*U;
  /* ---- silhouette band and gray panel ---- */
  const silList=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
  const sil=silList.find(x=>x.id===S.silhouette);
- if(sil&&sil.src){const sx=I(G.sil.x),sy=I(G.sil.y),sw=I(G.sil.w),sh=I(G.sil.h);
-  clips+=silFadeDefs(sil,sx,sy,sw,sh,sy,I(G.photo.y+G.photo.h));
-  s+='<image class="silBand" href="'+sil.src+'" x="'+sx.toFixed(1)+'" y="'+sy.toFixed(1)+'" width="'+sw.toFixed(1)+'" height="'+sh.toFixed(1)+'" preserveAspectRatio="'+(sil.id==="ceremony"?"none":"xMidYMax meet")+'" filter="url(#silTint)"'+(silFadeMode()==="none"?'':' mask="url(#silFade)"')+' opacity="'+silAlpha().toFixed(3)+'"/>';
-  reg("silhouette",sil.label||"Silhouette",Math.max(0,sx),sy,Math.min(W,sx+sw)-Math.max(0,sx),sh);}
+ ensureLayout();
+ /* Vertical placement: wrap everything a band drew (and its hotspots) in one offset group. Offsets are clamped so nothing leaves the page. */
+ const bandStart=()=>({s:s.length,r:REGIONS.length});
+ const bandEnd=(id,m,lo,hi)=>{const dy=Math.max(lo,Math.min(hi,layoutDy(id)));if(!dy)return 0;s=s.slice(0,m.s)+'<g class="band-'+id+'" transform="translate(0 '+dy.toFixed(1)+')">'+s.slice(m.s)+'</g>';REGIONS.slice(m.r).forEach(r=>{r.y+=dy;});return dy;};
+ const SAFE=k((P14_MAT_SAFE+0.01)*96); /* 11x14 portrait keeps the silhouette band and curtain inside the 0.4 in mat-safe margin */
+ /* 11x14 portrait: flanking full-height streamer rails; the silhouette band and curtain are tucked between them. */
+ const P14S=p14StreamerPlan();
+ const railInL=(P14S&&P14S.per)?I(P14S.outer+P14S.sideW+0.10):SAFE, railInR=(P14S&&P14S.per)?W-railInL:W-SAFE;
+ clips+='<clipPath id="paperClip'+SIL_SFX+'"><rect x="'+railInL.toFixed(1)+'" y="'+SAFE+'" width="'+(railInR-railInL).toFixed(1)+'" height="'+(H-2*SAFE)+'"/></clipPath>';
+ const silDy=Math.max(-150,Math.min(150,layoutDy("silhouette")));
+ s+='<g clip-path="url(#paperClip'+SIL_SFX+')">';
+ if(sil&&sil.src){const sx=I(G.sil.x),sy=I(G.sil.y)+silDy,sw=I(G.sil.w),sh=I(G.sil.h);
+  /* Fade and curtain end at the bottom edge of the portrait, including the portrait's vertical-placement offset. */
+  const portBot=I(G.photo.y+G.photo.h)+Math.max(-150,Math.min(150,layoutDy("portrait")));
+  const groundY=silGroundY(sil,sx,sy,sw,sh),mTop=Math.min(sy,SAFE);
+  clips+=silFadeDefs(sil,sx,sy,sw,sh,sy,portBot,[railInL,mTop,railInR-railInL,Math.max(H-SAFE,portBot)-mTop]);
+  s+='<g class="silGroup">';
+  s+=silCurtainRect(sil,groundY,railInL,railInR+railInL,portBot);
+  s+='<image class="silBand" href="'+sil.src+'" x="'+sx.toFixed(1)+'" y="'+sy.toFixed(1)+'" width="'+sw.toFixed(1)+'" height="'+sh.toFixed(1)+'" preserveAspectRatio="'+(sil.id==="ceremony"?"none":"xMidYMax meet")+'" filter="url(#silTint'+SIL_SFX+')" mask="url(#silFade'+SIL_SFX+')" opacity="'+silAlpha().toFixed(3)+'"/>';
+  s+='</g>';
+  reg("silhouette",sil.label||"Silhouette",SAFE,sy,W-2*SAFE,sh);}
+ s+='</g>';
  /* pale gray lower panel removed: the field below the portrait is clean white paper */
  /* ---- folded flag ---- */
+ {const m=bandStart();
  if(typeof ASSETS!=="undefined"&&ASSETS.flag&&ASSETS.flag.src){
   const inkW=I(1.0625*G.flagS),sc=inkW/534,fw=960*sc,fh=444.09*sc,ix=W/2-inkW/2,iy=I(G.flagTop);
   s+=imgEl(ASSETS.flag.src,ix-203.5*sc,iy-48.4*sc,fw,fh,"none");
   reg("flag","Folded United States flag",ix,iy,inkW,I(0.508*G.flagS),"center");}
+  bandEnd("flag",m,-k(20),150);}
  /* ---- heading ---- */
+ const mHead=bandStart();
  const short=((BRANCHES[S.branch]||BRANCHES.NAVY).title||"").replace(/^UNITED STATES\s+/,"");
  s+=T(W/2,I(G.h1),"A VETERAN OF THE UNITED STATES "+short,{size:k(21.32)*TS,fam:F_SERIF,w:600,fill:"#000000",max:W-I(2)});
  s+=T(W/2,I(G.h2),"NOW IN HEAVENLY RANKS",{size:k(18.65)*TS,fam:F_SERIF,w:600,fill:"#000000"});
  reg("heading","Heading",W/2-I(3.2),I(G.h1)-k(21.32)*TS,I(6.4),I(G.h2)-I(G.h1)+k(8));
+ bandEnd("header",mHead,-150,150);
  /* ---- portrait ---- */
+ const mPort=bandStart(),portDy=Math.max(-150,Math.min(150,layoutDy("portrait")));
  const P=G.photo,px0=I(P.x),py0=I(P.y),pw=I(P.w),ph=I(P.h);
  const g0=sl.photo||{src:"",ar:2/3},par=g0.ar||(2/3),hasP=!!g0.src;
- PHOTOFRAME={x:px0,y:py0,w:pw,h:ph,oval:false,has:hasP,ar:par};
+ PHOTOFRAME={x:px0,y:py0+portDy,w:pw,h:ph,oval:false,has:hasP,ar:par};
  clips+='<clipPath id="cPhoto"><rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'"/></clipPath>';
  s+='<rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'" fill="#ffffff"/>';
  if(hasP){const L=photoLayout(pw,ph,par);
@@ -1033,14 +1107,16 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
  if(S.sashOn!==false){const ps=pw/k(192); /* same corner ribbon as Letter, scaled with the photo */
   s+=drawMemoriamSash((x,y)=>[px0+(x-311.98)*KK*ps,py0+(y-136.03)*KK*ps],KK*ps,k(66)*ps);
   reg("memoriam","In Memoriam ribbon",px0,py0+pw*0.12,pw*0.25,pw*0.25,"center");}
+ bandEnd("portrait",mPort,-150,150);
  /* ---- name and dates ---- */
+ const mName=bandStart();
  const NX=I(G.nameX);
  const rn=[(S.rankTitle||"").trim(),(S.name||"").trim()].filter(Boolean).join(" ")+((S.suffix||"").trim()?", "+S.suffix.trim():"");
  const nameText=rn||(S.guides?"Rank and full service member name":"");
  const cs=(S.callsign||"").trim();
  const csText=cs?"("+cs+")":(S.guides?"(optional nickname, and/or callsign)":"");
  const rng=(a,b)=>{a=(a||"").trim();b=(b||"").trim();if(a&&b)return a+" - "+b;return a||b||"";};
- const NB=LAND?I(5.6):LEGAL?I(7.6):I(9.6);
+ const NB=I(9.6);
  let ny=I(G.nameY);const nameTop=ny-k(19.19)*TS;
  if(nameText){s+=T(NX,ny,nameText,{size:k(19.19)*TS,fam:F_SERIF,w:400,fill:"#000000",max:NB});reg("name",rn||"Name",NX-NB/2,nameTop,NB,k(24)*TS);}
  if(csText){ny+=I(0.27)*TS;s+=T(NX,ny,csText,{size:k(13.87)*TS,fam:F_SERIF,w:400,st:"italic",fill:"#000000",max:NB});}
@@ -1048,27 +1124,29 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
  [["Lived",rng(S.born,S.died)],["Served",rng(S.joined,S.retired)]].forEach(([lab,v])=>{const t=v||(S.guides?"DD MMM YYYY - DD MMM YYYY":"");if(!t)return;dcount++;ny+=I(0.30)*TS;
   s+='<text class="dateLine" x="'+NX+'" y="'+ny.toFixed(1)+'" text-anchor="middle" fill="#000000" font-family="'+esc(F_SERIF)+'" font-size="'+(k(16.47)*TS)+'">'+lab+' <tspan font-family="'+esc(F_DATE)+'" font-size="'+(k(13.87)*TS)+'">'+esc(t)+'</tspan></text>';});
  if(dcount)reg("dates","Dates",NX-I(1.8),dTop0+I(0.08),I(3.6),ny-dTop0);
+ bandEnd("name",mName,-150,150);
  /* ---- narrative ---- */
+ const mNarr=bandStart();
  const paras=narrParas();
  const NBX=G.narr;let nbx=I(NBX.x),nby=I(NBX.y),nbw=I(NBX.w),nbh=I(NBX.h);
+ if(P14S&&P14S.per){const nl=railInL+I(0.12);nbw=W-2*nl;nbx=nl;}
  /* Keep the narrative clear of the name / callsign / Lived / Served block: its bottom is the last baseline plus the descent.
     The narrative never starts higher than its designed position; when pushed down it may grow into free space below, but not into the decorations. */
  let narrLimit=Infinity, narrInset=false;
  {const lastSz=dcount?k(16.47)*TS:csText?k(13.87)*TS:k(19.19)*TS;const blockBot=ny+0.24*lastSz;const want=blockBot+I(0.22);
   const stmN=streamerLayout().n;
-  if(LAND)narrLimit=I(G.footY)-I(0.16);
-  else if(LIGHT)narrLimit=I(G.tributeY)-I(0.30);
+  if(LIGHT)narrLimit=I(G.tributeY)-I(0.30);
   else narrLimit=I(G.deco.top)-I(0.08);
   if(want>nby){const nbBot=nby+nbh;nby=want;
    let lim=narrLimit;
-   if(!LAND&&!LIGHT&&stmN)lim=I(G.deco.top)+I(1.05); /* streamers hug the side edges; the centre above the rack stays clear */
+   if(!LIGHT&&stmN)lim=I(G.deco.top)+I(1.05); /* streamers hug the side edges; the centre above the rack stays clear */
    const bot=Math.max(nbBot,Math.min(lim,nby+nbh));
    nbh=Math.max(I(0.40),bot-nby);}}
  const wrapN=(pt,wide)=>{const size=pt*300/72,lh=size*(LIGHT?1.34:1.26),linesN=[];paras.forEach(para=>{let cur="";para.split(/\s+/).filter(Boolean).forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(!cur||tw(tt,size,F_SERIF,400,"")<=wide)cur=tt;else{linesN.push(cur);cur=wd;}});if(cur)linesN.push(cur);});
   return {lines:linesN,size,lh,pt,h:linesN.length?(linesN.length-1)*lh+size*1.25:0};};
  if(S.guides)s+=rectO(nbx,nby,nbw,nbh,"none","narrBox");
  let narrEnd=null;
- if(paras.length){const wide=nbw-I(0.2),PTS=LIGHT?[20,19.5,19,18.5,18,17.5,17,16]:LAND?[16,15.5,15,14.5,14,13.5,13,12.5,12,11]:[18,17.5,17,16.5,16,15.5,15,14,13,12];
+ if(paras.length){const wide=nbw-I(0.2),PTS=LIGHT?[20,19.5,19,18.5,18,17.5,17,16]:[18,17.5,17,16.5,16,15.5,15,14,13,12];
   const NL=PTS.map(p=>wrapN(p,wide)).find(L=>L.h<=nbh)||wrapN(PTS[PTS.length-1],wide);
   narrEnd=nby+I(0.04)+NL.h; /* bottom of the rendered narrative block */
   SPLITINFO={min:nbh/300,max:nbh/300,val:nbh/300,auto:true,pt:NL.pt,lines:NL.lines.length};
@@ -1076,27 +1154,48 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
   reg("narrative","Narrative",nbx,nby,nbw,Math.min(nbh,NL.h+I(0.1)));
   notes.push("Narrative: "+NL.pt+" pt.");}
  else SPLITINFO=null;
+ /* ---- service counters line (Schools / NEC / AFSC / MOS), independent of the narrative text ---- */
+ {const items=plateCounterItems();
+  if(items.length){let size=k(LIGHT?15:13.5)*TS;const txt=items.join("   ·   "),wide=nbw-I(0.2);
+   while(size>k(9) && tw(txt,size,F_SERIF,600,"")+txt.length*size*0.04>wide)size-=k(0.5);
+   const lines=[];txt.split(/\s+/).forEach(wd=>{const cur=lines.length?lines[lines.length-1]+" "+wd:wd;if(lines.length&&tw(cur,size,F_SERIF,600,"")+cur.length*size*0.04<=wide)lines[lines.length-1]=cur;else lines.push(wd);});
+   const top0=narrEnd!==null?narrEnd+I(0.10):(paras.length?nby+nbh:nby)+I(0.02);
+   const lh=size*1.25;let base=top0+size*0.95;
+   lines.forEach((ln,i)=>{s+='<text class="svcCounters" x="'+(nbx+nbw/2).toFixed(1)+'" y="'+(base+i*lh).toFixed(1)+'" text-anchor="middle" fill="#1b2432" font-family="'+esc(F_SERIF)+'" font-size="'+size.toFixed(1)+'" font-weight="600" letter-spacing="'+(size*0.04).toFixed(2)+'">'+esc(ln)+'</text>';});
+   base+=(lines.length-1)*lh;
+   if(narrEnd!==null||!paras.length)narrEnd=base+size*0.3;}}
  /* ---- light rack: quiet personal tribute band between narrative and decorations ---- */
  if(LIGHT){const ty=I(G.tributeY);const line=(S.lightTribute||"Steadfast in duty, deeply loved at home.").trim();
   const rule=(x1,x2)=>'<line x1="'+I(x1)+'" y1="'+ty+'" x2="'+I(x2)+'" y2="'+ty+'" stroke="#b9a77a" stroke-width="'+k(0.8).toFixed(2)+'"/>';
   const tw0=tw(line,k(15)*1.12,F_SERIF,400,"italic");
   const half=tw0/2+I(0.35);
-  {const tc=W/2/U,tr=LEGAL?3.0:3.9;s+=rule(tc-tr,tc-half/U)+rule(tc+tr,tc+half/U);}
+  {const tc=W/2/U,tr=3.9;s+=rule(tc-tr,tc-half/U)+rule(tc+tr,tc+half/U);}
   s+=T(W/2,ty+k(15)*1.12*0.36,line,{size:k(15)*1.12,fam:F_SERIF,w:400,st:"italic",fill:"#3a3a3a"});
   reg("tribute","Personal tribute",I(2.2),ty-I(0.12),I(6.6),I(0.42),"center");}
+ bandEnd("narrative",mNarr,-150,150);
  /* ---- footer ---- */
  s+="<!--foot-->";
+ const mFoot=bandStart();
  const spName=(S.sponsorName||"").trim(),qrUrl=(S.qrUrl||"").trim();
  const sponsorBit=spName?("Sponsored by "+spName):(S.guides?"Sponsored by **SPONSOR_NAME**":"");
  s+=plateFullFooter(W/300,H/300,qrUrl);
+ bandEnd("footer",mFoot,-150,k(11));
  s+="<!--/foot-->";
+ const mDeco=bandStart();
  /* ---- decorations: streamers, dress-uniform stack at full regulation size, rank / rating badge ---- */
  const STM=streamerLayout();
  /* Portrait: the narrative keeps its full margin width. When the rendered narrative (pushed down by a callsign, or simply long) reaches into the decorations band, start that band, streamers included, cleanly below the last narrative line. */
- if(!LAND&&!LIGHT&&narrEnd!==null){const need=(narrEnd+I(0.16))/U;if(need>G.deco.top)G.deco.top=Math.min(need,G.deco.bot-1.2);}
+ if(!LIGHT&&narrEnd!==null){const need=(narrEnd+I(0.16))/U;if(need>G.deco.top)G.deco.top=Math.min(need,G.deco.bot-1.2);}
+ /* 11x14 portrait: lift the decorations band before it is measured when centered horizontal streamers sit below it. */
+ const P14H=(P14S&&P14S.horiz.length)||0, P14HH=0.40, P14HG=0.10;
+ if(P14H){G.deco.bot=Math.min(G.deco.bot,12.80-P14H*P14HH-(P14H-1)*P14HG-0.22);}
  const dTop=I(G.deco.top),dBot=I(G.deco.bot),dH=dBot-dTop;
  let stmSide=0,stmTh=0,stmGap=0;
  if(STM.n){stmTh=I(G.stm.th);stmGap=I(G.stm.gap);stmSide=STM.per*stmTh+(STM.per-1)*stmGap;}
+ /* 11x14 portrait: reserve the flanking rail width (0 when all streamers are horizontal), and lift the decorations band
+    when centered horizontal streamers sit below it. */
+ {stmSide=P14S.per?I(P14S.sideW):0;stmTh=I(P14S.railW);stmGap=I(P14S.railGap);
+  if(P14H){G.deco.bot=Math.min(G.deco.bot,12.80-P14H*P14HH-(P14H-1)*P14HG-0.16);}}
  const ribs=S.rack.filter(it=>AW[it.id]);
  MISSINGMEDALS=[];MISMATCHMEDALS=[];
  const WAR=["warfare1","warfare2","warfare3"].filter(key=>sl[key]&&sl[key].src);
@@ -1107,8 +1206,7 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
  const pinGap=kk=>Math.max(k(6),(2/3)*112.5*kk);
  /* horizontal zones (needed to fit the rack scale) */
  let inL,inR;
- if(STM.n){inL=I(G.stm.lx)+stmSide+I(0.18);inR=I(G.stm.rx)-stmSide-I(0.18);}else{inL=I(0.6);inR=W-I(0.6);}
- if(LAND){inL=Math.max(inL,I(G.zone.l));inR=Math.min(inR,I(G.zone.r));}
+ if(P14S.per){inL=I(P14S.outer)+stmSide+I(0.18);inR=W-inL;}else{inL=I(0.6);inR=W-I(0.6);}
  const badgeW=I(G.badgeCol);
  const art=rankArt();
  const hasBadge=!!(art&&art.src);
@@ -1137,10 +1235,9 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
  let KK1=1; /* full 1:1 regulation size: 1-3/8 x 3/8 in per ribbon; reduced only when the band cannot hold it */
  if(!LIGHT&&!fits(1)){let lo=DECO_KMIN,hi=1;for(let i=0;i<24;i++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid;}KK1=lo;}
  if(!LIGHT&&S.decoAuto===false&&parseFloat(S.decoScale)>0)KK1=Math.max(DECO_KMIN,Math.min(KK1,parseFloat(S.decoScale)));
- if(LEGAL&&!LIGHT)KK1=Math.min(KK1,0.80); /* Legal portrait: narrower band, leave breathing room between streamers, crest, stack and rank */
- const M=metrK(KK1);
- const rw=M.rw,rh=M.rh,rg=M.rg,rRows=M.rRows,rackW=M.rackW,rackH=M.rackH;
- const pgap=M.pgap,inner=M.inner,up=M.up,dn=M.dn,upH=M.upH,dnH=M.dnH,stackH=M.stackH;
+ const SM=metrK(KK1);
+ const rw=SM.rw,rh=SM.rh,rg=SM.rg,rRows=SM.rRows,rackW=SM.rackW,rackH=SM.rackH;
+ const pgap=SM.pgap,inner=SM.inner,up=SM.up,dn=SM.dn,upH=SM.upH,dnH=SM.dnH,stackH=SM.stackH;
  const kkUsed=KK1;
  if(LIGHT){ /* centered, matted lower band: rank insignia above one row of full-size ribbons */
   const art=rankArt();const n=ribs.length;const rowW=n*rw+Math.max(0,n-1)*rg;
@@ -1156,6 +1253,7 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
   ribs.forEach(it=>{const a=AW[it.id];s+=ribbonSVG(a,it.dev,x,yb,rw,rh);if(!seen.has(it.id)){reg("aw-"+it.id,a.name,x,yb,rw,rh,"center");seen.add(it.id);}x+=rw+rg;});
   DECOINFO={k:1,kmax:1,kmin:DECO_KMIN,auto:true,mode:"ribbons",per:1,rowIn:rh/300,overflow:false,light:true};
   notes.push("Decorations: light rack, ribbons at 100% of full size.");
+  bandEnd("decorations",mDeco,-150,k(33));
   s=s.replace("</defs>",clips+"</defs>");
   {const a=s.indexOf("<!--foot-->"),b=s.indexOf("<!--/foot-->");if(a>=0&&b>a){const f=s.slice(a,b+12);s=s.slice(0,a)+s.slice(b+12)+f;}}
   $("plate").innerHTML=s;photoOverlay();
@@ -1166,7 +1264,7 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
   CERTNOTE=notes.join(" ");LAYNOTE=CERTNOTE;
   $("status").textContent="Decorations: "+S.rack.length+" · light rack · 100% · "+F.label;
   return;}
- const groupW=M.groupW;
+ const groupW=SM.groupW;
  const gx0=(inL+inR)/2-groupW/2;
  const badgeColW=colW(KK1);
   let DCX=gx0+(leftBadge?badgeColW+CGAP:0)+rackW/2;
@@ -1176,12 +1274,12 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
     between the left streamer and the stack; the rank insignia stands to the right of the stack. The columns present
     (crest, stack, rank) are spread across the band between the streamers with equal gaps, outer gaps included.
     With no crest the stack and rank are spread the same way. */
- const crestLeft=DRESS&&!LAND&&SIDE.length>0&&SIDE.every(key=>key==="rating"); /* portrait plates only; landscape keeps its stacked right column */
+ const crestLeft=DRESS&&SIDE.length>0&&SIDE.every(key=>key==="rating"); /* dress-uniform portrait layout */
  let crestCX=null;
  const bandMid=(dTop+dBot)/2;
- const crestDims=()=>{const g=sl.rating,ar=g.ar||2,maxH=I(LEGAL?0.92:1.10);const w=Math.min(badgeW,maxH*ar);return {w,h:w/ar};};
- if(DRESS&&!LAND){
-  const stackW=Math.max(rackW,...M.pins.map(b=>b.w));
+ const crestDims=()=>{const g=sl.rating,ar=g.ar||2,maxH=I(1.10);const w=Math.min(badgeW,maxH*ar);return {w,h:w/ar};};
+ if(DRESS){
+  const stackW=Math.max(rackW,...SM.pins.map(b=>b.w));
   let rankW=0;
   if(hasBadge){rankW=badgeColW;
    if(enlistedPatch){const PD=patchDims(KK1);rankW=PD.w;
@@ -1194,7 +1292,7 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
   if(hasBadge)cols.push({id:"rank",w:rankW});
   const sum=cols.reduce((q,c)=>q+c.w,0);
   /* Spread between the inner edges of the streamers themselves (inL / inR sit 0.18 in further in). */
-  const dL=STM.n&&!LAND?I(G.stm.lx)+stmSide:inL,dR=STM.n&&!LAND?I(G.stm.rx)-stmSide:inR; /* landscape keeps its right-hand decorations zone */
+  const dL=P14S.per?I(P14S.outer)+stmSide:inL,dR=P14S.per?W-I(P14S.outer)-stmSide:inR;
   const gap=Math.max(I(0.10),(dR-dL-sum)/(cols.length+1));
   const total=sum+gap*(cols.length+1);
   let x=(dL+dR)/2-total/2+gap;
@@ -1252,13 +1350,31 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
   const TITLE={rating:"Rating / specialty insignia",warfare1:"Warfare / qualification device",warfare2:"Second warfare / qualification device",warfare3:"Third warfare / qualification device"};
   box.forEach(b=>{s+='<g class="rightIns">'+imgEl(sl[b.key].src,RCX-b.w/2,y,b.w,b.h,"xMidYMid meet")+'</g>';reg(b.key,TITLE[b.key],RCX-b.w/2,y,b.w,b.h,"center");y+=b.h+gap;});}
  /* streamers */
- if(STM.n){const sTop=LAND?dTop-I(0.05):dTop,sBot=LAND?dBot+I(0.05):dBot;
-  STM.list.forEach((m,i)=>{const col=m.col,left=m.left;
-   const svg=StreamerCore.buildStreamerSVG(m.preset,{flat:true,grommetEnd:"pointed",height:96,width:Math.max(400,Math.round((sBot-sTop)/stmTh*108-46)),inscription:streamerTitle(m),fontFamily:F_SANS,measureText:(t,f)=>tw(t,f.fontSize,f.fontFamily,f.fontWeight,"")+t.length*f.letterSpacing*f.fontSize});
-   const vb=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),vw=+vb[1],vh=+vb[2],len=Math.min(sBot-sTop,stmTh*vw/vh),th=len*vh/vw;
-   const x=(left?I(G.stm.lx)+col*(stmTh+stmGap):I(G.stm.rx)-stmTh-col*(stmTh+stmGap))+(stmTh-th)/2,y=sTop+(sBot-sTop-len)/2;
-   s+='<g class="streamerV" transform="translate('+(x+th).toFixed(1)+' '+y.toFixed(1)+') rotate(90)">'+svg.replace(/ width="[\d.]+" height="[\d.]+"/,' x="0" y="0" width="'+len.toFixed(1)+'" height="'+th.toFixed(1)+'"')+'</g>';
-   reg("st-"+i,"Battle streamer · "+streamerTitleCase(streamerTitle(m))+(m.of>1?" ("+m.n+" of "+m.of+")":""),x,y,th,len,"center");});}
+ if(P14S.n){
+  const sTop=I(1.24), sBot=I(12.78); /* full-height rails: just below the folded flag, above the footer QR block */
+  const mk=(m,len,th)=>StreamerCore.buildStreamerSVG(m.preset,{flat:true,grommetEnd:"pointed",height:96,width:Math.max(400,Math.round(len/th*108-46)),inscription:streamerTitle(m),fontFamily:F_SANS,fontWeight:800,measureText:(t,f)=>tw(t,f.fontSize,f.fontFamily,f.fontWeight,"")+t.length*f.letterSpacing*f.fontSize});
+  P14S.vert.forEach((m,i)=>{const railW=I(P14S.railW);
+   const svg=mk(m,sBot-sTop,railW);
+   const vb=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),vw=+vb[1],vh=+vb[2],len=Math.min(sBot-sTop,railW*vw/vh),th=len*vh/vw;
+   const off=m.col*(railW+stmGap)+(railW-th)/2;
+   const x=m.left?I(P14S.outer)+off:W-I(P14S.outer)-railW+(railW-th)/2-m.col*(railW+stmGap);
+   const y=sTop+(sBot-sTop-len)/2;
+   s+='<g class="streamerV p14Rail" transform="translate('+(x+th).toFixed(1)+' '+y.toFixed(1)+') rotate(90)">'+svg.replace(/ width="[\d.]+" height="[\d.]+"/,' x="0" y="0" width="'+len.toFixed(1)+'" height="'+th.toFixed(1)+'"')+'</g>';
+   m._box=[x,y,th,len];});
+  if(P14H){const hh=I(P14HH),hg=I(P14HG),hBot=I(12.80);
+   const maxLen=Math.min(I(7.6),(P14S.per?railInR-railInL-I(0.3):I(8.6)));
+   P14S.horiz.forEach((m,j)=>{
+    const svg=mk(m,maxLen,hh);
+    const vb=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),vw=+vb[1],vh=+vb[2];
+    const len=Math.min(maxLen,hh*vw/vh),th=len*vh/vw;
+    const x=W/2-len/2, y=hBot-(P14H-j)*hh-(P14H-1-j)*hg+(hh-th)/2;
+    s+='<g class="streamerH p14Horiz" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')">'+svg.replace(/ width="[\d.]+" height="[\d.]+"/,' x="0" y="0" width="'+len.toFixed(1)+'" height="'+th.toFixed(1)+'"')+'</g>';
+    m._box=[x,y,len,th];});}
+  /* Number streamers in plate order: left rails, right rails, then horizontal. */
+  const ordered=P14S.vert.filter(m=>m.left).concat(P14S.vert.filter(m=>!m.left),P14S.horiz);
+  ordered.forEach((m,i)=>{const b=m._box;reg("st-"+i,"Battle streamer · "+streamerTitleCase(streamerTitle(m))+(m.of>1?" ("+m.n+" of "+m.of+")":""),b[0],b[1],b[2],b[3],"center");});
+ }
+ bandEnd("decorations",mDeco,-150,k(33));
  {const a=s.indexOf("<!--foot-->"),b=s.indexOf("<!--/foot-->");if(a>=0&&b>a){const f=s.slice(a,b+12);s=s.slice(0,a)+s.slice(b+12)+f;}}
  s=s.replace("</defs>",clips+"</defs>");$("plate").innerHTML=s;photoOverlay();
  const ord={flag:1,heading:2,silhouette:3,photo:4,memoriam:4.2,rank:8,rating:8.05,warfare3:8.3,rightcol:8.4,streamers:45,name:5,dates:6,narrative:7,collar:8,warfare1:8.1,warfare2:8.2,tribute:60,sponsor:61,sponsorMark:61.5,disclaimer:62,version:62.5,qr:63};
@@ -1268,195 +1384,7 @@ function renderPlateTabloid(fmt){const F=PLATE_FORMATS[fmt],W=F.w,H=F.h,U=300,k=
  CERTNOTE=notes.join(" ");LAYNOTE=CERTNOTE;
  $("status").textContent=(S.rack.length?("Decorations: "+S.rack.length+" · ribbons"+(DECOINFO?" · "+Math.round(DECOINFO.k*100)+"%":"")):"In Memoriam")+" · "+F.label;
 }
-function renderPlate(){const W=2550,H=3300,cx=1275,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";
- applyPlateFormat();if(PLATE_FMT!=="letter"){renderPlateTabloid(PLATE_FMT);return;}
- if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";
- const reg=(key,title,x,y,w,h,badge)=>{if(!P2_SKIP.has(key))REGIONS.push({key,title,x,y,w,h,badge});};const sl=S.slots;const notes=[];
- const M=k(24);
- let s=defs();
- s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
-
- /* Layout measured from the family reference certificate (816 x 1056 units; k() scales to 300 DPI). */
- const LINE="#b7b7b7",BOXW=k(744),boxX=k(36),PT=300/72;
- ensureLayout();
- /* Vertical placement: wrap everything a band drew (and its hotspots) in one offset group. Offsets are clamped so nothing leaves the page. */
- const bandStart=()=>({s:s.length,r:REGIONS.length});
- const bandEnd=(id,m,lo,hi)=>{const dy=Math.max(lo,Math.min(hi,layoutDy(id)));if(!dy)return 0;s=s.slice(0,m.s)+'<g class="band-'+id+'" transform="translate(0 '+dy.toFixed(1)+')">'+s.slice(m.s)+'</g>';REGIONS.slice(m.r).forEach(r=>{r.y+=dy;});return dy;};
- const pw=k(192),ph=k(288),px0=k(311.98),py0=k(136.03),pbot=py0+ph;
- const rectO=(x,y,w,h,fill,cls)=>'<rect'+(cls?' class="'+cls+'"':'')+' x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(fill||"none")+'" stroke="'+LINE+'" stroke-width="'+k(1).toFixed(3)+'"/>';
- const silList=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
- const sil=silList.find(x=>x.id===S.silhouette);
- const silDy=Math.max(-150,Math.min(150,layoutDy("silhouette")));
- if(sil&&sil.src){const silX=k(26.69),silY=k(268.54)+silDy,silW=k(762.65),silH=k(137.78);
-  clips+=silFadeDefs(sil,silX,silY,silW,silH,silY,pbot+Math.max(-150,Math.min(150,layoutDy("portrait"))));
-  s+='<image class="silBand" href="'+sil.src+'" x="'+silX.toFixed(1)+'" y="'+silY.toFixed(1)+'" width="'+silW.toFixed(1)+'" height="'+silH.toFixed(1)+'" preserveAspectRatio="'+(sil.id==="ceremony"?"none":"xMidYMax meet")+'" filter="url(#silTint)"'+(silFadeMode()==="none"?'':' mask="url(#silFade)"')+' opacity="'+silAlpha().toFixed(3)+'"/>';
-  reg("silhouette",sil.label||"Silhouette",silX,silY,silW,k(393.86)+silDy-silY);}
-  /* pale gray lower panel removed: the field below the portrait is clean white paper */
- {const m=bandStart();if(typeof ASSETS!=="undefined"&&ASSETS.flag&&ASSETS.flag.src){
-  /* Bowed flag: the artwork (960 x 444) has a clear margin; the ink spans x 203.5-737.5, y 48.4-304. */
-  const sc=k(102)/534,x=k(356.98)-203.5*sc,y=k(23.53)-48.4*sc;
-  s+=imgEl(ASSETS.flag.src,x,y,960*sc,444.09*sc,"none");
-  reg("flag","Folded United States flag",k(356.98),k(23.53),k(102),k(48.8),"center");}
-  bandEnd("flag",m,-k(20),150);}
- const mHead=bandStart();
- const short=((BRANCHES[S.branch]||BRANCHES.NAVY).title||"").replace(/^UNITED STATES\s+/,"");
- const h1="A VETERAN OF THE UNITED STATES "+short,h2="NOW IN HEAVENLY RANKS";
- s+=T(k(408),k(100.02),h1,{size:k(21.32),fam:F_SERIF,w:600,fill:"#000000",max:k(744)});
- s+=T(k(408),k(123.57),h2,{size:k(18.65),fam:F_SERIF,w:600,fill:"#000000"});
- reg("heading","Heading",k(170),k(82),k(476),k(46));
- bandEnd("header",mHead,-150,150);
- const mPort=bandStart(),portDy=Math.max(-150,Math.min(150,layoutDy("portrait")));
- const g0=sl.photo||{src:"",ar:2/3},par=g0.ar||(2/3),hasP=!!g0.src;
- PHOTOFRAME={x:px0,y:py0+portDy,w:pw,h:ph,oval:false,has:hasP,ar:par};
- clips+='<clipPath id="cPhoto"><rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'"/></clipPath>';
- s+='<rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'" fill="#ffffff"/>';
- if(hasP){const L=photoLayout(pw,ph,par);
-  s+='<image id="photoImg" href="'+g0.src+'" x="'+(px0+pw/2-L.w/2+L.dx).toFixed(1)+'" y="'+(py0+ph/2-L.h/2+L.dy).toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';}
- else if(S.guides)s+=T(k(408),py0+k(150),"Photograph (optional)",{size:k(11),fam:F_SANS,w:500,fill:"#9a9a9a"})+T(k(408),py0+k(165),"2 × 3 in",{size:k(9),fam:F_SANS,w:500,fill:"#9a9a9a"});
- s+=rectO(px0,py0,pw,ph,"none","photoFrame");
- reg("photo","Portrait",px0,py0,pw,ph,"center");
- /* "In Memoriam" mourning sash, adjustable from the sidebar; defaults match the reference certificate. */
- if(S.sashOn!==false){ /* "In Memoriam" mourning sash, adjustable from the sidebar; defaults match the reference sash. */
-  s+=drawMemoriamSash((x,y)=>[k(x),k(y)],KK,k(66));
-  reg("memoriam","In Memoriam ribbon",k(312),k(160),k(46),k(46),"center");}
- bandEnd("portrait",mPort,-150,150);
- /* Name and dates, on the gray panel */
- const rn=[(S.rankTitle||"").trim(),(S.name||"").trim()].filter(Boolean).join(" ")+((S.suffix||"").trim()?", "+S.suffix.trim():"");
- const nameText=rn||(S.guides?"Rank and full service member name":"");
- const cs=(S.callsign||"").trim();
- const csText=cs?"("+cs+")":(S.guides?"(optional nickname, and/or callsign)":"");
- const rng=(a,b)=>{a=(a||"").trim();b=(b||"").trim();if(a&&b)return a+" - "+b;return a||b||"";};
- const NB=k(720),mName=bandStart();
- if(nameText){s+=T(k(408),k(451.9),nameText,{size:k(19.19),fam:F_SERIF,w:400,fill:"#000000",max:NB});reg("name",rn||"Name",k(176),k(436),k(464),k(20));}
- if(csText)s+=T(k(409.4),k(469.67),csText,{size:k(13.87),fam:F_SERIF,w:400,st:"italic",fill:"#000000",max:NB});
- let dn=0,dy=csText?489.2:471.4;[["Lived",rng(S.born,S.died)],["Served",rng(S.joined,S.retired)]].forEach(([lab,v])=>{const t=v||(S.guides?"DD MMM YYYY - DD MMM YYYY":"");if(!t)return;dn++;const y=dy;dy+=20;
-  s+='<text class="dateLine" x="'+k(408)+'" y="'+k(y)+'" text-anchor="middle" fill="#000000" font-family="'+esc(F_SERIF)+'" font-size="'+k(16.47)+'">'+lab+' <tspan font-family="'+esc(F_DATE)+'" font-size="'+k(13.87)+'">'+esc(t)+'</tspan></text>';});
- if(dn)reg("dates","Dates",k(250),k(475),k(316),k(40));
- bandEnd("name",mName,-150,150);
- /* Footer: version stamp (left), sponsor and disclaimer line, QR (right) */
- const NBOX={x:boxX,y:k(522.36),w:k(743.97),h:k(113.29)},DBOX={x:boxX,y:k(643.14),w:k(744.03),h:k(354.08)};
- s+="<!--foot-->";const mFoot=bandStart();
- const spName=(S.sponsorName||"").trim(),qrUrl=(S.qrUrl||"").trim();
- const sponsorBit=spName?("Sponsored by "+spName):(S.guides?"Sponsored by **SPONSOR_NAME**":"");
- s+=plateFullFooter(8.5,11,qrUrl);
- /* Version and QR squares: plain white, no border. */
- bandEnd("footer",mFoot,-150,k(11));s+="<!--/foot-->";
- const STM=streamerLayout();
- /* Columns inside the streamers: rank | ribbons | warfare and rating. */
- const inL=STM.n?46*KK+STM.side+k(8):k(47),inR=k(816)-inL,COLW=STM.n?k(STM.per>1?90:108):k(148);let DW=STM.n?inR-inL-2*COLW-2*k(8):k(420);
- const paras=narrParas();
- const wrapN=pt=>{const size=pt*300/72,lh=size*1.22,wide=NBOX.w-k(19);const linesN=[];paras.forEach(para=>{let cur="";para.split(/\s+/).filter(Boolean).flatMap(w=>{const parts=[];let c="";for(const ch of w){if(c&&tw(c+ch,size,F_SERIF,400,"")>wide){parts.push(c);c=ch;}else c+=ch;}parts.push(c);return parts;}).forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(!cur||tw(tt,size,F_SERIF,400,"")<=wide)cur=tt;else{linesN.push(cur);cur=wd;}});if(cur)linesN.push(cur);});return {lines:linesN,size,lh,pt,h:linesN.length?(linesN.length-1)*lh+size*1.25:0};};
- const PTS=[14,13,12,11.5,11,10.5,10,9.5,9,8.5,8,7.5,7,6.5,6];
- const mode="ribbons";
- const ribs=S.rack.filter(it=>AW[it.id]),medals=[];
- MISSINGMEDALS=[];MISMATCHMEDALS=[];
- const mAr=()=>0.42;
- const RIGHT=["rating","warfare1","warfare2","warfare3"].filter(key=>sl[key]&&sl[key].src);
- /* Dress-uniform layout: warfare pins above (primary) and below (secondary, then any third) the ribbon rack, rank / rating badge on the right. */
- const WAR=["warfare1","warfare2","warfare3"].filter(key=>sl[key]&&sl[key].src);
- const DRESS=WAR.length>0;
- const SIDE=DRESS?["rating"].filter(key=>sl[key]&&sl[key].src&&!chiefETBadge()):RIGHT;
- let DCX=cx;
- const DGAP=k(10);
- if(DRESS){const rEdge=(inR-COLW)-DGAP;DW=Math.max(k(120),rEdge-inL);DCX=(inL+rEdge)/2;}
- const PINW=2.0; /* warfare pin width in ribbon widths: regulation 2.75 in = 2 x a 1-3/8 in ribbon */
- const pinGap=kk=>Math.max(k(6),(2/3)*112.5*kk); /* 1/4 in when a ribbon is 3/8 in */
- const pinList=kk=>WAR.map(key=>{const g=sl[key],ar=g.ar||2.9;const d=pinDims(412.5*kk,g.ar,DW*0.8);return {key,w:d.w,h:d.h};});
- const pinStack=kk=>{const L=pinList(kk),gap=pinGap(kk),inner=gap*0.45;const up=L.slice(0,1),dn=L.slice(1);
-  const upH=up.length?up[0].h+gap:0;const dnH=dn.length?gap+dn.reduce((q,b)=>q+b.h,0)+inner*(dn.length-1):0;return {up,dn,gap,inner,upH,dnH};};
- const mkRows=(arr,per)=>{const out=[],n=arr.length;if(!n)return out;per=Math.max(1,per);const first=n%per||per;out.push(arr.slice(0,first));for(let i=first;i<n;i+=per)out.push(arr.slice(i,i+per));return out;};
- const metr=(kk,mPer)=>{const rowH=MINI_ROW*kk,gx=Math.max(8,24*kk),gy=Math.max(8,20*kk);
-  const rw=412.5*kk,rh=112.5*kk,rg=Math.max(6,12*kk),rper=Math.max(1,+S.perRow||3);
-  const rRows=mkRows(ribs,rper),mRows=medals.length?mkRows(medals,Math.max(1,mPer)):[];
-  const rW=rRows.map(r=>r.length*rw+Math.max(0,r.length-1)*rg);
-  const mW=mRows.map(r=>r.reduce((q,it)=>q+rowH*mAr(it),0)+gx*Math.max(0,r.length-1));
-  const rH=rRows.length?rRows.length*rh+Math.max(0,rRows.length-1)*rg:0;
-  const mH=mRows.length?mRows.length*rowH+Math.max(0,mRows.length-1)*gy:0;
-  const vg=Math.max(10,28*kk);const parts=[];if(rH)parts.push(rH);if(mH)parts.push(mH);
-  const h=parts.reduce((q,v)=>q+v,0)+vg*Math.max(0,parts.length-1);
-  const w=Math.max(0,...(rW.length?rW:[0]),...(mW.length?mW:[0]));
-  return {kk,rowH,gx,gy,rw,rh,rg,rRows,mRows,vg,h,w};};
- const pers=medals.length?[...new Set(Array.from({length:medals.length},(_,i)=>Math.ceil(medals.length/(i+1))))]:[1];
- const fitK=(per,availH)=>{const ok=kk=>{const m=metr(kk,per);const ex=DRESS?pinStack(kk):null;return m.w<=DW&&m.h+(ex?ex.upH+ex.dnH:0)<=availH+0.5;};if(ok(1))return 1;if(!ok(DECO_KMIN))return 0;let lo=DECO_KMIN,hi=1;for(let i=0;i<22;i++){const mid=(lo+hi)/2;if(ok(mid))lo=mid;else hi=mid;}return lo;};
- const best=availH=>{let b={k:0,per:pers[0]};pers.forEach(p=>{const kk=fitK(p,availH);if(kk>b.k+0.002)b={k:kk,per:p};});return b;};
- const hasDeco=ribs.length+medals.length>0;
- let NL=null;
- const mNarr=bandStart();if(S.guides)s+=rectO(NBOX.x,NBOX.y,NBOX.w,NBOX.h,"none","narrBox");
- if(paras.length){NL=PTS.map(wrapN).find(L=>L.h<=NBOX.h-k(14))||wrapN(6);
-  SPLITINFO={min:NBOX.h/300,max:NBOX.h/300,val:NBOX.h/300,auto:true,pt:NL.pt,lines:NL.lines.length};
-  const fit1=Math.min(1,(NBOX.h-k(12))/NL.h);
-  s+='<g class="narrText" transform="translate('+k(45.1)+' '+k(528)+') scale('+fit1.toFixed(4)+')">';
-  NL.lines.forEach((l,i)=>{s+=T(0,NL.size*0.93+i*NL.lh,l,{size:NL.size,fam:F_SERIF,w:400,fill:"#000000",anc:"start"});});
-  s+='</g>';
-  /* The decorations band starts just under the last narrative line, never lower than the decorations box default. */
-  const narrEnd=k(528)+NL.h*fit1,top=Math.min(DBOX.y,narrEnd+k(6)),bottom=DBOX.y+DBOX.h;DBOX.y=top;DBOX.h=bottom-top;
-  reg("narrative","Narrative",NBOX.x,NBOX.y,NBOX.w,Math.min(NBOX.h,top-NBOX.y));}
- else{SPLITINFO=null;if(S.guides)s+=T(k(45.1),k(549.5),"narrative",{size:k(18.6),fam:F_SERIF,w:400,fill:"#000000",anc:"start"});}
- bandEnd("narrative",mNarr,-150,150);
- const mDeco=bandStart();if(S.guides)s+=rectO(DBOX.x,DBOX.y,DBOX.w,DBOX.h,"none","decoBox");
- /* Decorations box. The version and QR squares cover its two bottom corners, so content stops above them. */
- const dTop=DBOX.y+k(10),dBot=k(964),dH=dBot-dTop;let dMid=dTop+dH/2;
- /* The ribbon rack (and the columns centred on it) sits near the top of the band, not floating mid-band. */
- if(hasDeco&&!DRESS){const b0=best(Math.max(30,dH-8));let k0=Math.max(DECO_KMIN,b0.k||DECO_KMIN);if(S.decoAuto===false&&parseFloat(S.decoScale)>0)k0=Math.max(DECO_KMIN,Math.min(k0,parseFloat(S.decoScale)));dMid=Math.min(dMid,dTop+metr(k0,b0.per).h/2+k(18));}
- if(hasDeco&&DRESS){ /* Centre the whole stack (pins above + rack + pins below) in the band; the rack centre is dMid. */
-  const pad=4,b0=best(Math.max(30,dH-pad*2));let k0=Math.max(DECO_KMIN,b0.k||DECO_KMIN);if(S.decoAuto===false&&parseFloat(S.decoScale)>0)k0=Math.max(DECO_KMIN,Math.min(k0,parseFloat(S.decoScale)));
-  const ps=pinStack(k0),rh0=metr(k0,b0.per).h;dMid=dTop+dH/2+(ps.upH-ps.dnH)/2;}
- /* Side columns share the ribbon rack's vertical centre. */
- const LCX=inL+COLW/2,RCX=inR-COLW/2,labelY=hasDeco?dMid+k(4):k(827.2);
- const sideLabel=(x,lines)=>{lines.forEach((l,i)=>{s+=T(x,labelY+(i-(lines.length-1))*k(14),l,{size:k(10.5),fam:F_SANS,w:500,fill:"#9a9a9a",max:COLW});});};
- {const art=rankArt();
-  if(art&&art.src){const rh=Math.min(k(130),dH),rw=Math.min(k(120),COLW);
-   if(art.box){
-    /* Chief badge with the ET rating mark: fit the visible artwork (not the file's empty canvas) to the column, centred on the rack. */
-    const bx=art.box,fw=bx[2]-bx[0],fh=bx[3]-bx[1],iar=art.ar||0.619;
-    const chh=Math.min(rh,COLW*fh/(fw*iar)),cw=chh*(fw*iar)/fh; /* visible artwork size */
-    const Hh=chh/fh,W=Hh*iar; /* full image size */
-    const RX=DRESS?RCX:LCX;
-    const ix=RX-(bx[0]+bx[2])/2*W, iy=dMid-(bx[1]+bx[3])/2*Hh;
-    s+='<image class="rankArt" href="'+art.src+'" x="'+ix.toFixed(2)+'" y="'+iy.toFixed(2)+'" width="'+W.toFixed(2)+'" height="'+Hh.toFixed(2)+'" preserveAspectRatio="none"/>';
-    reg("rank","Rank insignia",RX-cw/2,dMid-chh/2,cw,chh,"center");
-   }else{
-   const RX=DRESS?RCX:LCX;
-   if(officerInkArt(art)){const RI=rankInkImage(art,RX,dMid,Math.min(k(104),COLW),Math.min(k(124),dH));s+=RI.svg;reg("rank","Rank insignia",RI.x,RI.y,RI.w,RI.h,"center");}
-   else{s+='<image class="rankArt" href="'+art.src+'" x="'+(RX-rw/2)+'" y="'+(dMid-rh/2)+'" width="'+rw+'" height="'+rh+'" preserveAspectRatio="xMidYMid meet"/>';
-   reg("rank","Rank insignia",RX-rw/2,dMid-rh/2,rw,rh,"center");}}}
-  else if(S.guides&&!(art&&art.pending)){const GX=DRESS?RCX:LCX;sideLabel(GX,payGradeKey()?["Rank art needed"]:["Rank device"]);reg("rank","Rank insignia",GX-COLW/2,labelY-k(30),COLW,k(44),"center");}}
- if(SIDE.length){const gap=k(10);const box=SIDE.map(key=>{const g=sl[key],ar=g.ar||2,maxH=key==="rating"?k(96):k(58);const w=Math.min(COLW,maxH*ar);return {key,w,h:w/ar};});
-  const need=box.reduce((q,b)=>q+b.h,0),f=Math.min(1,(dH-gap*(box.length-1))/need);let y=dMid-(need*f+gap*(box.length-1))/2;
-  const TITLE={rating:"Rating / specialty insignia",warfare1:"Warfare / qualification device",warfare2:"Second warfare / qualification device",warfare3:"Third warfare / qualification device"};
-  box.forEach(b=>{const w=b.w*f,h=b.h*f;s+='<g class="rightIns">'+imgEl(sl[b.key].src,RCX-w/2,y,w,h,"xMidYMid meet")+'</g>';reg(b.key,TITLE[b.key],RCX-w/2,y,w,h,"center");y+=h+gap;});}
- else if(S.guides&&!DRESS){sideLabel(RCX,["Warfare, rating","and specialty pins","(optional upload)"]);reg("rightcol","Warfare, rating and specialty insignia",RCX-COLW/2,labelY-k(46),COLW,k(60),"center");}
- DECOINFO=null;
- if(hasDeco){const pad=4,availH=Math.max(30,dH-pad*2);const b=best(availH);const kmax=Math.max(DECO_KMIN,b.k||DECO_KMIN);
-  const manual=S.decoAuto===false&&parseFloat(S.decoScale)>0;const kk=manual?Math.max(DECO_KMIN,Math.min(kmax,parseFloat(S.decoScale))):kmax;
-  const m=metr(kk,b.per);DECOINFO={k:kk,kmax,kmin:DECO_KMIN,auto:!manual,mode,per:b.per,rowIn:m.rowH/300,overflow:!b.k};
-  let yy=dMid-m.h/2;const seen=new Set();
-  const step=hh=>{yy+=hh;};
-  m.rRows.forEach((row,ri)=>{const wid=row.length*m.rw+Math.max(0,row.length-1)*m.rg;let x=DCX-wid/2;
-   row.forEach(it=>{const a=AW[it.id];s+=ribbonSVG(a,it.dev,x,yy,m.rw,m.rh);
-    if(!seen.has(it.id)){reg("aw-"+it.id,a.name,x,yy,m.rw,m.rh,"center");seen.add(it.id);}x+=m.rw+m.rg;});
-   step(m.rh+(ri<m.rRows.length-1?m.rg:0));});
-  if(DRESS){const ps=pinStack(kk);const TITLE={warfare1:"Warfare / qualification device",warfare2:"Second warfare / qualification device",warfare3:"Third warfare / qualification device"};
-   const rackBot=yy,rackTop=yy-m.h;
-   let y=rackTop-ps.gap;ps.up.forEach(b=>{y-=b.h;s+='<g class="warPin warAbove">'+imgEl(sl[b.key].src,DCX-b.w/2,y,b.w,b.h,"xMidYMid meet")+'</g>';reg(b.key,TITLE[b.key],DCX-b.w/2,y,b.w,b.h,"center");y-=ps.inner;});
-   y=rackBot+ps.gap;ps.dn.forEach(b=>{s+='<g class="warPin warBelow">'+imgEl(sl[b.key].src,DCX-b.w/2,y,b.w,b.h,"xMidYMid meet")+'</g>';reg(b.key,TITLE[b.key],DCX-b.w/2,y,b.w,b.h,"center");y+=b.h+ps.inner;});}
-  const pct=Math.round(kk*100);
-  notes.push("Decorations: "+({both:"ribbons on top, medals below",ribbons:"ribbons only",medals:"medals only"}[mode])+", "+pct+"% of full size"+(manual?" (manual)":" (auto)")+".");
-  if(!b.k)notes.push("Decorations are at the smallest scale and still tight.");}
- else if(S.guides&&!STM.n)s+=T(k(408),k(827.2),"DECORATIONS",{size:k(18.67),fam:"Arial, Helvetica, sans-serif",w:400,fill:"#000000"});
- if(STM.n){streamersSVG(STM,dTop,dBot).forEach((it,i)=>{s+=it.g;reg("st-"+i,"Battle streamer · "+streamerTitleCase(streamerTitle(it.m))+(it.m.of>1?" ("+it.m.n+" of "+it.m.of+")":""),it.x,it.y,it.w,it.h,"center");});}
- bandEnd("decorations",mDeco,-150,k(33));
- {const a=s.indexOf("<!--foot-->"),b=s.indexOf("<!--/foot-->");if(a>=0&&b>a){const f=s.slice(a,b+12);s=s.slice(0,a)+s.slice(b+12)+f;}}
- s=s.replace("</defs>",clips+"</defs>");$("plate").innerHTML=s;photoOverlay();
- const ord={flag:1,heading:2,silhouette:3,photo:4,memoriam:4.2,rank:8,rating:8.05,warfare3:8.3,rightcol:8.4,streamers:45,name:5,dates:6,narrative:7,collar:8,warfare1:8.1,warfare2:8.2,tribute:60,sponsor:61,sponsorMark:61.5,disclaimer:62,version:62.5,qr:63};
- REGIONS.forEach((r,i)=>r._i=i);REGIONS.sort((a,b)=>{const p=r=>r.key.startsWith("aw-")?20:r.key.startsWith("st-")?45:(ord[r.key]??40);return p(a)-p(b)||a._i-b._i;});
- REGIONS.forEach((r,i)=>{r.num=i+1;delete r._i;});
- $("plateLinks").innerHTML=REGIONS.map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
- {const ri=$("ribbonSizeInfo");if(ri){ri.textContent=MISSINGMEDALS.length?("Medal art missing, placeholder shown: "+MISSINGMEDALS.join("; ")+"."):"";if(MISMATCHMEDALS.length)ri.textContent+=(ri.textContent?" ":"")+"Medal photo devices do not match this record, placeholder shown: "+MISMATCHMEDALS.join("; ")+".";ri.style.color=(MISSINGMEDALS.length||MISMATCHMEDALS.length)?"#fbbf24":"";}}
- if(paras.length&&SPLITINFO)notes.push("Narrative: "+SPLITINFO.pt+" pt, "+SPLITINFO.val.toFixed(2)+" in"+(SPLITINFO.auto?" (auto)":" (manual)")+".");
- CERTNOTE=notes.join(" ");LAYNOTE=CERTNOTE;
- const lab={both:"ribbons and medals",ribbons:"ribbons",medals:"medals"};
- $("status").textContent=S.rack.length?("Decorations: "+S.rack.length+" · "+lab[mode]+(DECOINFO?" · "+Math.round(DECOINFO.k*100)+"%":"")):"In Memoriam";}
+function renderPlate(){applyPlateFormat();renderPlateLarge();}
 function updateCertUI(){const b=borderEff();const pt=v=>(v*72/300).toFixed(2)+" pt";
  const bp=$("borderPreset");if(bp)bp.value=S.borderPreset||"auto";const bi=$("borderInfo");if(bi)bi.textContent="Now: "+({black:"All black",branch:"Branch colors ("+b.brName+" + "+b.secName+")",custom:"Custom colors"}[b.eff])+(b.pre==="auto"?" — picked by the In Memoriam switch":"");
  const o=$("bOutWV"),i=$("bInWV");if(o)o.textContent=b.ow+" px · "+pt(b.ow);if(i)i.textContent=b.iw+" px · "+pt(b.iw);
@@ -1781,9 +1709,9 @@ function syncPrintFoot(){let el=document.getElementById("printFootStyle");if(!el
   +corner+"}";}
 function renderPage2(){const p2=$("page-2");
  let h='<div id="page-2-top" class="p2head"><h2>'+esc(S.p2title||"Understanding This Shadowbox")+'</h2><div>'+esc(p2Sub())+'</div></div>';
- h+='<div class="mapwrap"><div class="mapbox" id="mapbox"></div><div class="key"><div class="keytitle">Key to the plate</div>'+REGIONS.map(r=>'<a href="#exp-'+r.num+'"><b>'+r.num+'</b><span>'+esc(r.title)+'</span></a>').join("")+'</div></div>';
+ h+='<div class="mapwrap"><a class="mapbox p1back" id="mapbox" href="#page-1-plate"></a><div class="key"><div class="keytitle">Key to the plate</div>'+REGIONS.map(r=>'<a href="#exp-'+r.num+'"><b>'+r.num+'</b><span>'+esc(r.title)+'</span></a>').join("")+'</div></div>';
   h+='<div class="steward"><b>A note on military decorations:</b> Service members do not “win” military awards. They are recipients of them—and stewards of the duty, sacrifice, value, and meaning each decoration represents. Awards may be domestic, from the United States, or foreign, conferred by an allied nation. They fall into distinct kinds: personal (individual) decorations for valor or bravery, wounds in action, meritorious service, or sustained good conduct and competence; unit (group) awards earned collectively by a command; and campaign or service medals recognizing honorable service in a specific conflict, expedition, or theater—alongside qualification badges, which recognize mastered combat or technical skill. Small metal devices pinned to a ribbon—such as stars, oak leaf clusters, numerals, palms, or a “V”—denote further awards of the same decoration or an added distinction, such as combat valor or service in a particular campaign. Badge insignia, worn above or below the ribbons, such as jump wings or the Combat Infantryman Badge, recognize specialized skills earned through training or proven in combat.</div>';
-  h+='<div class="exps">'+REGIONS.map(r=>'<div class="exp" id="exp-'+r.num+'"><h3><span class="num">'+r.num+'</span>'+esc(r.title)+'</h3><p>'+esc(noteFor(r))+'</p></div>').join("")+'</div>';
+  h+='<div class="exps">'+REGIONS.map(r=>'<div class="exp" id="exp-'+r.num+'"><h3><a class="p1back" href="#page-1-plate"><span class="num">'+r.num+'</span>'+esc(r.title)+'</a><a class="back" href="#page-1-plate">← Back</a></h3><p>'+esc(noteFor(r))+'</p></div>').join("")+'</div>';
  h+=notesFoot();
  p2.innerHTML=h;$("mapbox").appendChild(cloneForMap());}
 /* ---------- Google preset color picker ---------- */
@@ -1830,7 +1758,7 @@ function updateInsigniaUI(){}
 function buildSilPicker(){const host=$("silGrid");if(!host)return;const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
  host.innerHTML=list.map(s=>'<button type="button" data-sil="'+s.id+'" class="'+(S.silhouette===s.id?"on":"")+'">'+(s.src?'<span class="silswatch"><img alt="" src="'+s.src+'"></span>':'')+'<span>'+esc(s.label)+'</span></button>').join("")+'<button type="button" data-sil="" class="'+(S.silhouette?"":"on")+'"><span>None</span></button>';
  host.querySelectorAll("[data-sil]").forEach(b=>b.onclick=()=>{S.silhouette=b.dataset.sil;buildSilPicker();render();});}
-function syncInputs(){const scl=$("specCountLbl");if(scl)scl.textContent=(({NAVY:"NEC",USCG:"NEC",ARMY:"MOS",USMC:"MOS",USAF:"AFSC",USSF:"AFSC"})[S.branch]||"NEC / AFSC / MOS")+" count (Block 11)";Object.keys(SASH_DEFAULTS).forEach(k=>{if(S[k]===undefined)S[k]=SASH_DEFAULTS[k];});ensureLayout();if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});buildLayoutYUI();updateSashUI();const br=$("branch");if(br)br.value=S.branch;const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();buildCounters();buildSlots();buildRack();buildPickers();updateStripeUI();buildSilPicker();{const sf=$("silFade");if(sf)sf.value=silFadeMode();}syncSilAngleUI();updateSponsorUI();updateInsigniaUI();}
+function syncInputs(){const scl=$("specCountLbl");if(scl)scl.textContent=(({NAVY:"NEC",USCG:"NEC",ARMY:"MOS",USMC:"MOS",USAF:"AFSC",USSF:"AFSC"})[S.branch]||"NEC / AFSC / MOS")+" count (Block 11)";Object.keys(SASH_DEFAULTS).forEach(k=>{if(S[k]===undefined)S[k]=SASH_DEFAULTS[k];});ensureLayout();if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});buildLayoutYUI();updateSashUI();const br=$("branch");if(br)br.value=S.branch;const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();buildCounters();buildSlots();buildRack();buildPickers();updateStripeUI();buildSilPicker();{const sf=$("silFade");if(sf)sf.value=silFadeMode();}updateSponsorUI();updateInsigniaUI();}
 function buildCounters(){const host=$("counterUI");if(!host||!S.counters)return;const L=[["active","Active (12c)"],["prior","Prior active (12d)"],["foreign","Foreign (12f)"],["sea","Sea (12g)"]];
  host.innerHTML=L.map(([k,l])=>'<div class="row4" style="align-items:end"><span class="hint" style="align-self:center">'+l+'</span>'+["y","m","d"].map(f=>'<label>'+{y:"Years",m:"Months",d:"Days"}[f]+'<input type="number" min="0" data-c="'+k+'.'+f+'" value="'+esc(S.counters[k][f])+'"></label>').join("")+'</div>').join("");
  $("counterUI").querySelectorAll("[data-c]").forEach(el=>el.addEventListener("input",()=>{const [k,f]=el.dataset.c.split(".");S.counters[k][f]=el.value;render();}));}
@@ -1909,7 +1837,7 @@ function badgeInfo(){const no=why=>({ok:false,why});
 function collarSizeNote(){const o=OFFICIAL_COLLAR();const g=S.slots.collar;if(!g||!g.src)return "";const inch=Math.min(g.h,GFX_MAXH)/300;return o?("Collar device drawn at "+inch.toFixed(2)+" in box height — official size "+o.in+" in ("+o.src+").")+" Rating/specialty mark: no official standalone size found; drawn at the size set in Imported Graphics.":"Collar device drawn at the size set in Imported Graphics ("+inch.toFixed(2)+" in); no official size on file for this branch/rank.";}
 function OFFICIAL_COLLAR(){const T=(typeof ASSETS!=="undefined"&&ASSETS.collarSizes)||{rules:[]};return (T.rules||[]).find(r=>r.branch===S.branch&&(r.corps||"enlisted")===(S.corps||"enlisted")&&r.grades.includes(S.payGrade))||null;}
 /* ---------- preset / json ---------- */
-async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"ARMY",rankTitle:"Master Sergeant",name:"Roy Perez Benavidez",suffix:"USA",callsign:"",born:"05 AUG 1935",died:"29 NOV 1998",joined:"17 MAY 1955",retired:"10 SEP 1976",schools:"",specCount:"",counters:{active:{y:"21",m:"04",d:"09"},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},memoriam:true,decoMode:"both",silhouette:"kv-ground",payGrade:"E8",corps:"enlisted",sponsorKind:"honor",sponsorName:"Vet 2 Vet · vet2vet.shklr.org",sponsorCity:"Rosenberg",sponsorState:"TX",footLine:"Compiled by a volunteer to honor a veteran and survivors · Not an official document · vet2vet.shklr.org",qrUrl:"zs"});
+async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S,{branch:"ARMY",rankTitle:"Master Sergeant",name:"Roy Perez Benavidez",suffix:"USA",callsign:"",born:"05 AUG 1935",died:"29 NOV 1998",joined:"17 MAY 1955",retired:"10 SEP 1976",schools:"",specCount:"2",specTitles:"Infantryman; Chemical Staff Specialist",counters:{active:{y:"21",m:"04",d:"09"},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},memoriam:true,decoMode:"both",silhouette:"kv-ground",payGrade:"E8",corps:"enlisted",sponsorKind:"honor",sponsorName:"Vet 2 Vet · vet2vet.shklr.org",sponsorCity:"Rosenberg",sponsorState:"TX",footLine:"Compiled by a volunteer to honor a veteran and survivors · Not an official document · vet2vet.shklr.org",qrUrl:"zs"});
  applyBuiltinSeals();S.slots.rightSeal.note="Seal of the United States Army — the service in which he served (DD-214 Block 2: ARMY RA).";
  S.slots.rightSeal.autoNote=true;S.pronoun="his";
  S.rack=P.awards.map(a=>{const o={id:a.id,dev:a.dev};if(a.count!=null&&a.count!==""&&isFinite(+a.count)&&+a.count>=1)o.count=Math.round(+a.count);return o;});S.notes={"aw-moh":"Official Citation (2 May 1968, west of Loc Ninh, Republic of Vietnam): Master Sergeant (then Staff Sergeant) Roy P. Benavidez, United States Army, distinguished himself by a series of daring and extremely valorous actions while assigned to Detachment B-56, 5th Special Forces Group (Airborne), 1st Special Forces. When a 12-man Special Forces Reconnaissance Team met heavy North Vietnamese Army resistance and three extraction helicopters were driven back by intense small-arms and anti-aircraft fire, Sergeant Benavidez voluntarily boarded a returning aircraft to assist. Realizing the team members were dead or wounded and unable to reach the pickup zone, he jumped from the hovering helicopter and ran approximately 75 meters under withering fire to the crippled team, suffering wounds to his right leg, face, and head before reaching them. Despite his injuries, he took charge, repositioned the team, threw smoke canisters, and carried and dragged half of the wounded to the awaiting aircraft while providing protective fire. Hurrying to recover the dead team leader's body and classified documents, he was severely wounded in the abdomen and back just as the pilot was mortally wounded and the helicopter crashed. In critical condition, he secured the classified documents, aided the wounded from the overturned wreckage, organized a defensive perimeter, distributed water and ammunition, and called in tactical air strikes and gunship fire to suppress the enemy for another extraction. Wounded again in the thigh while administering first aid, he ferried his comrades to the incoming helicopter, killed an enemy soldier in hand-to-hand combat after being clubbed, and shot two more rushing the craft. After one final trip to confirm all classified material was recovered and the remaining wounded were aboard, he allowed himself to be pulled into the aircraft. His gallant choice to join his comrades and refusal to stop despite numerous severe wounds saved the lives of at least eight men."};
@@ -1927,10 +1855,10 @@ async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S
  {const SP=(ASSETS.images||{}).samplePhoto;if(SP&&SP.src&&S.slots.photo){S.slots.photo.src=SP.src;S.slots.photo.ar=SP.ar||0.75;S.photoZoom=1.0;S.photoOx=0;S.photoOy=0;}}
  sortRack();selRack=null;noteSig="";syncInputs();buildChart();render();window.__presetLoaded=true;}
 function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox-builder",v:2,state:S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((S.name||"shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_shadowbox.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);S.layoutY=Object.assign(blankLayoutY(),st.layoutY||{});S.layoutLock=Object.assign(blankLayoutLock(),st.layoutLock||{});delete S.qrMark;delete S.stock;S.guides=false;delete S.showRank;if(typeof S.narrText!=="string")S.narrText=null;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
+function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);S.layoutY=Object.assign(blankLayoutY(),st.layoutY||{});S.layoutLock=Object.assign(blankLayoutLock(),st.layoutLock||{});delete S.qrMark;delete S.stock;delete S.pageSize;delete S.plateSize;delete S.plate;delete S.plateFormat;delete S.orientation;S.guides=false;delete S.showRank;if(typeof S.narrText!=="string")S.narrText=null;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
  if(S.branch&&BRANCHES[S.branch]){const bb=BRANCHES[S.branch];if(!(st.branchTitle||"").trim())S.branchTitle=bb.title;if(!(st.perspective||"").trim())S.perspective=bb.persp;}
  if(st.rackScale===undefined||st.rackScale==="fit"||st.rackScale==="true")S.rackScale="actual";
- if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ceremony";if(S.silBright===undefined||S.silBright==="")S.silBright=1;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;{const legacyTb=S.silFade!=="radial"&&S.silFade!=="none"&&S.silFade!=="linear";S.silFade=silFadeMode();if(legacyTb||S.silAngle===undefined||S.silAngle===""||!isFinite(parseFloat(S.silAngle)))S.silAngle=180;else S.silAngle=silFadeAngle();}if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
+ if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ceremony";if(S.silBright===undefined||S.silBright==="")S.silBright=1;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;S.silFade=silFadeMode();S.silAngle=silFadeAngle();if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
  S.slots=Object.assign(blankSlots(),st.slots||{});
  ["leftSeal","rightSeal"].forEach(k=>{const g=S.slots[k];if(g.custom===undefined){const b=builtinSeal(k);g.custom=!!g.src&&!(b&&g.src===b.src)&&!(k==="rightSeal"&&g.src===(ASSETS.images.navySeal||{}).src);}if(k==="rightSeal"&&!g.custom&&g.src===(ASSETS.images.navySeal||{}).src)g.src="";});
  applyBuiltinSeals();S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>r&&typeof r.id==="string").map(r=>{const o={id:r.id,dev:(r.dev&&typeof r.dev==="object"&&!Array.isArray(r.dev))?r.dev:{}};if(r.count!=null&&r.count!==""&&isFinite(+r.count)&&+r.count>=1)o.count=Math.round(+r.count);return o;});noteSig="";selRack=null;syncInputs();buildChart();render();}
@@ -1942,7 +1870,7 @@ async function pngDataURL(){if(!customRank()&&rankPath()){await loadRank(rankPat
  const str=new XMLSerializer().serializeToString(svg);const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);
  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("SVG rasterize failed"));img.src=url;});
  const cv=document.createElement("canvas");cv.width=PD.w;cv.height=PD.h;const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,PD.w,PD.h);ctx.drawImage(img,0,0,PD.w,PD.h);return {data:cv.toDataURL("image/png"),fonts:!!css};}
-async function exportPNG(){$("status").textContent="Rendering 300 DPI PNG…";try{const r=await pngDataURL();const a=document.createElement("a");a.download=((S.name||"Memorial_Shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_Page1_300DPI_"+({p14:"11x14",l14:"14x11",tp:"11x17",tl:"17x11",letter:"8.5x11",lg:"8.5x14"}[PLATE_FMT]||"8.5x14")+".png";a.href=r.data;a.click();$("status").textContent="PNG saved"+(r.fonts?" (webfonts embedded)":" (offline: system serif fallback — use Vector PDF for exact fonts)");}catch(e){$("status").textContent="PNG export failed: "+e.message;}}
+async function exportPNG(){$("status").textContent="Rendering 300 DPI PNG…";try{const r=await pngDataURL();const a=document.createElement("a");a.download=((S.name||"Memorial_Shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_Page1_300DPI_11x14.png";a.href=r.data;a.click();$("status").textContent="PNG saved"+(r.fonts?" (webfonts embedded)":" (offline: system serif fallback — use Vector PDF for exact fonts)");}catch(e){$("status").textContent="PNG export failed: "+e.message;}}
 window.__pngTest=async()=>{const r=await pngDataURL();return {len:r.data.length,fonts:r.fonts};};
 /* ---------- view / scaling ---------- */
 function setView(v){view=v;document.body.classList.remove("view-p1","view-p2","view-both");document.body.classList.add("view-"+v);document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.view===v));scalePreview();}
@@ -2019,15 +1947,13 @@ const _btnLogo=$("btnLogoClear");if(_btnLogo)_btnLogo.onclick=()=>{if(S.slots.sp
  const end=e=>{if(!drag)return;drag=null;o.classList.remove("dragging");e.stopPropagation();render();};o.addEventListener("pointerup",end);o.addEventListener("pointercancel",end);
  o.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();});o.addEventListener("dblclick",e=>{e.stopPropagation();S.photoZoom=1;S.photoOx=0;S.photoOy=0;render();syncInputs();});
  o.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey||!PHOTOFRAME||!PHOTOFRAME.has)return;e.preventDefault();let d=e.deltaY;if(e.deltaMode===1)d*=16;S.photoZoom=Math.max(0.25,Math.min(4,(parseFloat(S.photoZoom)||1)*Math.exp(-d*0.0015)));clampO();photoApply();later();},{passive:false});})();
-{const sf=$("silFade");if(sf)sf.onchange=e=>{S.silFade=e.target.value;syncSilAngleUI();render();};}
-{const sa=$("silAngle");if(sa)sa.oninput=e=>{S.silAngle=Math.max(0,Math.min(360,parseFloat(e.target.value)||0));syncSilAngleUI();render();};}
-function syncSilAngleUI(){const lin=silFadeMode()==="linear",wrap=$("silAngleWrap"),sa=$("silAngle"),v=$("silAngleV"),a=Math.round(silFadeAngle());if(sa){sa.value=a;sa.disabled=!lin;}if(v)v.textContent=a+"°";if(wrap)wrap.style.display=lin?"":"none";}
+{const sf=$("silFade");if(sf)sf.onchange=e=>{S.silFade=e.target.value;S.silAngle=silFadeAngle();render();};}
 $("btnPreset").onclick=loadPreset;$("btnSave").onclick=saveJSON;$("btnLoadJson").onclick=()=>$("jsonFile").click();
 $("jsonFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadJSONText(t);}catch(err){alert("Could not read JSON: "+err.message);}});};
 $("btnBlank").onclick=()=>{S=blankState();selRack=null;noteSig="";syncInputs();buildChart();render();};
 $("btnResort").onclick=()=>{sortRack();buildRack();render();};$("btnClearRack").onclick=()=>{S.rack=[];selRack=null;buildRack();buildChart();render();};
 $("search").oninput=buildChart;document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setView(t.dataset.view));
-$("btnPrint").onclick=()=>window.print();$("plateSizeSel").onchange=e=>{PLATE_FMT=e.target.value;render();};$("btnPng").onclick=exportPNG;
+$("btnPrint").onclick=()=>window.print();$("btnPng").onclick=exportPNG;
 $("btnSashReset").onclick=()=>{Object.assign(S,SASH_DEFAULTS);syncInputs();render();};
 bindInputs();buildChips();syncInputs();buildChart();render();
 (function(){const bar=document.querySelector(".sidebar"),h=$("sideResize");if(!bar||!h)return;
