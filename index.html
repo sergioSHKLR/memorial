@@ -185,6 +185,15 @@ details.group[hidden]{display:none!important}
 <div class="row2"><label>Entered service<input type="text" data-k="joined" placeholder="DD MMM YYYY"></label><label>Separated<input type="text" data-k="retired" placeholder="DD MMM YYYY"></label></div>
 </div></details>
 
+<details class="group"><summary>Plate heading</summary><div class="gbody">
+<label class="chk"><input type="checkbox" data-k="flagOn" checked> Show folded flag</label>
+<label class="chk"><input type="checkbox" data-k="remembranceOn" checked> Show "In Remembrance Of" line</label>
+<label>Top memorial line<input type="text" id="remembranceTextIn" data-k="remembranceText" placeholder="IN REMEMBRANCE OF"></label>
+<label>Main plate title<input type="text" id="plateTitleIn" data-k="plateTitle" placeholder="A VETERAN OF THE UNITED STATES ARMY"></label>
+<div class="btnrow"><button type="button" id="btnHeadingReset">Restore default heading</button></div>
+<div class="hint">Leave the top line blank for “IN REMEMBRANCE OF”, or type another wording such as “IN MEMORIAM” or “IN HONOR OF”. Leave the main title blank for “A VETERAN OF THE UNITED STATES” plus the branch. Turning a line or the folded flag off closes the gap cleanly. These choices are saved in the plate JSON and in the page link.</div>
+</div></details>
+
 <details class="group"><summary>Rank insignia</summary><div class="gbody">
 <div class="toolbadge" data-tool="nametag"></div>
 <label>Pay grade (Blocks 4a/4b)<select id="gradeSel"></select></label>
@@ -196,15 +205,6 @@ details.group[hidden]{display:none!important}
 <div class="row2"><label>Photograph<input type="file" id="photoFile" accept="image/*"></label><button id="btnPhotoClear" style="align-self:end">Clear photo</button></div>
 <div class="row2"><label>Photo zoom <b id="photoZoomV"></b><input type="range" min="0.25" max="4" step="0.01" data-k="photoZoom"></label><button id="btnPhotoReset" style="align-self:end">Reset / Fit</button></div>
 <div class="hint">The portrait is 2 × 3 in. 1.00 fills it. Below 1.00 the photograph sits inside the rectangle. Drag to pan; the wheel over the portrait zooms.</div>
-<details class="group" style="margin:8px 0 0;border:1px solid #1e293b;border-radius:6px"><summary style="padding:6px 8px">Mourning sash</summary><div class="gbody" style="padding-top:6px">
-<label class="chk"><input type="checkbox" data-k="sashOn" checked> Show mourning sash on the portrait</label>
-<label>Label<input type="text" data-k="sashLabel" placeholder="In Memoriam"></label>
-<label>Font size <b id="sashFontV"></b><input type="range" min="4" max="10" step="0.05" data-k="sashFontPt"></label>
-<label>Letter spacing <b id="sashSpaceV"></b><input type="range" min="0" max="2" step="0.05" data-k="sashLetterSpacing"></label>
-<div class="row2"><label>Sash color<input type="color" data-k="sashFill"></label><label>Label color<input type="color" data-k="sashLabelFill"></label></div>
-<div class="btnrow"><button type="button" id="btnSashReset">Reset sash defaults</button></div>
-<div class="hint">Flat near-black mourning sash with silver stitches. Font size is the base before the label is fitted to the sash centerline.</div>
-</div></details>
 <div class="silgrid" id="silGrid"></div>
 <label>Brightness <b id="silBrightV"></b><input type="range" min="0" max="1" step="0.01" value="1" data-k="silBright"></label>
 <label>Opacity <b id="silAlphaV"></b><input type="range" min="0" max="1" step="0.01" value="1" data-k="silAlpha"></label>
@@ -570,7 +570,7 @@ function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("righ
 const DEFAULT_TITLE="Proudly Served in the",TITLE_OLD="In Honor of Faithful Service in the",TITLE_MEM="In Memoriam";
 const TRIBUTE_OLD="On behalf of a grateful community, we honor your selfless service to our nation.",TRIBUTE_DEF="On behalf of a grateful community, we honor his/her selfless service to our country.";
 const APP_VERSION="3g 12/26";
-const SASH_DEFAULTS={sashOn:true,sashLabel:"In Memoriam",sashFontPt:8.56,sashLetterSpacing:0,sashFill:"#141414",sashLabelFill:"#cccccc"};
+const HEADING_DEFAULTS={flagOn:true,remembranceOn:true,remembranceText:"",plateTitle:""};const REMEMBRANCE_DEF="IN REMEMBRANCE OF";
 const LAYOUT_BANDS=[["flag","Flag"],["header","Header"],["portrait","Portrait"],["silhouette","Silhouette"],["name","Name"],["narrative","Narrative"],["decorations","Decorations"],["footer","Footer"]];
 function blankLayoutY(){const o={};LAYOUT_BANDS.forEach(([id])=>{o[id]=0;});return o;}
 function blankLayoutLock(){const o={};LAYOUT_BANDS.forEach(([id])=>{o[id]=false;});return o;}
@@ -579,8 +579,22 @@ function ensureLayout(){if(!S.layoutY||typeof S.layoutY!=="object")S.layoutY=bla
 function layoutDy(id){ensureLayout();const v=parseFloat(S.layoutY[id]);return (isFinite(v)?v:0)*300;}
 function fmtLayoutIn(v){const n=parseFloat(v);if(!isFinite(n)||Math.abs(n)<0.0005)return "0.00 in";return (n>0?"+":"")+n.toFixed(2)+" in";}
 function grayHex(t){const n=Math.max(0,Math.min(255,Math.round((+t||0)*255)));const h=n.toString(16).padStart(2,"0");return "#"+h+h+h;}
-function updateSashUI(){const f=$("sashFontV");if(f)f.textContent=((+(S.sashFontPt)||SASH_DEFAULTS.sashFontPt)).toFixed(2)+" pt";
- const sp=$("sashSpaceV");if(sp)sp.textContent=((+(S.sashLetterSpacing??SASH_DEFAULTS.sashLetterSpacing))).toFixed(2);}
+function defaultPlateTitle(){return "A VETERAN OF THE UNITED STATES "+(((BRANCHES[S.branch]||BRANCHES.NAVY).title||"").replace(/^UNITED STATES\s+/,""));}
+function remembranceLine(){return String(S.remembranceText||"").trim()||REMEMBRANCE_DEF;}
+function plateTitleLine(){return String(S.plateTitle||"").trim()||defaultPlateTitle();}
+function updateHeadingUI(){const a=$("remembranceTextIn"),b=$("plateTitleIn");if(a)a.placeholder=REMEMBRANCE_DEF;if(b)b.placeholder=defaultPlateTitle();}
+/* Page link: heading choices travel in the query string (?flag=0&remembrance=0&remembranceText=...&plateTitle=...),
+   so the in-document anchors (#exp-N, #page-1-plate) keep working. A "#flag=0&..." style hash is also read on load. */
+const HEADING_URL_KEYS=["flagOn","remembranceOn","remembranceText","plateTitle"];
+function headingParamsFrom(str){const q=new URLSearchParams(str),o={};if(q.has("flag"))o.flagOn=q.get("flag")!=="0";if(q.has("remembrance"))o.remembranceOn=q.get("remembrance")!=="0";
+ if(q.has("remembranceText"))o.remembranceText=q.get("remembranceText");if(q.has("plateTitle"))o.plateTitle=q.get("plateTitle");return o;}
+function applyHeadingURL(){try{let o=headingParamsFrom(location.search.replace(/^\?/,""));const h=location.hash.replace(/^#/,"");if(h.includes("=")&&!document.getElementById(h))Object.assign(o,headingParamsFrom(h));
+  if(Object.keys(o).length){Object.assign(S,o);syncInputs();render();}}catch(e){}}
+function writeHeadingURL(){try{if(!/^https?:$/.test(location.protocol))return;const u=new URL(location.href);
+  const set=(k,v,d)=>{if(v===d)u.searchParams.delete(k);else u.searchParams.set(k,v);};
+  set("flag",S.flagOn===false?"0":"1","1");set("remembrance",S.remembranceOn===false?"0":"1","1");
+  set("remembranceText",String(S.remembranceText||"").trim(),"");set("plateTitle",String(S.plateTitle||"").trim(),"");
+  history.replaceState(history.state,"",u.pathname+u.search+u.hash);}catch(e){}}
 function buildLayoutYUI(){ensureLayout();const host=$("layoutYUI");if(!host)return;
  host.innerHTML=LAYOUT_BANDS.map(([id,lab])=>{const v=+(S.layoutY[id]||0),locked=!!S.layoutLock[id];
   return '<div class="ly" data-ly="'+id+'"><label>'+esc(lab)+'</label><input type="range" min="-0.5" max="0.5" step="0.01" value="'+v+'" '+(locked?"disabled":"")+'>'
@@ -591,7 +605,7 @@ function buildLayoutYUI(){ensureLayout();const host=$("layoutYUI");if(!host)retu
  const rst=$("btnLayoutReset");if(rst)rst.onclick=()=>{LAYOUT_BANDS.forEach(([id])=>{S.layoutY[id]=0;});buildLayoutYUI();render();};
  const lk=$("btnLayoutLockAll");if(lk)lk.onclick=()=>{LAYOUT_BANDS.forEach(([id])=>{S.layoutLock[id]=true;});buildLayoutYUI();};
  const ul=$("btnLayoutUnlockAll");if(ul)ul.onclick=()=>{LAYOUT_BANDS.forEach(([id])=>{S.layoutLock[id]=false;});buildLayoutYUI();};}
-function blankState(){return {narrText:null,...SASH_DEFAULTS,layoutY:blankLayoutY(),layoutLock:blankLayoutLock(),branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ceremony",silBright:1,silAlpha:1,silFade:"lin90_0",silAngle:180,sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
+function blankState(){return {narrText:null,...HEADING_DEFAULTS,layoutY:blankLayoutY(),layoutLock:blankLayoutLock(),branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ceremony",silBright:1,silAlpha:1,silFade:"lin90_0",silAngle:180,sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
  tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:false,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true,showRank:true,streamersOn:true,streamerOff:{},streamerText:{}};}
@@ -1207,21 +1221,6 @@ function applyPlateFormat(){const F=PLATE,svg=$("plate");
  let st=document.getElementById("platePageStyle");if(!st){st=document.createElement("style");st.id="platePageStyle";document.head.appendChild(st);}
  st.textContent="@page plate{size:"+F.css+";margin:0}@page notes{size:"+F.notes+";margin:.64in .68in .72in .64in}";
  const pb=$("btnPng");if(pb){pb.textContent="Export Page 1 PNG (11×14, 300 DPI)";pb.title="Saves Page 1 as a 300 DPI PNG (3300 × 4200 px at 11 × 14 in) for photo-counter or copy-shop prints";}}
-/* Shared "In Memoriam" corner sash (larger formats and Letter). Coordinates are Letter design units.
-   pt(x,y) maps a design point to plate units; u = plate units per design unit. Flat near-black, no gradient or outer outline. */
-const SASH_STITCHES=[[378.846,138.894],[373.461,144.279],[368.076,149.664],[362.691,155.048],[357.306,160.433],[351.922,165.818],[346.537,171.203],[341.152,176.588],[335.767,181.973],[330.382,187.358],[324.997,192.742],[319.612,198.127],[314.228,203.512],[347.958,140.598],[342.574,145.983],[337.189,151.368],[331.804,156.753],[326.419,162.138],[321.034,167.523],[315.649,172.907]];
-const SASH_SPARK=["M-0.6676 0.0223C-0.6551 -0.3461 -0.3462 -0.6550 0.0223 -0.6676Q0.6895 -0.6904 1.3795 -1.3803Q0.6895 -0.6904 0.6667 -0.0232C0.6542 0.3453 0.3453 0.6542 -0.0232 0.6667C-0.3917 0.6793 -0.6802 0.3908 -0.6676 0.0223Z","M0.6677 -0.0223C0.6551 0.3462 0.3462 0.6551 -0.0223 0.6677Q-0.6895 0.6904 -1.3794 1.3804Q-0.6895 0.6904 -0.6667 0.0232C-0.6541 -0.3452 -0.3452 -0.6541 0.0232 -0.6667C0.3917 -0.6793 0.6802 -0.3908 0.6677 -0.0223Z"];
-function drawMemoriamSash(pt,u,maxW){
- const num=(key,lo,hi)=>{const v=parseFloat(S[key]);return Math.max(lo,Math.min(hi,isFinite(v)?v:SASH_DEFAULTS[key]));};
- const xy=(x,y)=>{const p=pt(x,y);return p[0].toFixed(2)+" "+p[1].toFixed(2);};
- const rib="M"+xy(312.42,172.71)+"L"+xy(348.57,136.55)+"L"+xy(384.73,136.55)+"L"+xy(312.42,208.86)+"Z";
- let o='<path class="photoRibbon" d="'+rib+'" fill="'+(S.sashFill||SASH_DEFAULTS.sashFill)+'" stroke="none"/>';
- SASH_STITCHES.forEach(([x,y])=>{const p=pt(x,y);o+='<g class="sashStitch" transform="translate('+p[0].toFixed(2)+' '+p[1].toFixed(2)+') scale('+u.toFixed(5)+')"><path fill="#d9d9d9" d="'+SASH_SPARK[0]+'"/><path fill="#d9d9d9" d="'+SASH_SPARK[1]+'"/></g>';});
- const lab=String(S.sashLabel||"").trim()||SASH_DEFAULTS.sashLabel,lsD=num("sashLetterSpacing",0,2)*(96/72),ls=lsD*u;
- let szD=num("sashFontPt",4,10)*(96/72);while(szD*u>4*KK && tw(lab,szD*u,F_SERIF,400,"italic")+lab.length*ls>maxW)szD-=0.5/u;
- const c=pt(339.535,163.6675);
- o+='<g transform="translate('+c[0].toFixed(2)+' '+c[1].toFixed(2)+') rotate(-45)">'+T(0,3.63*u,lab,{size:szD*u,fam:F_SERIF,w:400,st:"italic",fill:S.sashLabelFill||SASH_DEFAULTS.sashLabelFill,ls:ls||0})+'</g>';
- return o;}
 function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=false;REGIONS=[];clips="";beginSilIds();
  const reg=(key,title,x,y,w,h,badge)=>{if(!P2_SKIP.has(key))REGIONS.push({key,title,x,y,w,h,badge});};const sl=S.slots;const notes=[];
  const LINE="#b7b7b7",PT=300/72;
@@ -1281,17 +1280,24 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
  /* pale gray lower panel removed: the field below the portrait is clean white paper */
  /* ---- folded flag ---- */
  {const m=bandStart();
- if(typeof ASSETS!=="undefined"&&ASSETS.flag&&ASSETS.flag.src){
+ if(S.flagOn!==false&&typeof ASSETS!=="undefined"&&ASSETS.flag&&ASSETS.flag.src){
   const inkW=I(1.0625*G.flagS),sc=inkW/534,fw=960*sc,fh=444.09*sc,ix=W/2-inkW/2,iy=I(G.flagTop);
   s+=imgEl(ASSETS.flag.src,ix-203.5*sc,iy-48.4*sc,fw,fh,"none");
   reg("flag","Folded United States flag",ix,iy,inkW,I(0.508*G.flagS),"center");}
   bandEnd("flag",m,-k(20),150);}
  /* ---- heading ---- */
  const mHead=bandStart();
- const short=((BRANCHES[S.branch]||BRANCHES.NAVY).title||"").replace(/^UNITED STATES\s+/,"");
- s+=T(W/2,I(G.h1),"A VETERAN OF THE UNITED STATES "+short,{size:k(21.32)*TS,fam:F_SERIF,w:600,fill:"#000000",max:W-I(2)});
- s+=T(W/2,I(G.h2),"NOW IN HEAVENLY RANKS",{size:k(18.65)*TS,fam:F_SERIF,w:600,fill:"#000000"});
- reg("heading","Heading",W/2-I(3.2),I(G.h1)-k(21.32)*TS,I(6.4),I(G.h2)-I(G.h1)+k(8));
+ /* Header: small spaced "IN REMEMBRANCE OF" line over the main title "A VETERAN OF THE UNITED STATES [BRANCH]".
+    Either line, and the folded flag above, can be turned off; whatever remains is re-centered in the freed space. */
+ const remOn=S.remembranceOn!==false, flagShown=S.flagOn!==false&&typeof ASSETS!=="undefined"&&ASSETS.flag&&!!ASSETS.flag.src;
+ const remTxt=remembranceLine().toUpperCase(), mainTxt=plateTitleLine().toUpperCase();
+ const remSize=k(14.2)*TS, mainSize=k(21.32)*TS, remLs=remSize*0.22;
+ const headUp=flagShown?0:(remOn?0.60:0.66); /* inches the header rises when the folded flag is hidden */
+ let yRem=G.h1-0.03-headUp, yMain=G.h2-headUp;
+ if(!remOn)yMain=(flagShown?(G.h1+G.h2)/2+0.01:0.80);
+ if(remOn)s+=T(W/2,I(yRem),remTxt,{size:remSize,fam:F_SERIF,w:600,fill:"#3a332c",ls:remLs.toFixed(2),max:W-I(2.2)});
+ s+=T(W/2,I(yMain),mainTxt,{size:mainSize,fam:F_SERIF,w:600,fill:"#000000",max:W-I(2)});
+ reg("heading","Heading",W/2-I(3.2),I(remOn?yRem:yMain)-mainSize,I(6.4),I(yMain)-I(remOn?yRem:yMain)+mainSize+k(8));
  bandEnd("header",mHead,-150,150);
  /* ---- portrait ---- */
  const mPort=bandStart(),portDy=Math.max(-150,Math.min(150,layoutDy("portrait")));
@@ -1305,9 +1311,6 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
  else if(S.guides)s+=T(px0+pw/2,py0+ph*0.52,"Photograph (optional)",{size:k(11)*TS,fam:F_SANS,w:500,fill:"#9a9a9a"})+T(px0+pw/2,py0+ph*0.52+k(15)*TS,"2 × 3 in",{size:k(9)*TS,fam:F_SANS,w:500,fill:"#9a9a9a"});
  s+=rectO(px0,py0,pw,ph,"none","photoFrame");
  reg("photo","Portrait",px0,py0,pw,ph,"center");
- if(S.sashOn!==false){const ps=pw/k(192); /* same corner ribbon as Letter, scaled with the photo */
-  s+=drawMemoriamSash((x,y)=>[px0+(x-311.98)*KK*ps,py0+(y-136.03)*KK*ps],KK*ps,k(66)*ps);
-  reg("memoriam","In Memoriam ribbon",px0,py0+pw*0.12,pw*0.25,pw*0.25,"center");}
  bandEnd("portrait",mPort,-150,150);
  /* ---- name and dates ---- */
  const mName=bandStart();
@@ -1728,8 +1731,8 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k.startsWith("st-")){const m=activeStreamers()[+k.slice(3)];if(!m)return "";return "A battle streamer is the long ribbon a military unit flies from its flag to mark a campaign. This one, “"+streamerTitleCase(streamerTitle(m))+"”"+(m.of>1?" ("+m.n+" of "+m.of+", one for each campaign star)":"")+", corresponds to the "+((AW[m.award]&&AW[m.award].name)||m.keyword+" Medal")+" in that award's colors. It is a commemorative illustration, not an additional award.";}
  if(k==="flag")return "A United States flag folded thirteen times into a crisp triangle—recalling the tricorne hats worn by the soldiers and sailors of the American Revolution—leaving only the blue field of stars visible, with no red or white stripes showing. Presented to the next of kin at military funeral honors—often with three spent rifle-volley casings tucked into its folds when a three-volley salute is fired—the folded flag stands in silent tribute to the veteran's faithful service to the nation.";
  if(k==="version")return "The version stamp records which edition of the keepsake layout produced this plate: 214 V, version "+APP_VERSION+".";
- if(k==="memoriam")return "The black corner ribbon reading “In Memoriam” marks this plate as a memorial tribute.";
- if(k==="heading")return "A veteran of the "+((BRANCHES[S.branch]||BRANCHES.NAVY).title).replace(/^UNITED STATES /,"United States ")+", now in heavenly ranks.";
+ 
+ if(k==="heading")return (S.remembranceOn!==false?"“"+remembranceLine().toUpperCase()+"” opens the plate as a memorial tribute. ":"")+"The main title reads “"+plateTitleLine().toUpperCase()+"”.";
  if(k==="silhouette"){const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];const hit=list.find(x=>x.id===S.silhouette);return "A quiet silhouette band of service members flanks the portrait"+(hit&&hit.id!=="ceremony"?" ("+hit.label+")":"")+". It is left clear of other graphics.";}
  if(k==="narrative")return narrParas().join(" ")||"Narrative extracted from the DD-214: service time, awards, schools, and specialty count.";
  if(k==="dates"){const life=[(S.born||"").trim(),(S.died||"").trim()].filter(Boolean).join(" – ");const svc=[(S.joined||"").trim(),(S.retired||"").trim()].filter(Boolean).join(" – ");return [life&&"Born and died: "+life+".",svc&&"Entered service and separated: "+svc+"."].filter(Boolean).join(" ");}
@@ -1745,7 +1748,7 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="rightSeal")return sl.rightSeal.note||((sl.rightSeal.src||builtinSeal("rightSeal"))?b.seal:"Reserved for the branch seal. Artwork not yet supplied.");
  if(k==="heading")return (S.titleOn!==false&&(S.title||"").trim()?"Opening line: “"+S.title.trim()+"”. ":"")+"The branch "+who+" served in: "+S.branchTitle+(S.motto.trim()?", with its motto “"+S.motto.trim()+"”"+(b.meaning&&S.motto===b.motto?" — "+b.meaning:""):"")+". From DD-214 Block 2.";
  if(k==="photo")return sl.photo.note||(sl.photo.src?"Portrait of "+(displayName()||who)+", 2 by 3 inches.":"Space for a 2 by 3 inch portrait. Photo not yet supplied.");
- if(k==="memoriam")return "Marks this plate as a memorial tribute.";
+ 
  if(k==="name"){let t="Name and grade as recorded on the DD-214 (Block 1, Blocks 4a/4b): "+(displayName()||"not yet entered")+".";if(S.callsign.trim())t+=" Known to "+({ARMY:"fellow soldiers",USMC:"fellow Marines",USAF:"fellow Airmen",USSF:"fellow Guardians"}[S.branch]||"shipmates")+" and friends as "+S.callsign.trim()+".";if(S.born.trim()||S.died.trim())t+=" "+[S.born.trim()&&"Born "+S.born.trim(),S.died.trim()&&"died "+S.died.trim()].filter(Boolean).join(", ")+".";return t;}
  if(k==="counters"&&HDRON_LAST)return "Plain-language summary of the service record (the narrative on the plate). "+summaryParas(false).join(" ");
  if(k==="counters")return counterLines().map(c=>c.lab+" (Block "+c.blk+"): "+fmtDur(c.v)+" — "+(c.lab.startsWith("Active")?"total time on active duty.":c.lab.startsWith("Foreign")?"time served outside the United States.":"time assigned to ships and units at sea.")).join(" ");
@@ -1953,13 +1956,13 @@ function updateStripeUI(){const sp=bevSpec(),pt=v=>(v*72/300).toFixed(2)+" pt";c
  if(e1)e1.textContent=sp.w1+" px · "+pt(sp.w1);if(e2)e2.textContent=sp.w2+" px · "+pt(sp.w2);if(bc)bc.hidden=S.bevelStyle==="classic";if(tr)tr.hidden=sp.n===1;if(tw)tw.hidden=sp.n===1;
  const m=S.matStyle||"solid";const a=$("stripeCtl"),b=$("stripe2Row");if(a)a.hidden=m==="solid";if(b)b.hidden=m!=="stripe2";}
 /* ---------- sidebar UI ---------- */
-function bindInputs(){document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;const ev=el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input";el.addEventListener(ev,()=>{let v=el.type==="checkbox"?el.checked:el.value;if(k==="sponsorState"&&typeof v==="string"){v=v.toUpperCase().slice(0,2);el.value=v;}S[k]=v;if(k==="stageMode")S.stageModeSet=true;if(k==="title")S.titleAuto=false;if(k==="memoriam"&&S.borderPreset!=="custom")S.borderPreset="auto";if(k==="perspective"&&!S.manualOrder)sortRack();if(k==="deptSeal")applyBuiltinSeal("leftSeal");render();});});}
+function bindInputs(){document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;const ev=el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input";el.addEventListener(ev,()=>{let v=el.type==="checkbox"?el.checked:el.value;if(k==="sponsorState"&&typeof v==="string"){v=v.toUpperCase().slice(0,2);el.value=v;}S[k]=v;if(k==="stageMode")S.stageModeSet=true;if(k==="title")S.titleAuto=false;if(HEADING_URL_KEYS.includes(k))writeHeadingURL();if(k==="memoriam"&&S.borderPreset!=="custom")S.borderPreset="auto";if(k==="perspective"&&!S.manualOrder)sortRack();if(k==="deptSeal")applyBuiltinSeal("leftSeal");render();});});}
 function updateSponsorUI(){const fam=S.sponsorKind==="family";const a=$("initialsRow"),b=$("logoRow");if(a)a.hidden=!fam;if(b)b.hidden=fam;}
 function updateInsigniaUI(){}
 function buildSilPicker(){const host=$("silGrid");if(!host)return;const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
  host.innerHTML=list.map(s=>'<button type="button" data-sil="'+s.id+'" class="'+(S.silhouette===s.id?"on":"")+'">'+(s.src?'<span class="silswatch"><img alt="" src="'+s.src+'"></span>':'')+'<span>'+esc(s.label)+'</span></button>').join("")+'<button type="button" data-sil="" class="'+(S.silhouette?"":"on")+'"><span>None</span></button>';
  host.querySelectorAll("[data-sil]").forEach(b=>b.onclick=()=>{S.silhouette=b.dataset.sil;buildSilPicker();render();});}
-function syncInputs(){const scl=$("specCountLbl");if(scl)scl.textContent=(({NAVY:"NEC",USCG:"NEC",ARMY:"MOS",USMC:"MOS",USAF:"AFSC",USSF:"AFSC"})[S.branch]||"NEC / AFSC / MOS")+" count (Block 11)";Object.keys(SASH_DEFAULTS).forEach(k=>{if(S[k]===undefined)S[k]=SASH_DEFAULTS[k];});ensureLayout();if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});buildLayoutYUI();updateSashUI();const br=$("branch");if(br)br.value=S.branch;const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();buildCounters();buildSlots();buildRack();buildPickers();updateStripeUI();buildSilPicker();{const sf=$("silFade");if(sf)sf.value=silFadeMode();}updateSponsorUI();updateInsigniaUI();}
+function syncInputs(){const scl=$("specCountLbl");if(scl)scl.textContent=(({NAVY:"NEC",USCG:"NEC",ARMY:"MOS",USMC:"MOS",USAF:"AFSC",USSF:"AFSC"})[S.branch]||"NEC / AFSC / MOS")+" count (Block 11)";Object.keys(HEADING_DEFAULTS).forEach(k=>{if(S[k]===undefined)S[k]=HEADING_DEFAULTS[k];});ensureLayout();if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateBackingUI();document.querySelectorAll("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else el.value=v??"";});buildLayoutYUI();updateHeadingUI();const br=$("branch");if(br)br.value=S.branch;const rp=document.querySelector('[data-k="rankTitle"]');if(rp)rp.placeholder=rankPh();buildCounters();buildSlots();buildRack();buildPickers();updateStripeUI();buildSilPicker();{const sf=$("silFade");if(sf)sf.value=silFadeMode();}updateSponsorUI();updateInsigniaUI();}
 function buildCounters(){const host=$("counterUI");if(!host||!S.counters)return;const L=[["active","Active (12c)"],["prior","Prior active (12d)"],["foreign","Foreign (12f)"],["sea","Sea (12g)"]];
  host.innerHTML=L.map(([k,l])=>'<div class="row4" style="align-items:end"><span class="hint" style="align-self:center">'+l+'</span>'+["y","m","d"].map(f=>'<label>'+{y:"Years",m:"Months",d:"Days"}[f]+'<input type="number" min="0" data-c="'+k+'.'+f+'" value="'+esc(S.counters[k][f])+'"></label>').join("")+'</div>').join("");
  $("counterUI").querySelectorAll("[data-c]").forEach(el=>el.addEventListener("input",()=>{const [k,f]=el.dataset.c.split(".");S.counters[k][f]=el.value;render();}));}
@@ -2056,7 +2059,7 @@ async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S
  {const SP=(ASSETS.images||{}).samplePhoto;if(SP&&SP.src&&S.slots.photo){S.slots.photo.src=SP.src;S.slots.photo.ar=SP.ar||0.75;S.photoZoom=1.0;S.photoOx=0;S.photoOy=0;}}
  sortRack();selRack=null;noteSig="";syncInputs();buildChart();render();window.__presetLoaded=true;}
 function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox-builder",v:2,state:S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((S.name||"shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_shadowbox.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);S.layoutY=Object.assign(blankLayoutY(),st.layoutY||{});S.layoutLock=Object.assign(blankLayoutLock(),st.layoutLock||{});delete S.qrMark;delete S.stock;delete S.pageSize;delete S.plateSize;delete S.plate;delete S.plateFormat;delete S.orientation;S.guides=false;delete S.showRank;if(typeof S.narrText!=="string")S.narrText=null;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
+function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);S.layoutY=Object.assign(blankLayoutY(),st.layoutY||{});S.layoutLock=Object.assign(blankLayoutLock(),st.layoutLock||{});delete S.qrMark;delete S.stock;["sashOn","sashLabel","sashFontPt","sashLetterSpacing","sashFill","sashLabelFill"].forEach(k=>delete S[k]);Object.keys(HEADING_DEFAULTS).forEach(k=>{if(st[k]===undefined)S[k]=HEADING_DEFAULTS[k];});delete S.pageSize;delete S.plateSize;delete S.plate;delete S.plateFormat;delete S.orientation;S.guides=false;delete S.showRank;if(typeof S.narrText!=="string")S.narrText=null;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
  if(S.branch&&BRANCHES[S.branch]){const bb=BRANCHES[S.branch];if(!(st.branchTitle||"").trim())S.branchTitle=bb.title;if(!(st.perspective||"").trim())S.perspective=bb.persp;}
  if(st.rackScale===undefined||st.rackScale==="fit"||st.rackScale==="true")S.rackScale="actual";
  if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ceremony";if(S.silBright===undefined||S.silBright==="")S.silBright=1;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;S.silFade=silFadeMode();S.silAngle=silFadeAngle();if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
@@ -2155,8 +2158,8 @@ $("btnBlank").onclick=()=>{S=blankState();selRack=null;noteSig="";syncInputs();b
 $("btnResort").onclick=()=>{sortRack();buildRack();render();};$("btnClearRack").onclick=()=>{S.rack=[];selRack=null;buildRack();buildChart();render();};
 $("search").oninput=buildChart;document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setView(t.dataset.view));
 $("btnPrint").onclick=()=>window.print();$("btnPng").onclick=exportPNG;
-$("btnSashReset").onclick=()=>{Object.assign(S,SASH_DEFAULTS);syncInputs();render();};
-bindInputs();buildChips();syncInputs();buildChart();render();
+$("btnHeadingReset").onclick=()=>{Object.assign(S,HEADING_DEFAULTS);syncInputs();render();writeHeadingURL();};
+bindInputs();buildChips();syncInputs();buildChart();render();applyHeadingURL();
 (function(){const bar=document.querySelector(".sidebar"),h=$("sideResize");if(!bar||!h)return;
  const KEY="memorial-sidebar-w",MIN=260,max=()=>Math.max(MIN+40,window.innerWidth-280);
  const apply=w=>{w=Math.round(Math.max(MIN,Math.min(max(),w)));document.documentElement.style.setProperty("--side",w+"px");h.setAttribute("aria-valuenow",String(w));h.setAttribute("aria-valuemax",String(max()));return w;};
