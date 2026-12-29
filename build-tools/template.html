@@ -105,7 +105,7 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 .key a{display:flex;gap:4px;color:#1b2432;text-decoration:none;break-inside:avoid;margin-bottom:2px}
 .key b,.num{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;border-radius:8px;background:#1b2432;color:#f3dc8d;font-size:8pt;font-weight:700;padding:0 3px;flex:0 0 auto;font-family:Inter,Arial,sans-serif}
 .keytitle{font-family:Cinzel,Georgia,serif;font-size:11pt;color:#7a5d1f;margin-bottom:4px;column-span:all}
-.summary{margin:.05in 0 .2in;padding:.12in .2in;border-top:1px solid #d8cdb4;border-bottom:1px solid #d8cdb4;font-family:'EB Garamond',Georgia,serif;font-size:12pt;line-height:1.45;color:#1b2432}.summary h3{font-family:Cinzel,Georgia,serif;font-size:13pt;letter-spacing:1.5px;text-align:center;margin:0 0 6px;color:#5c4415}.summary p{margin:0 0 6px;text-align:justify}.summary p:last-child{margin:0}
+.summary{margin:.03in 0 .04in;padding:.05in .2in;border-top:1px solid #d8cdb4;border-bottom:1px solid #d8cdb4;font-family:'EB Garamond',Georgia,serif;font-size:12pt;line-height:1.45;color:#1b2432}.summary h3{font-family:Cinzel,Georgia,serif;font-size:13pt;letter-spacing:1.5px;text-align:center;margin:0 0 3px;color:#5c4415}.summary p{margin:0 0 6px;text-align:left}.summary p:last-child{margin:0}
 .steward{margin:.02in 0 .16in;padding:.09in .24in;border-top:1px solid #c9a227;border-bottom:1px solid #c9a227;background:#fbf7ee;font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:11pt;line-height:1.42;color:#3d3424;text-align:center;break-inside:avoid;page-break-inside:avoid}.steward b{font-style:italic;font-weight:600;color:#5c4415}
 .exps{display:flex;flex-direction:column;gap:7px}
 .exp{border:1px solid #e3d8bd;border-left:4px solid #b8933e;border-radius:4px;padding:6px 9px;break-inside:avoid;page-break-inside:avoid;background:#fffdf8}
@@ -221,7 +221,7 @@ details.group[hidden]{display:none!important}
 
 <details class="group"><summary>Narrative</summary><div class="gbody">
 <label class="chk"><input type="checkbox" data-k="narrOn" checked> Show the narrative on the plate</label>
-<div class="hint">The narrative starts as a summary of the DD-214: service time, the award rack, schools, and specialties. Edit the text below to write your own.</div>
+<div class="hint">The narrative starts as a summary of the DD-214: service time, the award rack, schools, and specialties. Edit the text below to write your own. The same narrative is repeated on Page 2, under the map and key. Unchecking “Show the narrative on the plate” hides it on Page 1 only.</div>
 <label>Narrative text<textarea id="narrText" rows="8" maxlength="1500"></textarea></label>
 <div class="btnrow"><button type="button" id="btnNarrAuto">Reset to auto</button></div>
 <div class="hint" id="narrState"></div>
@@ -432,14 +432,11 @@ function sortRack(){S.rack.sort((x,y)=>{const ax=AW[x.id],ay=AW[y.id];if(!ax&&!a
 function tw(str,size,fam,weight,style){const t=$("mtext");t.setAttribute("font-size",size);t.setAttribute("font-family",fam);t.setAttribute("font-weight",weight||400);t.setAttribute("font-style",style||"normal");t.textContent=str;return t.getComputedTextLength();}
 function fit(str,base,max,fam,weight,style,min){let s=base;while(s>(min||14)&&tw(str,s,fam,weight,style)>max)s-=1;return s;}
 const F_TITLE="Cinzel, Georgia, serif",F_SERIF="'EB Garamond', Georgia, serif",F_SANS="Inter, Arial, sans-serif",F_DATE="Montserrat, Arial, sans-serif",F_FOOT="Lato, Arial, sans-serif";
-/* Unified single-line footer on every page (one font, size and weight throughout), left of the QR block:
-   "214V · ver. <version> · Sponsored by <Name> (<URL>) · Commemorative keepsake, not an official or government document · Page X of Y".
-   The sponsor segment is "Sponsored by <Name> (<URL>)" when both are known, "Sponsored by <Name>" for a name only,
-   "Sponsored by <URL>" for a URL only, and is left out entirely when the sponsor is blank (never a dangling "·" or empty parentheses).
-   A sponsor URL may be typed in the Sponsor name field after the name ("Vet 2 Vet · vet2vet.shklr.org", "Vet 2 Vet (vet2vet.shklr.org)",
-   "Vet 2 Vet | vet2vet.shklr.org") or stored in S.sponsorUrl. */
+/* Sponsor data retained for existing saved presets and sponsor metadata. */
+/* Unified single-line footer on every page, left of the QR block (plain text, no external links):
+   "Commemorative keepsake, not an official or government document. Made with Two Fourteen, ver. <version>. Full disclaimers at vet2vet.shklr.org | Page X of Y". */
 const FOOT_DISCLAIMER="Commemorative keepsake, not an official or government document";
-const FOOT_SEP=" · ";
+const FOOT_SEP=" | ";
 function footLooksUrl(t){t=String(t||"").trim();return /^(https?:\/\/)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(t);}
 function footCleanUrl(t){return String(t||"").trim().replace(/^https?:\/\//i,"").replace(/\/+$/,"");}
 function sponsorFooterParts(){let name=(S.sponsorName||"").trim(),url=(S.sponsorUrl||"").trim();
@@ -456,7 +453,7 @@ function sponsorFooterBit(){const {name,url}=sponsorFooterParts();
  if(url)return "Sponsored by "+url;
  return S.guides?"Sponsored by **SPONSOR_NAME**":"";}
 /* Footer text without the page count. */
-function unifiedFooterLead(){return ["214V · ver. "+APP_VERSION,sponsorFooterBit(),FOOT_DISCLAIMER].filter(Boolean).join(FOOT_SEP);}
+function unifiedFooterLead(){const ver=String(APP_VERSION).trim().replace(/^v\.?/i,"");return FOOT_DISCLAIMER+". Made with Two Fourteen, ver. "+ver+". Full disclaimers at vet2vet.shklr.org";}
 /* Full footer text for a known page number (Page 1 plate and the on-screen notes footer). */
 function unifiedFooterText(pageNo,total){return unifiedFooterLead()+FOOT_SEP+"Page "+pageNo+" of "+total;}
 /* Page 1 plate: full footer (version stamp, sponsor/disclaimer line, page 1 of N, QR) in soft light gray.
@@ -515,10 +512,10 @@ function plateFullFooter(pw,ph,qrUrl){
  let o='<g class="p1foot">';
  const line=unifiedFooterText(1,total);
  /* One left-aligned line starting at the 0.64 in content margin; it ends at least FOOT_QR_GAP before the QR block
-    (brackets included). Long custom sponsor names shrink the type rather than wrap. */
+    (brackets included). The type shrinks slightly if needed to keep the line on one line rather than wrap. */
  const qrLeft=qrUrl?(pw-0.280-IN-QR_LAB.size-P1_QR_SHIFT-P1_QR_BR.gap-P1_QR_BR.strokePt/72/2):(S.guides?(pw-0.4475-IN-0.12):(pw-0.40));
  const maxW=(qrLeft-FOOT_QR_GAP-0.64)*U;
- let fs=FOOT_PT_P1*pt;while(tw(line,fs,F_SANS,FOOT_W,"")>maxW&&fs>4.5*pt)fs-=0.1*pt;
+ let fs=FOOT_PT_P1*pt;while(tw(line,fs,F_SANS,FOOT_W,"")>maxW&&fs>0.5*pt)fs=Math.max(0.5*pt,fs-0.1*pt);
  o+=L(0.64*U,base*U,line,{size:fs,w:FOOT_W});
  if(qrUrl){
   try{const q=QR.encode(qrUrl);const n=q.modules.length,quiet=4,size=0.46,ms=size/(n+quiet*2);
@@ -869,7 +866,10 @@ function plateCounterItems(){const out=[];const sc=parseInt(S.schools)||0,nc=par
  else t=spec||sch;
  if(t)out.push(t+".");
  return out;}
-function narrParas(){if(S.narrOn===false)return [];const custom=typeof S.narrText==="string";if(!custom&&(!S.counters||!hasRecord()))return [];return (custom?S.narrText.split(/\n+/):headerSummaryParas()).map(s=>(s||"").trim()).filter(Boolean);}
+/* The one narrative: the edited text if the preparer wrote one, otherwise the DD-214 auto-generated narrative. */
+function narrativeParas(){const custom=typeof S.narrText==="string";if(!custom&&(!S.counters||!hasRecord()))return [];return (custom?S.narrText.split(/\n+/):headerSummaryParas()).map(s=>(s||"").trim()).filter(Boolean);}
+/* Page 1 honours "Show the narrative on the plate"; Page 2 always repeats the narrative itself. */
+function narrParas(){return S.narrOn===false?[]:narrativeParas();}
 function isMedalId(id){return MEDAL_IDS.includes(id)||(!!AW[id]&&!/ribbon|unit (award|citation|commendation)|unit award|excellence award|citation/i.test(AW[id].name));}
 function dashBox(x,y,w,h,l1,l2){return '<rect x="'+(x+3).toFixed(1)+'" y="'+(y+3).toFixed(1)+'" width="'+(w-6).toFixed(1)+'" height="'+(h-6).toFixed(1)+'" rx="12" fill="none" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="14 10"/>'+T(x+w/2,y+h/2-(l2?8:-8),l1,{size:26,fam:F_SANS,w:600,fill:"#7b8794",max:w-24})+(l2?T(x+w/2,y+h/2+28,l2,{size:21,fam:F_SANS,w:500,fill:"#8b95a1",max:w-24}):"");}
 function vetBranchText(){const br=(S.branchTitle||"").trim().toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\bOf\b/g,"of").replace(/\bThe\b/g,"the");return "Veteran of the "+br.replace(/^The /,"the ");}
@@ -1411,15 +1411,8 @@ function updateCertUI(){const b=borderEff();const pt=v=>(v*72/300).toFixed(2)+" 
   const tp=$("titlePreset");if(tp)tp.value="";
   const cnote=$("crestNote");if(cnote){const a=crestInfo("leftSeal",S.slots.leftSeal),b=crestInfo("rightSeal",S.slots.rightSeal);const w={color:"Full color.",navy:"Navy single-tone version of the real seals.",gray:"Grayscale, reduced contrast and opacity.",traced:"Outline traced from the full-color seals (edge detection). This is a stand-in until line art is supplied.",uploaded:"Supplied line art in use.",repo:"Line art from assets/crest-line in use.",mono:"Mono outline line art from assets/crest-line, tinted with the outer border colour.",custom:"Custom uploaded seal, drawn as supplied (tone styles apply to the built-in seals only)."};
    cnote.textContent="Left: "+w[a.how]+" Right: "+w[b.how]+" Line art: drop NAVY.svg / DOW.svg (or .png) into assets/crest-line/ and rebuild, or upload it above.";}}document.querySelectorAll('.cp[data-cp="bOutC"],.cp[data-cp="bInC"]').forEach(buildPicker);}
-/* ---------- service summary (page 2; optional page-1 version in words) ---------- */
+/* ---------- narrative wording helpers (the one narrative is built by headerSummaryParas) ---------- */
 const AWC=(typeof ASSETS!=="undefined"&&ASSETS.awardCats)||{awards:{},categories:{}};
-/* Good Conduct Medal: every branch awards it for 3 years of qualifying service per award (Navy: SECNAVINST 1650.1;
-   Army: AR 600-8-22; Air/Space Force: DAFI 36-2803; Marine Corps: SECNAVINST 1650.1; Coast Guard: COMDTINST M1650.25).
-   Differences: the period is shortened when service ends honorably (e.g. on retirement) and for some first enlistments,
-   and earlier eras used other periods, so the years below are an estimate from the award count (3 x awards). */
-const GCM_YEARS={NAVY:3,USMC:3,USCG:3,ARMY:3,USAF:3,USSF:3};
-const GCM_IDS=["agcm","ngcm","mcgcm","afgcm","cggcm"];
-const SPEC_TERM={NAVY:"Navy Enlisted Classification (NEC)",USCG:"Coast Guard specialty",ARMY:"Military Occupational Specialty (MOS)",USMC:"Military Occupational Specialty (MOS)",USAF:"Air Force Specialty Code (AFSC)",USSF:"Space Force Specialty Code (SFSC)"};
 const SPEC_PLAIN={NAVY:["Navy Enlisted Classification","Navy Enlisted Classifications"],USCG:["Coast Guard specialty qualification","Coast Guard specialty qualifications"],ARMY:["Military Occupational Specialty","Military Occupational Specialties"],USMC:["Military Occupational Specialty","Military Occupational Specialties"],USAF:["Air Force Specialty Code","Air Force Specialty Codes"],USSF:["Space Force Specialty Code","Space Force Specialty Codes"]};
 function specPlural(br,n){const p=SPEC_PLAIN[br]||["specialty code","specialty codes"];return p[n===1?0:1];}
 const MEMBER={NAVY:"Sailor",ARMY:"Soldier",USMC:"Marine",USAF:"Airman",USSF:"Guardian",USCG:"Coast Guardsman"};
@@ -1433,59 +1426,6 @@ function repCount(id,d){d=d||{};const m=AWC.awards[id]||{};if(m.stars!=="repeat"
  if(id==="navy-e"||id==="ne"||id==="cge")n=Math.max(1,+d.battleE||1);
  return n;}
 function campStars(d){d=d||{};return (+d.starB||0)+5*(+d.starS||0)+(+d.starG||0);}
-function summaryParas(W,drop){const out=[];const br=S.branch;const bname=BRANCH_NAME[br]||"U.S. armed forces";
- const named=!!(S.name||"").trim();const who=named?[S.rankTitle,S.name].filter(x=>(x||"").trim()).join(" "):"This "+(MEMBER[br]||"service member");
- // --- opening: rank, branch, dates
- const rank=(S.rankTitle||"").trim();let open=who;
- const j=(S.joined||"").trim(),rt=(S.retired||"").trim();
- const dj=W?dateWords(j):j,dr=W?dateWords(rt):rt;
- if(j||rt){open+=" served in the "+bname+(j?" from "+dj:"")+(rt?(j?" to ":" until ")+dr:"")+".";}
- else open+=" served in the "+bname+".";
- // --- service time
- const c=S.counters;let tot=ymd(c.active);if(S.addPrior){const p=ymd(c.prior);tot=[tot[0]+p[0],tot[1]+p[1],tot[2]+p[2]];tot[1]+=Math.floor(tot[2]/30);tot[2]%=30;tot[0]+=Math.floor(tot[1]/12);tot[1]%=12;}
- const fo=ymd(c.foreign),sea=ymd(c.sea);const has=v=>v.some(n=>n>0);
- let svc="";if(has(tot)){svc="That service totals "+durPhrase(tot,W);const inc=[];if(has(fo))inc.push(durPhrase(fo,W)+" of foreign service");if(has(sea))inc.push(durPhrase(sea,W)+" at sea");if(inc.length)svc+=", including "+joinAnd(inc);svc+=".";}
- else{const inc=[];if(has(fo))inc.push(durPhrase(fo,W)+" of foreign service");if(has(sea))inc.push(durPhrase(sea,W)+" at sea");if(inc.length)svc="The record shows "+joinAnd(inc)+".";}
- const p1=[open,svc].filter(Boolean);
- // --- awards by category
- const rack=S.rack.filter(it=>AW[it.id]);const cats={};let total=0;
- rack.forEach(it=>{const m=AWC.awards[it.id]||{cat:"campaign"};const n=repCount(it.id,it.dev);cats[m.cat]=(cats[m.cat]||0)+n;total+=n;});
- if(rack.length){const order=["personal","unit","campaign","conduct","marksman","foreign"];
-  const lab=k=>{const base={personal:"personal decoration",unit:"unit award",campaign:"campaign and service medal",conduct:"good conduct award",marksman:"marksmanship and qualification award",foreign:"foreign or international award"}[k];return nWord(cats[k],W)+" "+base+(cats[k]===1?"":"s");};
-  const ps=order.filter(k=>cats[k]).map(lab);
-  if(total&&ps.length){const pron=S.pronoun==="her"?"her":S.pronoun==="their"?"their":"his";p1.push(total===1?"Among "+pron+" awards is "+joinAnd(ps)+".":"Among "+pron+" "+nWord(total,W)+" awards are "+joinAnd(ps)+".");}}
- // --- foreign war campaigns
- const fw=rack.filter(it=>(AWC.awards[it.id]||{}).foreignWar);
- if(fw.length){const items=fw.map(it=>{const st=(AWC.awards[it.id]||{}).stars==="campaign"?campStars(it.dev):0;return "the "+AW[it.id].name.replace(/\s*\(.*\)$/,"")+(st?" with "+nWord(st,W)+" campaign "+(st===1?"star":"stars"):"");});
-  p1.push((fw.length===1?"The campaign medal for service in foreign wars and operations is ":"Campaign medals for service in foreign wars and operations include ")+joinAnd(items)+".");}
- out.push(p1.join(" "));
- // --- paragraph 2
- const p2=[];const D=drop||{};const who2=addressName();
- const nc=parseInt(S.specCount)||0;if(nc>0&&!D.nec){const t=SPEC_TERM[br]||"specialty";p2.push(who2+" held "+nWord(nc,W)+" "+specPlural(br,nc)+".");}
- const gc=rack.filter(it=>GCM_IDS.includes(it.id));
- if(gc.length&&!D.gc){const n=gc.reduce((a,it)=>a+repCount(it.id,it.dev),0);const yrs=n*(GCM_YEARS[br]||3);
-  p2.push("The "+AW[gc[0].id].name+(n>1?", awarded "+nWord(n,W)+" times,":"")+" reflects "+nWord(yrs,W)+" years of honorable, faithful service.");}
- // valor / combat
- const vz=[];rack.forEach(it=>{const d=it.dev||{};if(it.id==="ph")vz.push("the Purple Heart");if(["car","cam","cgcar"].includes(it.id))vz.push("the "+AW[it.id].name);if(+d.v>0)vz.push("the “V” device for valor on the "+AW[it.id].name);if(+d.c>0)vz.push("the “C” device for combat on the "+AW[it.id].name);if(["moh","dsc","nc","afc","cgc","ss"].includes(it.id))vz.push("the "+AW[it.id].name);});
- if(vz.length)p2.push("Combat and valor are recognized by "+joinAnd(vz)+".");
- // rank, schools
- const pg=(S.payGrade||"").trim();const rk=[];
- if(rank&&!D.rank)rk.push("The highest rank held was "+rank+(pg&&!W?" ("+pg+")":"")+".");
- else if(pg&&!W&&!D.rank)rk.push("The highest pay grade held was "+(W?spellGrade(pg):pg)+".");
- p2.push(...rk);
- const sc=parseInt(S.schools)||0;if(sc>0&&!D.schools)p2.push("The record lists "+nWord(sc,W)+" military "+(sc===1?"school or course":"schools and courses")+" completed.");
- if(p2.length)out.push(p2.join(" "));
- return out;}
-function spellGrade(pg){return String(pg).trim().replace(/-/g," ").replace(/\d+/g,m=>" "+words(+m)).replace(/\s+/g," ").trim();}
-const MONTHS={JAN:"January",FEB:"February",MAR:"March",APR:"April",MAY:"May",JUN:"June",JUL:"July",AUG:"August",SEP:"September",SEPT:"September",OCT:"October",NOV:"November",DEC:"December"};
-function ordWord(n){const o={1:"first",2:"second",3:"third",5:"fifth",8:"eighth",9:"ninth",12:"twelfth"};if(o[n])return o[n];if(n>20&&o[n%10])return words(n-n%10)+"-"+o[n%10];if(n<20)return words(n)+"th";const t=words(n);if(n%10===0)return /y$/.test(t)?t.slice(0,-1)+"ieth":t+"th";const last=t.split(/[\s-]/).pop();return t.slice(0,t.length-last.length)+ordWord(n%10);}
-function yearWords(y){y=+y;if(y>=2000&&y<2100){const lo=y-2000;return lo===0?"two thousand":"two thousand "+words(lo);}const hi=Math.floor(y/100),lo=y%100;return words(hi)+" hundred"+(lo?" "+words(lo):"");}
-function dateWords(d){d=(d||"").trim();if(!d)return d;let m;
- if((m=d.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(\d{4})$/))){const mo=MONTHS[m[2].slice(0,3).toUpperCase()];if(mo)return "the "+ordWord(+m[1])+" of "+mo+", "+yearWords(m[3]);}
- if((m=d.match(/^([A-Za-z]{3,9})\.?\s+(\d{4})$/))){const mo=MONTHS[m[1].slice(0,3).toUpperCase()];if(mo)return mo+" "+yearWords(m[2]);}
- if((m=d.match(/^(\d{4})$/)))return yearWords(m[1]);
- return d.replace(/\d+/g,x=>words(+x));}
-
 /* short form of address: build-tools/address-forms.json */
 const ADDR=(typeof ASSETS!=="undefined"&&ASSETS.addressForms)||{branches:{}};
 function lastNameOf(n){n=(n||"").trim();if(!n)return "";
@@ -1525,7 +1465,6 @@ function headerSummaryParas(){const W=true;const br=S.branch;const bname=BRANCH_
     e.g. "Qualified in two Military Occupational Specialties: Infantryman and Chemical Staff Specialist." */
  plateCounterItems().forEach(t=>{if(t&&!out.join(" ").includes(t))out.push(t);});
  return [out.join(" ")];}
-function summaryText(){if(S.summaryOn===false||!S.counters||!hasRecord())return [];const paras=summaryParas(true,{gc:true,rank:true}).map(s=>(s||"").trim()).filter(Boolean);return paras.length>1?paras.slice(0,-1):paras;}
 let COMPACTUSED=false,ROWPLAN=null,ROWFORCE="",STAGE_PREV=0,RIGHTMODE="stack",RIGHTNOTE="",ROWINFO=null,STAGEW=0,STAGEPAD=0;let PHOTO_PX=900,PHOTO_AUTO=true,ROWCLEAR=false,LAYOUT="row",LAYNOTE="",STAGE_NEED=0,FITSLACK=0,STAGEOVR="",MODENOTE="",PHOTONOTE="";let P1SUMNOTE="",HDRNOTE="",HDRINFO=null,HDRON_LAST=false;
 
 /* ---------- explanations ---------- */
@@ -1555,7 +1494,6 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="photo")return sl.photo.note||(sl.photo.src?"Portrait of "+(displayName()||who)+", 2 by 3 inches.":"Space for a 2 by 3 inch portrait. Photo not yet supplied.");
  
  if(k==="name"){let t="Name and grade as recorded on the DD-214 (Block 1, Blocks 4a/4b): "+(displayName()||"not yet entered")+".";if(S.callsign.trim())t+=" Known to "+({ARMY:"fellow soldiers",USMC:"fellow Marines",USAF:"fellow Airmen",USSF:"fellow Guardians"}[S.branch]||"shipmates")+" and friends as "+S.callsign.trim()+".";if(S.born.trim()||S.died.trim())t+=" "+[S.born.trim()&&"Born "+S.born.trim(),S.died.trim()&&"died "+S.died.trim()].filter(Boolean).join(", ")+".";return t;}
- if(k==="counters"&&HDRON_LAST)return "Plain-language summary of the service record (the narrative on the plate). "+summaryParas(false).join(" ");
  if(k==="counters")return counterLines().map(c=>c.lab+" (Block "+c.blk+"): "+fmtDur(c.v)+" — "+(c.lab.startsWith("Active")?"total time on active duty.":c.lab.startsWith("Foreign")?"time served outside the United States.":"time assigned to ships and units at sea.")).join(" ");
  if(k==="badge"){const B=badgeInfo();if(!B.ok)return "";return "Navy rating badge (the sleeve “patch”) for "+who+", pay grade E-"+B.grade+". Eagle: the spread-wing eagle across the top is the Navy's rating-badge eagle, worn by petty officers. Chevrons: "+B.chevrons+" chevron"+(B.chevrons>1?"s":"")+" show the pay grade (one for E-4, two for E-5, three for E-6 and E-7). Rocker: "+(B.arch?"the arch above the chevrons is the chief petty officer's rocker, added at E-7.":"none; the rocker arch appears only from chief petty officer (E-7) up.")+" Rating mark: the symbol between the eagle and the chevrons is the Electronics Technician (ET) mark, the specialty in DD-214 Block 4a. Color: "+(B.color==="gold"?"gold, worn by chief petty officers and by sailors with 12 or more years of good conduct; this record shows "+B.gc+" Navy Good Conduct award"+(B.gc===1?"":"s")+" (3 years each).":"red, the standard color; gold is earned with 12 years of good conduct, and this record shows "+B.gc+" Navy Good Conduct award"+(B.gc===1?"":"s")+" (3 years each).");}
  if(k==="collar"&&sleeveMode()){if(sl.collar.note&&!sl.collar.autoNote)return sl.collar.note;const A=sleeveArt();if(A&&A.none)return A.label+" wears no sleeve insignia (the lowest enlisted grade has none), so the left box shows a note instead of a badge.";
@@ -1705,7 +1643,14 @@ function footerQrLabeledSVG(url,col){const q=QR.encode(url);const n=q.modules.le
  return s+'</svg>';}
 function footerQrHtml(){const url=(S.qrUrl||"").trim();if(!url)return S.guides?'<span class="nf-qr nf-guide">QR</span>':"";
  try{return '<span class="nf-qr">'+qrSvgMarkup(url)+'</span>';}catch(e){return '<span class="nf-qr nf-guide">QR</span>';}}
-function notesFoot(){const total=PAGE_TOTAL||estimateTotalPages();return '<div class="notesfoot"><span class="nf-line">'+esc(unifiedFooterText(2,total))+'</span>'+footerQrHtml()+'</div>';}
+function notesFoot(){const total=PAGE_TOTAL||estimateTotalPages();
+ const [pw]=String(plateDims().notes).split(/\s+/).map(parseFloat);
+ const qrOn=!!(S.qrUrl||"").trim()||!!S.guides;
+ const qrLeft=qrOn?(pw-0.284-QR_LAB.size):pw-0.40;
+ const maxW=Math.min(qrLeft-FOOT_QR_GAP-0.64,NOTES_FOOT_W)*96;
+ const probe=unifiedFooterText(total,total);
+ let fs=FOOT_PT_NOTES;while(tw(probe,fs*96/72,F_SANS,FOOT_W,"")>maxW&&fs>0.5)fs=Math.max(0.5,fs-0.1);
+ return '<div class="notesfoot"><span class="nf-line" style="font-size:'+fs.toFixed(2)+'pt">'+esc(unifiedFooterText(2,total))+'</span>'+footerQrHtml()+'</div>';}
 function cssStr(t){const Q=String.fromCharCode(34),B=String.fromCharCode(92);return String(t).split(B).join(B+B).split(Q).join(B+Q).replace(/[\n\r]/g," ");}
 function syncPrintFoot(){let el=document.getElementById("printFootStyle");if(!el){el=document.createElement("style");el.id="printFootStyle";document.head.appendChild(el);}
  const url=(S.qrUrl||"").trim();let corner="",qrOn=false;
@@ -1719,8 +1664,8 @@ function syncPrintFoot(){let el=document.getElementById("printFootStyle");if(!el
  const probe=unifiedFooterText(total,total);
  const [pw]=String(plateDims().notes).split(/\s+/).map(parseFloat);
  const qrLeft=qrOn?(pw-0.284-QR_LAB.size):pw-0.40; /* Pages 2+ QR symbol (incl. quiet zone) left edge */
- const maxW=(qrLeft-FOOT_QR_GAP-0.64)*96;
- let fs=FOOT_PT_NOTES;while(tw(probe,fs*96/72,F_SANS,FOOT_W,"")>maxW&&fs>4.5)fs-=0.1;
+ const maxW=Math.min(qrLeft-FOOT_QR_GAP-0.64,NOTES_FOOT_W)*96;
+ let fs=FOOT_PT_NOTES;while(tw(probe,fs*96/72,F_SANS,FOOT_W,"")>maxW&&fs>0.5)fs=Math.max(0.5,fs-0.1);
  el.textContent="@page notes{margin:"+margin+";"
   +'@bottom-left{content:"'+cssStr(lead)+'" counter(page) " of " counter(pages);font-family:Inter,Arial,sans-serif;font-size:'+fs.toFixed(2)+'pt;font-weight:'+FOOT_W+';color:#000000;white-space:nowrap;width:'+NOTES_FOOT_W.toFixed(2)+'in;justify-self:start;'+(qrOn?'vertical-align:bottom;padding-bottom:.302in':'vertical-align:middle')+'}'
   +'@bottom-center{content:none}'
@@ -1729,6 +1674,7 @@ function syncPrintFoot(){let el=document.getElementById("printFootStyle");if(!el
 function renderPage2(){const p2=$("page-2");
  let h='<div id="page-2-top" class="p2head"><h2>'+esc(S.p2title||"Understanding This Shadowbox")+'</h2><div>'+esc(p2Sub())+'</div></div>';
  h+='<div class="mapwrap"><a class="mapbox p1back" id="mapbox" href="#page-1-plate"></a><div class="key"><div class="keytitle">Key to the plate</div>'+REGIONS.map(r=>'<a href="#exp-'+r.num+'"><b>'+r.num+'</b><span>'+esc(r.title)+'</span></a>').join("")+'</div></div>';
+  {const np=narrativeParas();if(np.length)h+='<div class="summary" id="p2-narrative"><h3>Narrative</h3>'+np.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';}
   h+='<div class="steward"><b>A note on military decorations:</b> Service members do not “win” military awards. They are recipients of them—and stewards of the duty, sacrifice, value, and meaning each decoration represents. Awards may be domestic, from the United States, or foreign, conferred by an allied nation. They fall into distinct kinds: personal (individual) decorations for valor or bravery, wounds in action, meritorious service, or sustained good conduct and competence; unit (group) awards earned collectively by a command; and campaign or service medals recognizing honorable service in a specific conflict, expedition, or theater—alongside qualification badges, which recognize mastered combat or technical skill. Small metal devices pinned to a ribbon—such as stars, oak leaf clusters, numerals, palms, or a “V”—denote further awards of the same decoration or an added distinction, such as combat valor or service in a particular campaign. Badge insignia, worn above or below the ribbons, such as jump wings or the Combat Infantryman Badge, recognize specialized skills earned through training or proven in combat.</div>';
   h+='<div class="exps">'+REGIONS.map(r=>'<div class="exp" id="exp-'+r.num+'"><h3><a class="p1back" href="#page-1-plate"><span class="num">'+r.num+'</span>'+esc(r.title)+'</a><a class="back" href="#page-1-plate">← Back</a></h3><p>'+esc(noteFor(r))+'</p></div>').join("")+'</div>';
  h+=notesFoot();
