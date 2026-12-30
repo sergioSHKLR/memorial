@@ -1,3 +1,10 @@
+## v3h 12/26
+
+- New “Sample record” drop-down under the sidebar buttons: MSG Roy P. Benavidez · U.S. Army, or SOC Christopher S. Kyle · U.S. Navy. The list is data-driven so later samples (Police, Fire, EMS) can be added.
+- The SOC sample loads his full record: dress-blues portrait, CPO rating badge with the SO mark, gold SEAL Trident, 12 ribbons, five campaign streamers with Iraq phase names, narrative and Gulf-era ground silhouette.
+- Loading a sample asks for confirmation first if the current plate has unsaved edits. The first load is unchanged (blank plate), and “Load sample rack” still loads the Benavidez sample.
+- The SOC sample matches the finished Kyle keepsake: muted gold stars (#c9a449, highlight #e6cf85), dated and correctly matched Iraq campaign phase explanations, and the laser-print note at the end of the explanation pages.
+
 ## v3f 12/26
 
 - Ribbon faux-fabric weave restored on every drawn ribbon.

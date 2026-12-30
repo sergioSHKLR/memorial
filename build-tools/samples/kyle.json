@@ -1,0 +1,365 @@
+{
+ "app": "memorial-shadowbox-builder",
+ "v": 2,
+ "state": {
+  "narrText": "Chief Petty Officer Christopher Scott Kyle served in the United States Navy from 10 February 1999 to 4 November 2009, ten years, eight months and twenty-five days, with uncredited or unknown sea service duration. A Special Warfare Operator (SO, rate) SEAL (Trident, qual), he served with SEAL Team Three and deployed to Iraq in support of Operation Iraqi Freedom. Among his awards are the Silver Star Medal and the Bronze Star Medal with Combat “V”. He completed five military schools and courses and was qualified in two Navy Enlisted Classifications: Combatant Swimmer (SEAL) and Small Arms Marksmanship Instructor.",
+  "flagOn": true,
+  "remembranceOn": true,
+  "remembranceText": "",
+  "plateTitle": "",
+  "layoutY": {
+   "flag": 0,
+   "header": 0,
+   "portrait": 0,
+   "silhouette": 0,
+   "name": 0,
+   "narrative": 0,
+   "decorations": 0,
+   "footer": 0
+  },
+  "layoutLock": {
+   "flag": false,
+   "header": false,
+   "portrait": false,
+   "silhouette": false,
+   "name": false,
+   "narrative": false,
+   "decorations": false,
+   "footer": false
+  },
+  "branch": "NAVY",
+  "branchTitle": "UNITED STATES NAVY",
+  "motto": "",
+  "felt": "#121824",
+  "matchSuede": true,
+  "doubleMat": false,
+  "secondary": "#c9a23f",
+  "backingStyle": "dress",
+  "dressCoat": "",
+  "perspective": "don",
+  "rankTitle": "Chief Petty Officer",
+  "name": "Christopher Scott Kyle",
+  "suffix": "USN",
+  "callsign": "",
+  "born": "08 APR 1974",
+  "died": "02 FEB 2013",
+  "joined": "10 FEB 1999",
+  "retired": "04 NOV 2009",
+  "memoriam": true,
+  "silhouette": "gulf-ground",
+  "silBright": 1,
+  "silAlpha": 1,
+  "silFade": "lin90_0",
+  "silAngle": 180,
+  "sponsorKind": "honor",
+  "sponsorInitials": "",
+  "insigniaOn": false,
+  "counters": {
+   "active": {
+    "y": "10",
+    "m": "08",
+    "d": "25"
+   },
+   "prior": {
+    "y": "",
+    "m": "",
+    "d": ""
+   },
+   "foreign": {
+    "y": "",
+    "m": "",
+    "d": ""
+   },
+   "sea": {
+    "y": "",
+    "m": "",
+    "d": ""
+   }
+  },
+  "addPrior": true,
+  "spell": true,
+  "slots": {
+   "leftSeal": {
+    "src": "",
+    "w": 350,
+    "h": 350,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1,
+    "note": "",
+    "builtin": true
+   },
+   "rightSeal": {
+    "src": "",
+    "w": 343.5833333333333,
+    "h": 350,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 0.9816666666666667,
+    "note": "Seal of the United States Navy — the service in which he served (DD-214 Block 2: NAVY-USN).",
+    "builtin": true,
+    "autoNote": true
+   },
+   "photo": {
+    "src": "",
+    "w": 600,
+    "h": 600,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 0.6666666666666666,
+    "note": "Portrait of Chief Petty Officer Christopher Scott Kyle in dress blues (AI-restored photograph supplied for this draft). Draft head-and-shoulders crop in color; the final crop and color or grayscale treatment are still to be chosen."
+   },
+   "collar": {
+    "src": "",
+    "w": 825,
+    "h": 450,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 0.6820186183243508,
+    "note": "Chief Petty Officer (E-7) rating badge of a Special Warfare Operator, shown on a black cloth backing. The eagle is silver; the three chevrons and the rocker (arc) above them are scarlet, the standard color, because gold chevrons require 12 years of continuous good conduct, and this record shows ten years, eight months and twenty-five days of service. In the rating-mark space between the rocker and the chevrons is the SO (Special Warfare Operator) rating mark: an anchor crossed by a flintlock pistol and a trident. ",
+    "preset": false
+   },
+   "rating": {
+    "src": "",
+    "w": 469.4485842026825,
+    "h": 450,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1.0432190760059612,
+    "note": ""
+   },
+   "warfare1": {
+    "src": "",
+    "w": 750,
+    "h": 261.6666666666667,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1.8305343511450383,
+    "note": "Special Warfare insignia (SEAL Trident), the warfare qualification device of a Navy SEAL, shown with the decorations. "
+   },
+   "warfare2": {
+    "src": "",
+    "w": 331.57894736842104,
+    "h": 270,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1.2280701754385965,
+    "note": ""
+   },
+   "warfare3": {
+    "src": "",
+    "w": 750,
+    "h": 270,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 2.7777777777777777,
+    "note": ""
+   },
+   "cord": {
+    "src": "",
+    "w": 300,
+    "h": 600,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 0.5,
+    "note": ""
+   },
+   "custom": {
+    "src": "",
+    "w": 1500,
+    "h": 900,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1.6666666666666667,
+    "note": ""
+   },
+   "sponsorLogo": {
+    "src": "",
+    "w": 150,
+    "h": 150,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1,
+    "note": ""
+   }
+  },
+  "rack": [
+   {
+    "id": "ss",
+    "dev": {},
+    "count": 1
+   },
+   {
+    "id": "bsm",
+    "dev": {
+     "v": 1,
+     "starG": 3
+    },
+    "count": 4
+   },
+   {
+    "id": "nam",
+    "dev": {
+     "v": 1
+    },
+    "count": 1
+   },
+   {
+    "id": "car",
+    "dev": {},
+    "count": 1
+   },
+   {
+    "id": "nuc",
+    "dev": {
+     "starB": 2
+    },
+    "count": 3
+   },
+   {
+    "id": "ngcm",
+    "dev": {
+     "starB": 2
+    },
+    "count": 3
+   },
+   {
+    "id": "ndsm-def",
+    "dev": {},
+    "count": 1
+   },
+   {
+    "id": "icm",
+    "dev": {
+     "starB": 4
+    },
+    "count": 1
+   },
+   {
+    "id": "gwotem",
+    "dev": {},
+    "count": 1
+   },
+   {
+    "id": "gwotsm",
+    "dev": {},
+    "count": 1
+   },
+   {
+    "id": "ssdr",
+    "dev": {
+     "starB": 3
+    },
+    "count": 4
+   },
+   {
+    "id": "nermr",
+    "dev": {
+     "expertE": 1
+    },
+    "count": 1
+   }
+  ],
+  "manualOrder": false,
+  "perRow": "3",
+  "rackScale": "actual",
+  "stageMode": "rack",
+  "stageModeSet": false,
+  "photoSizeMode": "auto",
+  "photoSizeIn": 3,
+  "rightCut": "badge",
+  "title": "Proudly Served in the",
+  "titleOn": true,
+  "sigOn": false,
+  "insigniaFinish": "real",
+  "pinLayout": "ab",
+  "stageHMode": "auto",
+  "stageHIn": 0,
+  "tribute": "On behalf of a grateful community, we honor his/her selfless service to our country.",
+  "pronoun": "his",
+  "tributeOn": true,
+  "sponsorPrefix": "",
+  "sponsorName": "Vet 2 Vet · vet2vet.shklr.org",
+  "sponsorCity": "Rosenberg",
+  "sponsorState": "TX",
+  "footLine": "Compiled by a volunteer to honor a veteran and survivors · Not an official document · vet2vet.shklr.org",
+  "p2title": "Understanding This Keepsake",
+  "notes": {},
+  "summaryOn": true,
+  "summaryText": "",
+  "summaryP1": false,
+  "summaryP1Place": "below",
+  "hdrSizeAuto": true,
+  "hdrSize": 10,
+  "hdrWidthAuto": true,
+  "hdrWidth": 7,
+  "payGrade": "E-7",
+  "specCount": "2",
+  "schools": "5",
+  "qrUrl": "zs",
+  "qrCaption": "",
+  "frame": false,
+  "pageOutline": false,
+  "safe": true,
+  "guides": false,
+  "corps": "enlisted",
+  "specCutout": "auto",
+  "matStyle": "solid",
+  "matColor": "#faf8f5",
+  "stripeW": 0.025,
+  "stripe1": "",
+  "stripe2": "",
+  "bevelStyle": "two",
+  "bevStripes": "2",
+  "bevMain": 5.5,
+  "bevThin": 3,
+  "borderPreset": "black",
+  "bOutW": 12.5,
+  "bInW": 12.5,
+  "bOutC": "#000000",
+  "bInC": "#000000",
+  "decoMode": "both",
+  "titleAuto": false,
+  "hdrLayout": "veteran",
+  "deptSeal": "auto",
+  "cordOn": false,
+  "rankDisplay": "auto",
+  "specWithSleeve": false,
+  "crestStyle": "color",
+  "crestLine": {
+   "L": "",
+   "R": ""
+  },
+  "photoZoom": 1,
+  "photoOx": 0,
+  "photoOy": 0,
+  "ovalRule": 1.25,
+  "decoAuto": true,
+  "decoScale": 1,
+  "splitAuto": true,
+  "splitIn": 0,
+  "narrOn": true,
+  "showRank": true,
+  "streamersOn": true,
+  "streamerOff": {},
+  "streamerText": {
+   "icm": "LIBERATION OF IRAQ",
+   "icm#1": "IRAQI GOVERNANCE",
+   "icm#2": "NATIONAL RESOLUTION",
+   "icm#3": "IRAQI SURGE"
+  },
+  "kyleSample": true,
+  "specTitles": "Combatant Swimmer (SEAL); Small Arms Marksmanship Instructor"
+ }
+}

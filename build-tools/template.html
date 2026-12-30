@@ -32,6 +32,7 @@ input[type=file]{font-size:.68rem;color:var(--muted)}
 button{padding:7px 9px;border:none;border-radius:5px;font-family:inherit;font-weight:700;font-size:.72rem;cursor:pointer;background:#334155;color:var(--text)}
 button:hover{background:#475569}.primary{background:var(--accent);color:#0f172a}.primary:hover{background:#eab308}
 .btnrow{display:flex;flex-wrap:wrap;gap:6px}
+.samplePick{margin-top:8px}
 [hidden]{display:none!important}
 .lbl{display:flex;flex-direction:column;gap:3px;font-size:.72rem;color:var(--muted);font-weight:600}
 .cp{position:relative}
@@ -173,6 +174,7 @@ details.group[hidden]{display:none!important}
 <aside class="sidebar">
 <h1>Memorial Shadowbox Builder <span style="font-size:.7rem;color:#94a3b8" id="appVer">v/*__APP_VERSION__*/</span></h1>
 <div class="btnrow"><button id="btnSave">Save JSON</button><button id="btnLoadJson">Load JSON</button><button id="btnBlank">Blank</button><button id="btnPreset">Load sample rack</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div>
+<label class="samplePick" for="samplePick">Sample record<select id="samplePick" aria-label="Sample record"></select></label>
 
 <details class="group"><summary>Branch</summary><div class="gbody">
 <label>Service branch<select id="branch"><option value="NAVY">Navy</option><option value="ARMY">Army</option><option value="USMC">Marine Corps</option><option value="USAF">Air Force</option><option value="USSF">Space Force</option><option value="USCG">Coast Guard</option></select></label>
@@ -571,7 +573,8 @@ function facetLight(i,r){const h=r*STAR_PEAK;const P=j=>{const rr=j%2?r*STAR_INN
  let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];if(n[2]<0)n=n.map(c=>-c);const m=Math.hypot(...n);
  return (n[0]*STAR_LIGHT[0]+n[1]*STAR_LIGHT[1]+n[2]*STAR_LIGHT[2])/m;}
 function facetTone(d){return d>=0.55?0:d>=0.15?1:d>=-0.15?2:3;}
-function facetStar(cx,cy,r,metal){const edge=STAR_EDGE[metal],sh=STAR_SHADES[metal];const v=[];for(let i=0;i<10;i++){const rr=i%2?r*STAR_INNER:r,a=-Math.PI/2+i*Math.PI/5;v.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)]);}
+const KYLE_GOLD_STARS=["#e6cf85","#c9a449","#c9a449","#c9a449"];
+function facetStar(cx,cy,r,metal){const edge=STAR_EDGE[metal],sh=(metal==="gold"&&S&&S.kyleSample)?KYLE_GOLD_STARS:STAR_SHADES[metal];const v=[];for(let i=0;i<10;i++){const rr=i%2?r*STAR_INNER:r,a=-Math.PI/2+i*Math.PI/5;v.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)]);}
  let o=poly(v,sh[3],' stroke="'+edge+'" stroke-width="1.5" stroke-linejoin="round"');for(let i=0;i<10;i++)o+=poly([[cx,cy],v[i],v[(i+1)%10]],sh[facetTone(facetLight(i,r))]);return o;}
 /* Oak leaf cluster: Sergio's rounded cluster (bronze), first rotated 14.82° clockwise so the front-leaf midrib lies level, then turned 25° counter-clockwise at Sergio's request
    along the ribbon with the stem and acorns at the viewer's left. Flat two-tone fills with a dark outline; no gradients, defs or clips.
@@ -1386,7 +1389,7 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
     m._box=[x,y,len,th];});}
   /* Number streamers in plate order: left rails, right rails, then horizontal. */
   const ordered=P14S.vert.filter(m=>m.left).concat(P14S.vert.filter(m=>!m.left),P14S.horiz);
-  ordered.forEach((m,i)=>{const b=m._box;reg("st-"+i,"Battle streamer · "+streamerTitleCase(streamerTitle(m))+(m.of>1?" ("+m.n+" of "+m.of+")":""),b[0],b[1],b[2],b[3],"center");});
+  ordered.forEach((m,i)=>{const b=m._box;reg("st-"+i,"Battle streamer · "+streamerTitleCase(streamerTitle(m))+(m.of>1?" ("+m.n+" of "+m.of+")":""),b[0],b[1],b[2],b[3],"center");if(S.kyleSample){const sr=REGIONS.find(r=>r.key==="st-"+i);if(sr)sr.streamer=Object.assign({},m);}});
  }
  bandEnd("decorations",mDeco,-150,k(33));
  {const a=s.indexOf("<!--foot-->"),b=s.indexOf("<!--/foot-->");if(a>=0&&b>a){const f=s.slice(a,b+12);s=s.slice(0,a)+s.slice(b+12)+f;}}
@@ -1472,7 +1475,11 @@ function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map((
 function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.key;const who=S.name.trim()||"the service member";
  if(k==="rightcol")return "The column to the right of the ribbons is reserved for warfare devices, the rating badge and specialty or qualification pins. None has been supplied for this plate.";
  if(k==="rank"){const own=customRank(),n=own&&sl.collar.note;return (!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":n)||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+". "+(own?"The artwork was supplied by the family.":"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade.")+(chiefETBadge()?" The Electronics Technician (ET) rating mark, in the eagle's silver, sits in the rating-mark space between the rocker and the chevrons, under the eagle.":""));}
- if(k.startsWith("st-")){const m=activeStreamers()[+k.slice(3)];if(!m)return "";return "A battle streamer is the long ribbon a military unit flies from its flag to mark a campaign. This one, “"+streamerTitleCase(streamerTitle(m))+"”"+(m.of>1?" ("+m.n+" of "+m.of+", one for each campaign star)":"")+", corresponds to the "+((AW[m.award]&&AW[m.award].name)||m.keyword+" Medal")+" in that award's colors. It is a commemorative illustration, not an additional award.";}
+ if(k.startsWith("st-")){const m=(S.kyleSample&&r.streamer)||activeStreamers()[+k.slice(3)];if(!m)return "";
+  if(S.kyleSample&&m.award==="icm"){const phases={"LIBERATION OF IRAQ":["Liberation of Iraq","19 March to 1 May 2003"],"IRAQI GOVERNANCE":["Iraqi Governance","29 June 2004 to 15 December 2005"],"NATIONAL RESOLUTION":["National Resolution","16 December 2005 to 9 January 2007"],"IRAQI SURGE":["Iraqi Surge","10 January 2007 to 31 December 2008"]};
+   const selected=String((S.streamerText||{})[m.key||m.award]||"").trim(),ph=Object.prototype.hasOwnProperty.call(phases,selected)?phases[selected]:null;
+   if(ph)return "A battle streamer is the long ribbon a military unit flies from its flag to mark a campaign. This one, “"+streamerTitleCase(streamerTitle(m))+"”"+(m.of>1?" ("+m.n+" of "+m.of+", one for each campaign star)":"")+", marks the "+ph[0]+" phase of the Iraq Campaign ("+ph[1]+") and corresponds to the "+((AW[m.award]&&AW[m.award].name)||m.keyword+" Medal")+" in that award's colors. The phases were matched from his publicly documented deployment dates; the DD-214 lists four campaign stars, not phase names. It is a commemorative illustration, not an additional award.";}
+  return "A battle streamer is the long ribbon a military unit flies from its flag to mark a campaign. This one, “"+streamerTitleCase(streamerTitle(m))+"”"+(m.of>1?" ("+m.n+" of "+m.of+", one for each campaign star)":"")+", corresponds to the "+((AW[m.award]&&AW[m.award].name)||m.keyword+" Medal")+" in that award's colors. It is a commemorative illustration, not an additional award.";}
  if(k==="flag")return "A United States flag folded thirteen times into a crisp triangle—recalling the tricorne hats worn by the soldiers and sailors of the American Revolution—leaving only the blue field of stars visible, with no red or white stripes showing. Presented to the next of kin at military funeral honors—often with three spent rifle-volley casings tucked into its folds when a three-volley salute is fired—the folded flag stands in silent tribute to the veteran's faithful service to the nation.";
  if(k==="version")return "The version stamp records which edition of the keepsake layout produced this plate: 214 V, version "+APP_VERSION+".";
  
@@ -1677,6 +1684,7 @@ function renderPage2(){const p2=$("page-2");
   {const np=narrativeParas();if(np.length)h+='<div class="summary" id="p2-narrative"><h3>Narrative</h3>'+np.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';}
   h+='<div class="steward"><b>A note on military decorations:</b> Service members do not “win” military awards. They are recipients of them—and stewards of the duty, sacrifice, value, and meaning each decoration represents. Awards may be domestic, from the United States, or foreign, conferred by an allied nation. They fall into distinct kinds: personal (individual) decorations for valor or bravery, wounds in action, meritorious service, or sustained good conduct and competence; unit (group) awards earned collectively by a command; and campaign or service medals recognizing honorable service in a specific conflict, expedition, or theater—alongside qualification badges, which recognize mastered combat or technical skill. Small metal devices pinned to a ribbon—such as stars, oak leaf clusters, numerals, palms, or a “V”—denote further awards of the same decoration or an added distinction, such as combat valor or service in a particular campaign. Badge insignia, worn above or below the ribbons, such as jump wings or the Combat Infantryman Badge, recognize specialized skills earned through training or proven in combat.</div>';
   h+='<div class="exps">'+REGIONS.map(r=>'<div class="exp" id="exp-'+r.num+'"><h3><a class="p1back" href="#page-1-plate"><span class="num">'+r.num+'</span>'+esc(r.title)+'</a><a class="back" href="#page-1-plate">← Back</a></h3><p>'+esc(noteFor(r))+'</p></div>').join("")+'</div>';
+ if(S.kyleSample){h+="<div class=\"laser-print-note\" style=\"margin:.22in 0 0;padding:.10in 0 0;border-top:1px solid #d6c7a1;font-family:'EB Garamond',Georgia,serif;font-size:9.5pt;line-height:1.4;color:#3d3424;break-inside:avoid;page-break-inside:avoid\"><b>Print tip:</b> For best results, print Page 1 on 11 × 14 in heavy matte stock with a color laser printer at 100% scale (no 'fit to page'). Explanation pages print on US Letter.</div>";}
  h+=notesFoot();
  p2.innerHTML=h;$("mapbox").appendChild(cloneForMap());}
 /* ---------- Google preset color picker ---------- */
@@ -1913,9 +1921,33 @@ const _btnLogo=$("btnLogoClear");if(_btnLogo)_btnLogo.onclick=()=>{if(S.slots.sp
  o.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();});o.addEventListener("dblclick",e=>{e.stopPropagation();S.photoZoom=1;S.photoOx=0;S.photoOy=0;render();syncInputs();});
  o.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey||!PHOTOFRAME||!PHOTOFRAME.has)return;e.preventDefault();let d=e.deltaY;if(e.deltaMode===1)d*=16;S.photoZoom=Math.max(0.25,Math.min(4,(parseFloat(S.photoZoom)||1)*Math.exp(-d*0.0015)));clampO();photoApply();later();},{passive:false});})();
 {const sf=$("silFade");if(sf)sf.onchange=e=>{S.silFade=e.target.value;S.silAngle=silFadeAngle();render();};}
-$("btnPreset").onclick=loadPreset;$("btnSave").onclick=saveJSON;$("btnLoadJson").onclick=()=>$("jsonFile").click();
+/* Sample-record picker. Data-driven list: add later samples (Police, Fire, EMS) to SAMPLES and give them a loader in SAMPLE_LOADERS. */
+const SAMPLES=[
+ {id:"benavidez",label:"MSG Roy P. Benavidez · U.S. Army",category:"Military"},
+ {id:"kyle",label:"SOC Christopher S. Kyle · U.S. Navy",category:"Military"}
+];
+const SAMPLE_LOADERS={
+ benavidez:async()=>{await loadPreset();},
+ kyle:async()=>{const R=(ASSETS.samples||{}).kyle;if(!R||!R.state)throw new Error("SOC sample data is missing");
+  loadJSONText(JSON.stringify({state:R.state}));
+  const put=(k,img)=>{const g=S.slots[k];if(!g||!img||!img.src)return;g.src=img.src;if(img.ar)g.ar=img.ar;};
+  put("photo",R.photo);put("collar",R.rank);if(S.slots.collar)S.slots.collar.preset=false;put("warfare1",R.trident);
+  syncInputs();buildChart();render();}
+};
+let sampleBaseline=JSON.stringify(blankState()),currentSampleId="";
+function markSampleBaseline(id){sampleBaseline=JSON.stringify(S);currentSampleId=id||"";const sel=$("samplePick");if(sel)sel.value=currentSampleId;}
+function sampleDirty(){return JSON.stringify(S)!==sampleBaseline;}
+function buildSamplePick(){const sel=$("samplePick");if(!sel)return;const cats=[];SAMPLES.forEach(s=>{if(!cats.includes(s.category))cats.push(s.category);});
+ sel.innerHTML='<option value="">Choose a sample…</option>'+cats.map(c=>'<optgroup label="'+esc(c)+'">'+SAMPLES.filter(s=>s.category===c).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.label)+'</option>').join("")+'</optgroup>').join("");
+ sel.value=currentSampleId;
+ sel.onchange=async()=>{const id=sel.value;if(!id||!SAMPLE_LOADERS[id]){sel.value=currentSampleId;return;}
+  if(sampleDirty()&&!confirm("Load this sample record? Your current entries will be replaced.")){sel.value=currentSampleId;return;}
+  try{await SAMPLE_LOADERS[id]();markSampleBaseline(id);}catch(err){sel.value=currentSampleId;alert("Could not load the sample: "+err.message);}};
+}
+buildSamplePick();
+$("btnPreset").onclick=async()=>{await loadPreset();markSampleBaseline("benavidez");};$("btnSave").onclick=saveJSON;$("btnLoadJson").onclick=()=>$("jsonFile").click();
 $("jsonFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadJSONText(t);}catch(err){alert("Could not read JSON: "+err.message);}});};
-$("btnBlank").onclick=()=>{S=blankState();selRack=null;noteSig="";syncInputs();buildChart();render();};
+$("btnBlank").onclick=()=>{S=blankState();selRack=null;noteSig="";syncInputs();buildChart();render();markSampleBaseline("");};
 $("btnResort").onclick=()=>{sortRack();buildRack();render();};$("btnClearRack").onclick=()=>{S.rack=[];selRack=null;buildRack();buildChart();render();};
 $("search").oninput=buildChart;document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setView(t.dataset.view));
 $("btnPrint").onclick=()=>window.print();$("btnPng").onclick=exportPNG;

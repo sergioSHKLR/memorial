@@ -184,7 +184,19 @@ for _k,_f in {'cib':'cib.png','mpb':'mpb.png','vnjw':'vnjw.png','sfCrest':'sf-cr
     if os.path.isfile(_fp):
         _im=_PI.open(_fp)
         badges[_k]={'src':uri(_fp),'ar':_im.width/_im.height}
-assets={'insignia':insignia,'sleeve':sleeve,'awardCats':award_cats,'ribbonCatalog':catalog,'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
+# Sample records for the "Sample record" picker. SOC Christopher S. Kyle (U.S. Navy): saved builder
+# state (images stripped) plus his supplied raster art, embedded so the sample works offline.
+_kyle_dir=os.path.join(ASSET_DIR,'samples','kyle')
+_kyle_state=json.load(open(os.path.join(HERE,'samples','kyle.json'),encoding='utf-8'))['state']
+def _sample_img(p):
+    from PIL import Image as _SI
+    _im=_SI.open(p)
+    return {'src':uri(p),'ar':_im.width/_im.height}
+samples={'kyle':{'state':_kyle_state,
+    'photo':_sample_img(os.path.join(_kyle_dir,'portrait.jpg')),
+    'rank':_sample_img(os.path.join(_kyle_dir,'cpo-so-rank.webp')),
+    'trident':_sample_img(os.path.join(_kyle_dir,'seal-trident-gold.webp'))}}
+assets={'samples':samples,'insignia':insignia,'sleeve':sleeve,'awardCats':award_cats,'ribbonCatalog':catalog,'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
 # Ribbon faux-fabric weave: horizontal grosgrain stripes from assets/ribbons/weave-mask.svg, inlined into every ribbon.
 _wv=open(os.path.join(ASSET_DIR,'ribbons','weave-mask.svg'),encoding='utf-8').read()
 _wvb=[float(v) for v in re.search(r'viewBox="([^"]+)"',_wv).group(1).split()]
