@@ -1,0 +1,5 @@
+Final metal collar rank pins, copied unchanged from Sergio's nametag repo (github.com/sergioSHKLR/nametag, collar/), commit f21e59c, December 30, 2026.
+52 SVG files: Army, Marine Corps, Air Force and Space Force enlisted E-2 to E-9 (with rank variants), and Navy enlisted E-4 to E-9.
+Navy E-4 to E-6 include a _facing_right version for matched pairs; the memorial plate shows one device and uses the version without _facing_right (eagle's head to the viewer's left).
+Not included: Coast Guard, Navy E-1 to E-3, E-1 of any branch, warrant officers and officers. Those keep the builder's previous rank art.
+The builder embeds these files (build-tools/build.py, ASSETS.collarPins). The Navy chief pins (E-7 to E-9) have transparent margins; the builder crops them by narrowing the embedded copy's viewBox only. The files here are not modified.

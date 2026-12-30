@@ -357,7 +357,9 @@
   "narrOn": true,
   "showRank": true,
   "streamersOn": true,
-  "streamerOff": {},
+  "streamerOff": {
+   "gwotem": true
+  },
   "streamerText": {
    "icm": "LIBERATION OF IRAQ",
    "icm#1": "IRAQI GOVERNANCE",

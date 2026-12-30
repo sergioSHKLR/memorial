@@ -1,7 +1,12 @@
 ## v3j 12/26
 
 - Keepsake footer: the version now shows without its date (“ver. 3j”). The builder header and this changelog keep the month and year.
-- Ribbons: every ribbon now has the same thin medium-gray outline on all sides, so white stripes no longer blend into the page.
+- Ribbons: the gray outline added earlier is removed; ribbons have no outline. The pending-ribbon placeholder keeps its own border, and the gold unit-citation frames are unchanged.
+- New builder toggle “Faux fabric ribbons” under Decorations, off by default (older saves and samples stay off). When on, the grosgrain weave is drawn over the ribbon colours and under the stars, frames and devices, on both stripe-drawn and repo-art ribbons, in the preview, the explanation pages and the PDF.
+- New builder toggle “Space between ribbons” next to it, on by default (older saves and samples keep today's spacing). Turned off, ribbons sit flush side to side and row to row, at the same true-scale size, with short top rows still centred. It is a manual choice.
+- Rank insignia: for enlisted grades E-2 to E-9 of the Army, Marine Corps, Air Force, Space Force and Navy (E-4 to E-9), the rank position now shows one metal collar rank pin instead of the sleeve or rating badge, chosen by branch, pay grade and rank title. Each enlisted rank device, including the earlier enlisted art still used for the Coast Guard, Navy E-2 and E-3 and all E-1, fits inside a 1.5 × 1.5 in box with its aspect kept, and the decorations group closes up around it. A rank image supplied by the user, and officer and warrant devices, stay as before. The rank explanation for the pins describes the collar rank insignia and says it is shown larger than actual size.
+- SOC sample: the Global War on Terrorism Expeditionary streamer is turned off, leaving his four Iraq campaign streamers, two on each side. The ribbon stays.
+- The “Load sample rack” button is removed. Samples load only from the “Sample record” drop-down, which still asks before replacing unsaved entries.
 
 ## v3i 12/26
 

@@ -173,7 +173,7 @@ details.group[hidden]{display:none!important}
 <svg id="measure"><text id="mtext">x</text></svg>
 <aside class="sidebar">
 <h1>Memorial Shadowbox Builder <span style="font-size:.7rem;color:#94a3b8" id="appVer">v/*__APP_VERSION__*/</span></h1>
-<div class="btnrow"><button id="btnSave">Save JSON</button><button id="btnLoadJson">Load JSON</button><button id="btnBlank">Blank</button><button id="btnPreset">Load sample rack</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div>
+<div class="btnrow"><button id="btnSave">Save JSON</button><button id="btnLoadJson">Load JSON</button><button id="btnBlank">Blank</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div>
 <label class="samplePick" for="samplePick">Sample record<select id="samplePick" aria-label="Sample record"></select></label>
 
 <details class="group"><summary>Branch</summary><div class="gbody">
@@ -245,6 +245,8 @@ details.group[hidden]{display:none!important}
 <input type="text" id="search" placeholder="Search awards…">
 <div class="chart" id="chart"></div>
 <div class="hint"><span class="tag repo">repo</span> = stripe artwork on file. <span class="tag">chart</span> = a stylized reference. Descriptions stay generic. The family can add a line under each one on page 2. Device art is added only when it is supplied.</div>
+<label class="chk"><input type="checkbox" data-k="fauxFabric"> Faux fabric ribbons</label>
+<label class="chk"><input type="checkbox" data-k="ribbonGaps"> Space between ribbons</label>
 <label>Ribbons per row<select data-k="perRow"><option value="3">3 across</option><option value="4">4 across</option></select></label>
 <div class="hint" id="ribbonSizeInfo"></div>
 <div class="btnrow"><button id="btnResort">Re-sort by precedence</button><button id="btnClearRack">Clear rack</button></div>
@@ -413,7 +415,7 @@ function buildLayoutYUI(){ensureLayout();const host=$("layoutYUI");if(!host)retu
 function blankState(){return {narrText:null,...HEADING_DEFAULTS,layoutY:blankLayoutY(),layoutLock:blankLayoutLock(),branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ceremony",silBright:1,silAlpha:1,silFade:"lin90_0",silAngle:180,sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
- tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:false,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,photoFeather:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true,showRank:true,streamersOn:true,streamerOff:{},streamerText:{}};}
+ tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:false,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,photoFeather:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true,showRank:true,streamersOn:true,streamerOff:{},fauxFabric:false,ribbonGaps:true,streamerText:{}};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -687,14 +689,12 @@ function goldFrameSVG(){const k='gf'+(++GOLD_FRAME_SEQ);const art=GOLD_FRAME.rep
    upper pair 1/32 in above the centre line, lower trio 1/32 in below it (1/16 in between the rows). Flat fill, no stroke. */
 function ribbonStarsSVG(col){const ux=RW/1.375,uy=RH/0.375,r=(7/64)/2;const pos=[[-5/8,1/32],[-5/16,-1/32],[0,1/32],[5/16,-1/32],[5/8,1/32]];
  return pos.map(([dx,dy])=>{const cx=RW/2+dx*ux,cy=RH/2+dy*uy;let d="";for(let i=0;i<10;i++){const rr=i%2?r*0.382:r,ang=-Math.PI/2+i*Math.PI/5;d+=(i?"L":"M")+(cx+rr*Math.cos(ang)*ux).toFixed(2)+" "+(cy+rr*Math.sin(ang)*uy).toFixed(2);}return '<path d="'+d+'Z" fill="'+col+'"/>';}).join("");}
-/* Ribbon edges (Sergio, 30 Dec 2026): white stripes blend with the white page, so every ribbon gets the same thin medium-gray
-   outline on all four sides. 0.7 units is about 0.5 pt at full size. It lies under the devices; ribbons stay flat. */
-const RIBBON_EDGE='<rect x="0.35" y="0.35" width="'+(RW-0.7)+'" height="'+(RH-0.7)+'" fill="none" stroke="#7b828c" stroke-width="0.7"/>';
 function ribbonInner(a,dev){let s;
  if(a.pending){s='<rect width="'+RW+'" height="'+RH+'" fill="#d9dde3"/><path d="M0 '+RH+'L'+RW+' 0" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="8 6"/><rect x="0.25" y="0.25" width="'+(RW-0.5)+'" height="'+(RH-0.5)+'" fill="none" stroke="#7b8794" stroke-width="0.5"/>'; }
- else s=(a.repo&&ASSETS.ribbons[a.id]?ASSETS.ribbons[a.id]:stripesSVG(a))+RIBBON_EDGE;
+ else s=(a.repo&&ASSETS.ribbons[a.id]?ASSETS.ribbons[a.id]:stripesSVG(a));
+ /* Faux-fabric weave (builder toggle "Faux fabric ribbons", S.fauxFabric, default off): over the ribbon colours, under the stars, frames and devices. */
+ if(S.fauxFabric===true&&!a.pending)s+=weaveSVG();
  if(a.stars)s+=ribbonStarsSVG(a.stars);
- /* Faux-fabric weave overlay disabled for print (stored in assets/ribbons/weave-mask.svg for later use): ribbons render as flat-fill vector art. */
  if(a.framed)s+=goldFrameSVG();
   dev=dev||{};const gl=glyphs(dev).map(t=>({t}));if(!gl.length)return s;const gap=2;/* Multiple Battle E devices: visible space between letters is about 5x the old visible gap (old slot gap 2 + 1.6 slot padding = 3.6; 5x = 18, so slot gap 16.4) (Sergio). */
  const BATTLE_E_GAP=16.4;const gapAt=i=>(gl[i].t==="battleE"&&gl[i+1].t==="battleE")?BATTLE_E_GAP:gap;
@@ -1202,8 +1202,43 @@ function updateRateUI(){const el=$('rateSel');$('rateField').hidden=!rateAvailab
  if(!el.options.length)el.innerHTML='<option value="none">None (plain rank)</option>'+NAVY_RATES.map(r=>'<option value="'+esc(r.code)+'">'+esc(r.code+' — '+r.name)+'</option>').join('');
  const r=activeRate();el.value=r?r.code:'none';}
 function dressLayout(){return ["warfare1","warfare2","warfare3"].some(q=>S.slots[q]&&S.slots[q].src);}
-function rankArt(){if(customRank()){const g=S.slots.collar;return {src:g.src,ar:g.ar||1,custom:true};}const CB=rateBadge();if(CB){const a={src:CB.src,ar:CB.ar,rate:activeRate().code};if(CB.box)a.box=CB.box;return a;}
+function legacyRankArt(){if(customRank()){const g=S.slots.collar;return {src:g.src,ar:g.ar||1,custom:true};}const CB=rateBadge();if(CB){const a={src:CB.src,ar:CB.ar,rate:activeRate().code};if(CB.box)a.box=CB.box;return a;}
  const path=rankPath();if(!path)return null;const c=RANKCACHE[path];if(!c){loadRank(path);return {pending:true};}return c.src?c:c.failed?null:{pending:true};}
+/* Final metal collar rank pins (ASSETS.collarPins, embedded from assets/collar-pins). One enlarged device in the rank position.
+   Order: a user-supplied rank image wins; then the final pin where one exists; otherwise the previous art (Navy rate badge, nametag rank file, officer / warrant path).
+   No final pin: Coast Guard, Navy E-1 to E-3, E-1 of any branch, warrants, officers. Variants are read from the typed rank title. */
+const COLLAR_PINS=(typeof ASSETS!=="undefined"&&ASSETS.collarPins)||{};
+function collarPinKey(){const g=payGradeKey(),m=g.match(/^E-(\d)$/);if(!m)return "";const n=+m[1];if(n<2||n>9)return "";
+ const t=(S.rankTitle||"").toLowerCase(),first=/first[ -]?sergeant|\b1sg\b|\b1st\s?sgt\b/.test(t);
+ if(S.branch==="ARMY"){
+  if(n===4)return /corporal|\bcpl\b/.test(t)?"usa_e4_corporal":"usa_e4_specialist";
+  if(n===8)return first?"usa_e8_first_sergeant":"usa_e8_master_sergeant";
+  if(n===9)return /command sergeant major|\bcsm\b/.test(t)?"usa_e9_command_sergeant_major":"usa_e9_sergeant_major";
+  return "usa_e"+n;}
+ if(S.branch==="USMC"){
+  if(n===8)return first?"usmc_e8_first_sergeant":"usmc_e8_master_sergeant";
+  if(n===9)return /master gunnery|\bmgysgt\b/.test(t)?"usmc_e9_master_gunnery_sergeant":"usmc_e9_sergeant_major";
+  return "usmc_e"+n;}
+ if(S.branch==="USAF"){
+  if(n===9&&/command chief|\bccm\b|\bccc\b/.test(t))return "usaf_e9_command";
+  if(n>=7&&first)return "usaf_e"+n+"_first_sergeant";
+  return "usaf_e"+n;}
+ if(S.branch==="USSF")return "ussf_e"+n;
+ if(S.branch==="NAVY"){
+  if(n===4)return "usn_e4_silver";if(n===5)return "usn_e5_silver";
+  if(n===6)return "usn_e6_silver"; /* silver by default; the builder has no gold / 12-year setting for collar devices */
+  if(n===7)return "usn_e7_chief";if(n===8)return "usn_e8_senior_chief";if(n===9)return "usn_e9_master_chief";}
+ return "";}
+function collarPin(){if(customRank())return null;const k=collarPinKey();const p=k&&COLLAR_PINS[k];return p?{src:p.src,ar:p.ar,ink:p.ink,pin:k}:null;}
+function rankArt(){if(customRank()){const g=S.slots.collar;return {src:g.src,ar:g.ar||1,custom:true};}return collarPin()||legacyRankArt();}
+/* Art that decides the size and place of the enlisted rank space: the art shown before the collar pins, so the layout does not move. */
+function rankLayoutArt(){const a=rankArt();if(!(a&&a.pin))return a;const L=legacyRankArt();return L&&L.src?L:a;}
+/* Fit the visible artwork inside a box of at most 1.5 x 1.5 in (and inside bw x bh), aspect kept, centred on (cx,cy). */
+function collarPinPlace(art,cx,cy,bw,bh){const b=art.ink||[0,0,1,1],fw=b[2]-b[0],fh=b[3]-b[1],iar=art.ar||1;const a=(fw*iar)/fh;
+ const lim=1.5*300,maxW=Math.min(lim,bw||lim),maxH=Math.min(lim,bh||lim);
+ let w=maxW,h=w/a;if(h>maxH){h=maxH;w=h*a;}
+ const Wi=w/fw,Hh=h/fh,ix=cx-(b[0]+b[2])/2*Wi,iy=cy-(b[1]+b[3])/2*Hh;
+ return {svg:'<image class="rankArt rankPin" href="'+art.src+'" x="'+ix.toFixed(2)+'" y="'+iy.toFixed(2)+'" width="'+Wi.toFixed(2)+'" height="'+Hh.toFixed(2)+'" preserveAspectRatio="none"/>',w,h};}
 function rankLabel(){const b=({ARMY:"Army",NAVY:"Navy",USMC:"Marine Corps",USAF:"Air Force",USSF:"Space Force",USCG:"Coast Guard"})[S.branch]||S.branch;return b+" "+payGradeKey();}
 function campaignMatches(){return VENDOR.streamers.filter(m=>S.rack.some(it=>it.id===m.award));}
 /* One streamer for every campaign star on the ribbon (bronze 1, silver 5); an award with no star still flies one. */
@@ -1453,18 +1488,21 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
  if(P14S.per){inL=I(P14S.outer)+stmSide+I(0.18);inR=W-inL;}else{inL=I(0.6);inR=W-I(0.6);}
  const badgeW=I(G.badgeCol);
  const art=rankArt();
+ const layArt=art; /* the rank column follows the art shown, so the decorations group closes up around a smaller device */
  const hasBadge=!!(art&&art.src);
+ const smallRank=hasBadge&&(S.corps||"enlisted")==="enlisted"&&!officerRank()&&!customRank(); /* enlisted pins and enlisted fallback art: fit inside 1.5 x 1.5 in */
  const SIDE=DRESS?["rating"].filter(key=>sl[key]&&sl[key].src&&!chiefETBadge()):["rating","warfare1","warfare2","warfare3"].filter(key=>sl[key]&&sl[key].src);
  const leftBadge=!DRESS&&hasBadge; /* Letter convention: rank on the left unless the dress-uniform layout moves it right */
  const rightCol=DRESS?hasBadge:SIDE.length>0;
  let CGAP=I(0.34);
  /* Enlisted shoulder patches at true 1:1 regulation width (3.25 in x kk); officer / warrant collar devices keep their collar size. */
  const enlistedPatch=hasBadge&&(S.corps||"enlisted")==="enlisted"&&!officerRank();
- const patchBox=(art&&(art.box||art.ink))||null;
- const patchAR=(()=>{const iar=(art&&art.ar)||0.7;if(patchBox){const fw=patchBox[2]-patchBox[0],fh=patchBox[3]-patchBox[1];if(fw>0&&fh>0)return fw*iar/fh;}return iar;})();
- const patchDims=kk=>{let w=I(3.25)*kk,h=w/patchAR;const maxH=Math.max(I(0.4),dH-I(0.10));if(h>maxH){h=maxH;w=h*patchAR;}return {w,h};};
+ const patchBox=(layArt&&(layArt.box||layArt.ink))||null;
+ const patchAR=(()=>{const iar=(layArt&&layArt.ar)||0.7;if(patchBox){const fw=patchBox[2]-patchBox[0],fh=patchBox[3]-patchBox[1];if(fw>0&&fh>0)return fw*iar/fh;}return iar;})();
+ const patchDims=kk=>{if(smallRank){let w=I(1.5),h=w/patchAR;if(h>I(1.5)){h=I(1.5);w=h*patchAR;}return {w,h};}
+  let w=I(3.25)*kk,h=w/patchAR;const maxH=Math.max(I(0.4),dH-I(0.10));if(h>maxH){h=maxH;w=h*patchAR;}return {w,h};};
  const colW=kk=>enlistedPatch?patchDims(kk).w:badgeW;
- const metrK=kk=>{const rw=412.5*kk,rh=112.5*kk,rg=Math.max(6,12*kk);const rRows=mkRows(ribs,rper);
+ const metrK=kk=>{const rw=412.5*kk,rh=112.5*kk,rg=S.ribbonGaps===false?-1:Math.max(6,12*kk); /* flush: ribbons overlap by 1 unit (about 0.24 pt) so PDF rasterising leaves no hairline seams */const rRows=mkRows(ribs,rper);
   const rackW=rRows.length?Math.max(...rRows.map(r=>r.length*rw+Math.max(0,r.length-1)*rg)):0;
   const rackH=rRows.length?rRows.length*rh+Math.max(0,rRows.length-1)*rg:0;
   const pins=WAR.map(key=>{const g=sl[key],d=pinDims(412.5*kk,g.ar);return {key,w:d.w,h:d.h};});
@@ -1490,7 +1528,9 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
   const uTop=dTop+(dH-unitH)/2;
   let yb=uTop;
   if(art&&art.src){const ar=art.ar||1;let rhh=rankH,rww=rhh*ar;if(rww>I(3.0)){rww=I(2.6);rhh=rww/ar;}
-   if(officerInkArt(art)){const RI=rankInkImage(art,W/2,uTop+rankH/2,I(1.40),rankH);s+=RI.svg;reg("rank","Rank insignia",RI.x,RI.y,RI.w,RI.h,"center");}
+   if(art.pin||(smallRank&&!officerInkArt(art))){ /* enlisted rank art fitted inside 1.5 x 1.5 in */
+    const PP=collarPinPlace(art.ink||!art.box?art:Object.assign({},art,{ink:art.box}),W/2,uTop+rankH/2,I(1.5),I(1.5));s+=PP.svg;reg("rank","Rank insignia",W/2-PP.w/2,uTop+rankH/2-PP.h/2,PP.w,PP.h,"center");}
+   else if(officerInkArt(art)){const RI=rankInkImage(art,W/2,uTop+rankH/2,I(1.40),rankH);s+=RI.svg;reg("rank","Rank insignia",RI.x,RI.y,RI.w,RI.h,"center");}
    else{s+='<image class="rankArt" href="'+art.src+'" x="'+(W/2-rww/2).toFixed(1)+'" y="'+(uTop+(rankH-rhh)/2).toFixed(1)+'" width="'+rww.toFixed(1)+'" height="'+rhh.toFixed(1)+'" preserveAspectRatio="xMidYMid meet"/>';
    reg("rank","Rank insignia",W/2-rww/2,uTop+(rankH-rhh)/2,rww,rhh,"center");}yb=uTop+rankH+gapRR;}
   let x=W/2-rowW/2;const seen=new Set();
@@ -1560,7 +1600,7 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
  if(!DRESS){ /* non-dress: warfare pins join the right column under the rating, as on Letter */ }
  let rankBotY=null;
   if(hasBadge&&enlistedPatch){ /* true-size enlisted shoulder patch, centred on the rack and kept inside the decorations band */
-   const BX=DRESS?RCX:LCX,PD=patchDims(KK1);let cw=PD.w,ch=PD.h;
+   const BX=DRESS?RCX:LCX,PD=patchDims(KK1);let cw=PD.w,ch=PD.h;const patchH0=ch;
    const stackSide=DRESS&&SIDE.length>0&&!crestLeft;
    /* Keep the shoulder-patch size the dress layout used when the crest sat under the rank (reserve 1.15 in beneath it). */
    const sizeSide=DRESS&&SIDE.length>0;
@@ -1568,7 +1608,10 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
    if(sizeSide&&ch+sideGap+sideReserve>dH){const sc=Math.max(0.55,(dH-sideGap-sideReserve)/ch);cw*=sc;ch*=sc;}
    let cy=stackSide?(dTop+(dH-(ch+sideGap+sideReserve))/2+ch/2):(DRESS?bandMid:dMid);
    if(ch<=dH){cy=Math.min(Math.max(cy,dTop+ch/2),dBot-(stackSide?sideGap+sideReserve:0)-ch/2);}
-   if(patchBox){const bx=patchBox,fw=bx[2]-bx[0],fh=bx[3]-bx[1],iar=art.ar||0.7;
+   if(art.pin){ /* one enlarged collar rank pin, centred in the space the shoulder patch had, never larger than it */
+    const bw=cw,bh=ch; /* cw x ch is the visible size of the earlier patch */
+    const PP=collarPinPlace(art,BX,cy,cw,ch);s+=PP.svg;
+   }else if(patchBox){const bx=patchBox,fw=bx[2]-bx[0],fh=bx[3]-bx[1],iar=art.ar||0.7;
     const Wi=cw/fw,Hh=Wi/iar;
     const ix=BX-(bx[0]+bx[2])/2*Wi,iy=cy-(bx[1]+bx[3])/2*Hh;
     s+='<image class="rankArt rankPatch" href="'+art.src+'" x="'+ix.toFixed(2)+'" y="'+iy.toFixed(2)+'" width="'+Wi.toFixed(2)+'" height="'+Hh.toFixed(2)+'" preserveAspectRatio="none"/>';
@@ -1707,9 +1750,18 @@ function rateRankText(own,n){const R=activeRate(),RB=rateBadge(),sl=S.slots;
  if(R){t+=" A rate is an enlisted Sailor's job specialty; the rate for this plate is "+rateName(R)+".";
   if(!own){if(RB){if(RB.explanation)t+=" "+RB.explanation;}else t+=" The plain rank insignia is shown, without this rating mark.";}}
  return t;}
+/* Rank explanation when the plate shows a final collar rank pin. */
+function collarPinText(){const g=payGradeKey(),t=(S.rankTitle||"").trim();
+ const where=S.branch==="NAVY"&&/^E-[789]$/.test(g)?" The anchor and chevrons show the pay grade.":" The chevrons show the pay grade.";
+ let x="Rank insignia for pay grade "+(g||"not yet entered")+(t?", "+t:"")+". The design shown is the "+rankLabel().replace(/ [EWO]-\d+$/,"")+" collar rank insignia for that grade, shown larger than actual size."+where;
+ const R=activeRate();
+ if(R){x+=" A rate is an enlisted Sailor's job specialty; the rate for this plate is "+rateName(R)+".";
+  const rs=S.slots.rating;if(!(rs&&rs.src))x+=" The rating mark is not shown on this plate.";}
+ return x;}
 function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.key;const who=S.name.trim()||"the service member";
  if(k==="rightcol")return "The column to the right of the ribbons is reserved for warfare devices, the rating badge and specialty or qualification pins. None has been supplied for this plate.";
  if(k==="rank"){const own=customRank(),n=own&&sl.collar.note;
+  if(!own&&collarPin())return collarPinText();
   if(legacyRate())return (!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":n)||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+". "+(own?"The artwork was supplied by the family.":"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade.")+(chiefETBadge()?" The Electronics Technician (ET) rating mark, in the eagle's silver, sits in the rating-mark space between the rocker and the chevrons, under the eagle.":""));
   return rateRankText(own,n);}
  if(k.startsWith("st-")){const m=(S.kyleSample&&r.streamer)||activeStreamers()[+k.slice(3)];if(!m)return "";
@@ -2181,7 +2233,7 @@ function buildSamplePick(){const sel=$("samplePick");if(!sel)return;const cats=[
   try{await SAMPLE_LOADERS[id]();markSampleBaseline(id);}catch(err){sel.value=currentSampleId;alert("Could not load the sample: "+err.message);}};
 }
 buildSamplePick();
-$("btnPreset").onclick=async()=>{await loadPreset();markSampleBaseline("benavidez");};$("btnSave").onclick=saveJSON;$("btnLoadJson").onclick=()=>$("jsonFile").click();
+$("btnSave").onclick=saveJSON;$("btnLoadJson").onclick=()=>$("jsonFile").click();
 $("jsonFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadJSONText(t);}catch(err){alert("Could not read JSON: "+err.message);}});};
 $("btnBlank").onclick=()=>{S=blankState();writeHeadingURL();selRack=null;noteSig="";syncInputs();buildChart();render();markSampleBaseline("");};
 $("btnResort").onclick=()=>{sortRack();buildRack();render();};$("btnClearRack").onclick=()=>{S.rack=[];selRack=null;buildRack();buildChart();render();};

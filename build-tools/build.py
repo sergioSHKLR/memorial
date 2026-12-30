@@ -232,7 +232,38 @@ def _sample_img(p):
 samples={'kyle':{'state':_kyle_state,
     'photo':_sample_img(os.path.join(_kyle_dir,'portrait.jpg')),
     'trident':_sample_img(os.path.join(_kyle_dir,'seal-trident-gold.webp'))}}
-assets={'rates':rates,'samples':samples,'insignia':insignia,'sleeve':sleeve,'awardCats':award_cats,'ribbonCatalog':catalog,'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
+# Final metal collar rank pins (assets/collar-pins, nametag collar/ at f21e59c). Embedded so the plate stays self-contained.
+# Each entry: src, ar (embedded viewBox aspect), ink (visible-art box as fractions of the embedded viewBox).
+# Navy chief pins carry transparent margins: their embedded copy gets a viewBox cropped to the visible art (files unchanged).
+collar_pins={}
+_CPD=os.path.join(ASSET_DIR,'collar-pins')
+_CP_CROP={'usn_e7_chief','usn_e8_senior_chief','usn_e9_master_chief'}
+if os.path.isdir(_CPD):
+    for _f in sorted(os.listdir(_CPD)):
+        if not _f.endswith('.svg'): continue
+        _k=_f[:-4]
+        if _k.endswith('_facing_right'): continue
+        _fp=os.path.join(_CPD,_f)
+        try:
+            _txt=open(_fp,encoding='utf-8').read()
+            _m=re.search(r'viewBox="([\d.\-]+)[ ,]+([\d.\-]+)[ ,]+([\d.]+)[ ,]+([\d.]+)"',_txt)
+            _vx,_vy,_vw,_vh=(float(v) for v in _m.groups())
+            _im=_PI.open(io.BytesIO(cairosvg.svg2png(url=_fp,output_width=2000))).convert('RGBA')
+            _bb=_im.getchannel('A').getbbox();_W,_H=_im.size
+            _ink=[_vx+_bb[0]/_W*_vw,_vy+_bb[1]/_H*_vh,_vx+_bb[2]/_W*_vw,_vy+_bb[3]/_H*_vh]
+            _src=_txt
+            if _k in _CP_CROP:
+                _pad=0.004*max(_ink[2]-_ink[0],_ink[3]-_ink[1])
+                _cx0=max(_vx,_ink[0]-_pad);_cy0=max(_vy,_ink[1]-_pad);_cx1=min(_vx+_vw,_ink[2]+_pad);_cy1=min(_vy+_vh,_ink[3]+_pad)
+                _nv=[_cx0,_cy0,_cx1-_cx0,_cy1-_cy0]
+                _src=_txt.replace(_m.group(0),'viewBox="%s"'%' '.join('%.2f'%v for v in _nv),1)
+                _src=re.sub(r'\swidth="[^"]*"','',_src,count=1);_src=re.sub(r'\sheight="[^"]*"','',_src,count=1)
+                _vx,_vy,_vw,_vh=_nv
+            _box=[(_ink[0]-_vx)/_vw,(_ink[1]-_vy)/_vh,(_ink[2]-_vx)/_vw,(_ink[3]-_vy)/_vh]
+            collar_pins[_k]={'src':'data:image/svg+xml;base64,'+base64.b64encode(_src.encode('utf-8')).decode(),'ar':_vw/_vh,'ink':[round(v,4) for v in _box]}
+        except Exception as _e: print('collar pin fail',_f,_e)
+print('collar pins',len(collar_pins),flush=True)
+assets={'collarPins':collar_pins,'rates':rates,'samples':samples,'insignia':insignia,'sleeve':sleeve,'awardCats':award_cats,'ribbonCatalog':catalog,'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
 # Ribbon faux-fabric weave: horizontal grosgrain stripes from assets/ribbons/weave-mask.svg, inlined into every ribbon.
 _wv=open(os.path.join(ASSET_DIR,'ribbons','weave-mask.svg'),encoding='utf-8').read()
 _wvb=[float(v) for v in re.search(r'viewBox="([^"]+)"',_wv).group(1).split()]
