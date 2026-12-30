@@ -208,12 +208,14 @@ details.group[hidden]{display:none!important}
 <details class="group"><summary>Portrait and silhouette</summary><div class="gbody">
 <div class="row2"><label>Photograph<input type="file" id="photoFile" accept="image/*"></label><button id="btnPhotoClear" style="align-self:end">Clear photo</button></div>
 <div class="row2"><label>Photo zoom <b id="photoZoomV"></b><input type="range" min="0.25" max="4" step="0.01" data-k="photoZoom"></label><button id="btnPhotoReset" style="align-self:end">Reset / Fit</button></div>
+<label>Portrait feather <b id="photoFeatherV">0%</b><input type="range" min="0" max="100" step="1" value="0" data-k="photoFeather"></label>
+<div class="hint">Softens all four visible edges of the photograph. 0% keeps the original frame. At 25% and above, the frame and white backing are gone; at 100% each edge fades halfway across the shorter side.</div>
 <div class="hint">The portrait is 2 × 3 in. 1.00 fills it. Below 1.00 the photograph sits inside the rectangle. Drag to pan; the wheel over the portrait zooms.</div>
 <div class="silgrid" id="silGrid"></div>
 <label>Brightness <b id="silBrightV"></b><input type="range" min="0" max="1" step="0.01" value="1" data-k="silBright"></label>
 <label>Opacity <b id="silAlphaV"></b><input type="range" min="0" max="1" step="0.01" value="1" data-k="silAlpha"></label>
-<label>Silhouette fade<select id="silFade"><option value="lin90_0">Linear 90–0 (top → bottom)</option><option value="lin0_90">Linear 0–90 (bottom → top)</option><option value="radial">Radial from center</option></select></label>
-<div class="hint">The silhouette and the curtain below its ground line share this fade. Both end at the bottom edge of the portrait, so the name, narrative and awards sit on clean white paper.</div>
+<label>Silhouette fade<select id="silFade"><option value="lin90_0">Linear 90–0 (top → bottom)</option><option value="lin0_90">Linear 0–90 (bottom → top)</option><option value="radial">Radial 100–0 (center → edge)</option></select></label>
+<div class="hint">Radial 100–0 is fully opaque at the center and fades smoothly to nothing toward the outer edge in every direction. The silhouette and the curtain below its ground line share this fade. Both end at the bottom edge of the portrait, so the name, narrative and awards sit on clean white paper.</div>
 </div></details>
 
 <details class="group"><summary>Vertical placement</summary><div class="gbody">
@@ -389,13 +391,13 @@ function updateHeadingUI(){const a=$("remembranceTextIn"),b=$("plateTitleIn");if
    so the in-document anchors (#exp-N, #page-1-plate) keep working. A "#flag=0&..." style hash is also read on load. */
 const HEADING_URL_KEYS=["flagOn","remembranceOn","remembranceText","plateTitle"];
 function headingParamsFrom(str){const q=new URLSearchParams(str),o={};if(q.has("flag"))o.flagOn=q.get("flag")!=="0";if(q.has("remembrance"))o.remembranceOn=q.get("remembrance")!=="0";
- if(q.has("remembranceText"))o.remembranceText=q.get("remembranceText");if(q.has("plateTitle"))o.plateTitle=q.get("plateTitle");if(q.has("rate")&&validRate(q.get("rate")))o.rate=q.get("rate");return o;}
+ if(q.has("remembranceText"))o.remembranceText=q.get("remembranceText");if(q.has("plateTitle"))o.plateTitle=q.get("plateTitle");if(q.has("rate")&&validRate(q.get("rate")))o.rate=q.get("rate");if(q.has("photoFeather"))o.photoFeather=normPhotoFeather(q.get("photoFeather"));return o;}
 function applyHeadingURL(){rateURLReady=true;try{let o=headingParamsFrom(location.search.replace(/^\?/,""));const h=location.hash.replace(/^#/,"");if(h.includes("=")&&!document.getElementById(h))Object.assign(o,headingParamsFrom(h));
   if(Object.keys(o).length){Object.assign(S,o);syncInputs();render();}writeRateURL();}catch(e){}}
 function writeHeadingURL(){try{if(!/^https?:$/.test(location.protocol))return;const u=new URL(location.href);
   const set=(k,v,d)=>{if(v===d)u.searchParams.delete(k);else u.searchParams.set(k,v);};
   set("flag",S.flagOn===false?"0":"1","1");set("remembrance",S.remembranceOn===false?"0":"1","1");
-  set("remembranceText",String(S.remembranceText||"").trim(),"");set("plateTitle",String(S.plateTitle||"").trim(),"");
+  set("remembranceText",String(S.remembranceText||"").trim(),"");set("plateTitle",String(S.plateTitle||"").trim(),"");set("photoFeather",String(photoFeather()),"0");
   history.replaceState(history.state,"",u.pathname+u.search+u.hash);}catch(e){}}
 function buildLayoutYUI(){ensureLayout();const host=$("layoutYUI");if(!host)return;
  host.innerHTML=LAYOUT_BANDS.map(([id,lab])=>{const v=+(S.layoutY[id]||0),locked=!!S.layoutLock[id];
@@ -410,7 +412,7 @@ function buildLayoutYUI(){ensureLayout();const host=$("layoutYUI");if(!host)retu
 function blankState(){return {narrText:null,...HEADING_DEFAULTS,layoutY:blankLayoutY(),layoutLock:blankLayoutLock(),branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ceremony",silBright:1,silAlpha:1,silFade:"lin90_0",silAngle:180,sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
- tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:false,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true,showRank:true,streamersOn:true,streamerOff:{},streamerText:{}};}
+ tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:false,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,photoFeather:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true,showRank:true,streamersOn:true,streamerOff:{},streamerText:{}};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -932,8 +934,84 @@ let PHOTOFRAME=null,SLEEVEINFO=null;
 function photoZoom(){const z=parseFloat(S.photoZoom);return Math.max(0.25,Math.min(4,isFinite(z)?z:1));}
 function photoLayout(fw,fh,ar){const z=photoZoom();const H=Math.max(fw/ar,fh)*z,Wd=H*ar;const mx=Math.abs(Wd-fw)/2,my=Math.abs(H-fh)/2;
  const ox=Math.max(-mx,Math.min(mx,(parseFloat(S.photoOx)||0)*fw)),oy=Math.max(-my,Math.min(my,(parseFloat(S.photoOy)||0)*fh));return {w:Wd,h:H,dx:ox,dy:oy,mx,my,z};}
+function normPhotoFeather(v){const n=parseFloat(v);return isFinite(n)?Math.max(0,Math.min(100,n)):0;}
+function photoFeather(){return normPhotoFeather(S.photoFeather);}
+function photoFrameAlpha(){return Math.max(0,1-photoFeather()/25);}
+/* Portrait feather: a transparent portrait baked at 300 DPI over the intersection of the photograph and its rectangle.
+   Distance into a rounded rectangle keeps the corners continuous, without diagonal cross seams. */
+let PHOTO_FEATHER_ALPHA={key:"",cv:null},PHOTO_FEATHER_CACHE={key:"",src:"",url:""};
+const PHOTO_FEATHER_SOURCES=new Map();
+const PHOTO_FEATHER_BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+function photoFeatherSource(src){
+ let e=PHOTO_FEATHER_SOURCES.get(src);if(e)return e;
+ const img=new Image();e={img,ready:false,failed:false};
+ e.promise=new Promise(resolve=>{
+  img.onload=()=>{e.ready=true;resolve();if(photoFeather()>0&&S.slots.photo&&S.slots.photo.src===src)render();};
+  img.onerror=()=>{e.failed=true;resolve();};
+ });
+ PHOTO_FEATHER_SOURCES.set(src,e);
+ while(PHOTO_FEATHER_SOURCES.size>2)PHOTO_FEATHER_SOURCES.delete(PHOTO_FEATHER_SOURCES.keys().next().value);
+ img.src=src;return e;
+}
+function photoFeatherGeometry(F,L){
+ const r=v=>+v.toFixed(1);
+ const ix=r(F.x+F.w/2-L.w/2+L.dx),iy=r(F.y+F.h/2-L.h/2+L.dy);
+ const l=Math.max(r(F.x),ix),t=Math.max(r(F.y),iy);
+ const rr=Math.min(r(F.x)+r(F.w),ix+r(L.w)),b=Math.min(r(F.y)+r(F.h),iy+r(L.h));
+ return {x:r(l),y:r(t),w:Math.max(0.1,r(rr-l)),h:Math.max(0.1,r(b-t))};
+}
+function photoFeatherMaskURL(w,h,f){
+ const W=Math.max(1,Math.ceil(w)),H=Math.max(1,Math.ceil(h)),key=[W,H,f].join(",");
+ if(PHOTO_FEATHER_ALPHA.key===key)return PHOTO_FEATHER_ALPHA.cv;
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ const ctx=cv.getContext("2d"),im=ctx.createImageData(W,H),d=im.data;
+ const hw=w/2,hh=h/2,F=(f/100)*Math.min(hw,hh),R=Math.min(F*1.75,hw,hh);
+ const ax=new Float64Array(W);for(let x=0;x<W;x++)ax[x]=Math.abs((x+0.5)*w/W-hw)-(hw-R);
+ for(let y=0;y<Math.ceil(H/2);y++){
+  const qy=Math.abs((y+0.5)*h/H-hh)-(hh-R),y2=H-1-y;
+  for(let x=0;x<W;x++){
+   const qx=ax[x];
+   const out=qx>0||qy>0?Math.hypot(Math.max(qx,0),Math.max(qy,0)):0;
+   const inward=R-out-Math.min(Math.max(qx,qy),0);
+   let a=255;
+   if(inward<F){const t=Math.max(0,inward/F);a=Math.round(255*t*t*(3-2*t));}
+   const i=(y*W+x)*4;d[i]=d[i+1]=d[i+2]=255;d[i+3]=a;
+   if(y2!==y){const j=(y2*W+x)*4;d[j]=d[j+1]=d[j+2]=255;d[j+3]=a;}
+  }
+ }
+ ctx.putImageData(im,0,0);
+ PHOTO_FEATHER_ALPHA={key,cv};
+ return cv;
+}
+function photoFeatherBaked(F,L,src){
+ const G=photoFeatherGeometry(F,L),e=photoFeatherSource(src);
+ if(e.failed)return {x:F.x+F.w/2-L.w/2+L.dx,y:F.y+F.h/2-L.h/2+L.dy,w:L.w,h:L.h,url:src};
+ if(!e.ready)return {...G,url:PHOTO_FEATHER_BLANK};
+ const f=photoFeather(),r=v=>+v.toFixed(1);
+ const ix=r(F.x+F.w/2-L.w/2+L.dx),iy=r(F.y+F.h/2-L.h/2+L.dy);
+ const key=[G.x,G.y,G.w,G.h,ix,iy,r(L.w),r(L.h),f].join(",");
+ if(PHOTO_FEATHER_CACHE.key===key&&PHOTO_FEATHER_CACHE.src===src)return {...G,url:PHOTO_FEATHER_CACHE.url};
+ const alpha=photoFeatherMaskURL(G.w,G.h,f),cv=document.createElement("canvas");
+ cv.width=alpha.width;cv.height=alpha.height;
+ const ctx=cv.getContext("2d");
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+ ctx.setTransform(cv.width/G.w,0,0,cv.height/G.h,0,0);
+ ctx.drawImage(e.img,ix-G.x,iy-G.y,r(L.w),r(L.h));
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.globalCompositeOperation="destination-in";ctx.drawImage(alpha,0,0);
+ const url=cv.toDataURL("image/png");
+ PHOTO_FEATHER_CACHE={key,src,url};
+ return {...G,url};
+}
+function photoFeatherApply(L){
+ const F=PHOTOFRAME,im=$("photoImg");if(!F||!F.featherBase||!im)return;
+ const B=photoFeatherBaked(F.featherBase,L,S.slots.photo.src);
+ for(const [k,v] of Object.entries({x:B.x,y:B.y,width:B.w,height:B.h}))im.setAttribute(k,v.toFixed(1));
+ im.setAttribute("href",B.url);
+}
 function photoApply(){const im=$("photoImg"),F=PHOTOFRAME;if(!im||!F||!F.has)return;const L=photoLayout(F.w,F.h,F.ar);
  im.setAttribute("x",(F.x+F.w/2-L.w/2+L.dx).toFixed(1));im.setAttribute("y",(F.y+F.h/2-L.h/2+L.dy).toFixed(1));im.setAttribute("width",L.w.toFixed(1));im.setAttribute("height",L.h.toFixed(1));
+ if(photoFeather()>0)photoFeatherApply(L);
  const z=document.querySelector('[data-k="photoZoom"]');if(z)z.value=L.z;const zv=$("photoZoomV");if(zv)zv.textContent=L.z.toFixed(2)+"×";}
 function photoOverlay(){const o=$("photoDrag"),F=PHOTOFRAME;if(!o)return;if(!F||!F.has){o.style.display="none";return;}
  o.style.display="block";const PD=plateDims();o.style.left=(F.x/PD.w*100).toFixed(3)+"%";o.style.top=(F.y/PD.h*100).toFixed(3)+"%";o.style.width=(F.w/PD.w*100).toFixed(3)+"%";o.style.height=(F.h/PD.h*100).toFixed(3)+"%";o.style.borderRadius=F.oval?"50%":"0";}
@@ -967,8 +1045,14 @@ function silFadeDefs(sil,x,y,w,h,yTop,yBot,mb){
  const mode=silFadeMode();
  if(mode==="none")return d;
  if(mode==="radial"){
-  const cx=x+w/2,cy=y+h*0.45,r=w*0.50;
-  d+='<radialGradient id="silFadeGrad'+SIL_SFX+'" gradientUnits="userSpaceOnUse" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(1)+'"><stop offset="0" stop-color="#ffffff"/><stop offset="0.30" stop-color="#ffffff"/><stop offset="0.68" stop-color="#888888"/><stop offset="1" stop-color="#000000"/></radialGradient>';
+  /* One ellipse over the visible silhouette band and the curtain below it, between the side rails.
+     Both layers share this mask. Full strength at the center, smoothly reaching zero at the outer ellipse. */
+  const left=mb?Math.max(x,mb[0]):x,right=mb?Math.min(x+w,mb[0]+mb[2]):x+w;
+  const top=Math.max(yTop,mb?mb[1]:yTop),bottom=Math.max(yBot,top+1);
+  const cx=(left+right)/2,cy=(top+bottom)/2,rx=Math.max(1,(right-left)/2),ry=Math.max(1,(bottom-top)/2);
+  let stops="";
+  for(let i=0;i<=20;i++){const t=i/20,a=(1+Math.cos(Math.PI*t))/2;stops+='<stop offset="'+t.toFixed(2)+'" stop-color="#ffffff" stop-opacity="'+a.toFixed(4)+'"/>';}
+  d+='<radialGradient id="silFadeGrad'+SIL_SFX+'" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" color-interpolation="sRGB" gradientTransform="translate('+cx.toFixed(1)+' '+cy.toFixed(1)+') scale('+rx.toFixed(1)+' '+ry.toFixed(1)+')">'+stops+'</radialGradient>';
  }else{
   /* Linear fade at S.silAngle (CSS angle convention): 180° top→bottom (the original vertical fade from yTop to yBot),
      0° bottom→top, 90° left→right, 270° right→left. The gradient line runs through the center of the fade box
@@ -1191,11 +1275,19 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
  const g0=sl.photo||{src:"",ar:2/3},par=g0.ar||(2/3),hasP=!!g0.src;
  PHOTOFRAME={x:px0,y:py0+portDy,w:pw,h:ph,oval:false,has:hasP,ar:par};
  clips+='<clipPath id="cPhoto"><rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'"/></clipPath>';
- s+='<rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'" fill="#ffffff"/>';
+ const feather=hasP&&photoFeather()>0;
+ if(!feather)s+='<rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'" fill="#ffffff"/>';
+ else if(photoFrameAlpha()>0)s+='<rect class="photoBacking" x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'" fill="#ffffff" opacity="'+photoFrameAlpha().toFixed(3)+'"/>';
  if(hasP){const L=photoLayout(pw,ph,par);
-  s+='<image id="photoImg" href="'+g0.src+'" x="'+(px0+pw/2-L.w/2+L.dx).toFixed(1)+'" y="'+(py0+ph/2-L.h/2+L.dy).toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';}
+  const FB={x:px0,y:py0,w:pw,h:ph};
+  if(feather)PHOTOFRAME.featherBase=FB;
+  s+='<image id="photoImg" href="'+g0.src+'" x="'+(px0+pw/2-L.w/2+L.dx).toFixed(1)+'" y="'+(py0+ph/2-L.h/2+L.dy).toFixed(1)+'" width="'+L.w.toFixed(1)+'" height="'+L.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';
+  if(feather){const B=photoFeatherBaked(FB,L,g0.src);const st=s.lastIndexOf('<image id="photoImg"');
+   s=s.slice(0,st)+'<image id="photoImg" data-feathered="1" href="'+B.url+'" x="'+B.x.toFixed(1)+'" y="'+B.y.toFixed(1)+'" width="'+B.w.toFixed(1)+'" height="'+B.h.toFixed(1)+'" preserveAspectRatio="none" clip-path="url(#cPhoto)"/>';}}
  else if(S.guides)s+=T(px0+pw/2,py0+ph*0.52,"Photograph (optional)",{size:k(11)*TS,fam:F_SANS,w:500,fill:"#9a9a9a"})+T(px0+pw/2,py0+ph*0.52+k(15)*TS,"2 × 3 in",{size:k(9)*TS,fam:F_SANS,w:500,fill:"#9a9a9a"});
- s+=rectO(px0,py0,pw,ph,"none","photoFrame");
+ const pf=rectO(px0,py0,pw,ph,"none","photoFrame");
+ if(!feather)s+=pf;
+ else if(photoFrameAlpha()>0)s+=pf.replace("/>",' opacity="'+photoFrameAlpha().toFixed(3)+'"/>');
  reg("photo","Portrait",px0,py0,pw,ph,"center");
  bandEnd("portrait",mPort,-150,150);
  /* ---- name and dates ---- */
@@ -1470,6 +1562,7 @@ function updateCertUI(){const b=borderEff();const pt=v=>(v*72/300).toFixed(2)+" 
  const ds=$("decoScale"),dv=$("decoScaleV");if(ds){if(DECOINFO){ds.disabled=false;ds.min=DECOINFO.kmin.toFixed(2);ds.max=DECOINFO.kmax.toFixed(2);ds.value=DECOINFO.k.toFixed(3);dv.textContent=Math.round(DECOINFO.k*100)+"% of full size"+(DECOINFO.auto?" · Auto":" · max "+Math.round(DECOINFO.kmax*100)+"%");}else{ds.disabled=true;dv.textContent="—";}}
  const sp=$("splitSlider"),sv=$("splitV");if(sp){if(SPLITINFO){sp.disabled=false;sp.min=SPLITINFO.min.toFixed(2);sp.max=SPLITINFO.max.toFixed(2);sp.value=SPLITINFO.val.toFixed(3);sv.textContent="narrative "+SPLITINFO.val.toFixed(2)+" in · "+SPLITINFO.pt+" pt"+(SPLITINFO.auto?" · Auto":"");}else{sp.disabled=true;sv.textContent="— (no narrative)";}}
  const cn=$("certNote");if(cn)cn.textContent=CERTNOTE;
+ {const fv=$("photoFeatherV");if(fv)fv.textContent=Math.round(photoFeather())+"%";}
  {const zv=$("photoZoomV");if(zv)zv.textContent=photoZoom().toFixed(2)+"×";const rv=$("ovalRuleV");if(rv)rv.textContent=(parseFloat(S.ovalRule)||1.25)+" pt";
   const sg=$("silGrid");if(sg){sg.style.setProperty("--sil",(Math.round(16+(211-16)*silLevel())/255).toFixed(3));sg.style.setProperty("--sil-a",silAlpha().toFixed(3));}const sbv=$("silBrightV");if(sbv)sbv.textContent=Math.round(silLevel()*100)+"%";const sav=$("silAlphaV");if(sav)sav.textContent=Math.round(silAlpha()*100)+"%";
   const tn=$("titleNote");if(tn)tn.textContent=S.titleAuto!==false?"Opening line is automatic: “"+autoTitle()+"” (picked by the In Memoriam switch). Type or choose a wording to override; Auto restores it. Keep it free of “honor”, “service” and “grateful”, which the closing line already uses.":"Opening line set by you. Auto restores the default for the In Memoriam switch.";
@@ -1796,7 +1889,7 @@ function updateStripeUI(){const sp=bevSpec(),pt=v=>(v*72/300).toFixed(2)+" pt";c
  if(e1)e1.textContent=sp.w1+" px · "+pt(sp.w1);if(e2)e2.textContent=sp.w2+" px · "+pt(sp.w2);if(bc)bc.hidden=S.bevelStyle==="classic";if(tr)tr.hidden=sp.n===1;if(tw)tw.hidden=sp.n===1;
  const m=S.matStyle||"solid";const a=$("stripeCtl"),b=$("stripe2Row");if(a)a.hidden=m==="solid";if(b)b.hidden=m!=="stripe2";}
 /* ---------- sidebar UI ---------- */
-function bindInputs(){document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;const ev=el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input";el.addEventListener(ev,()=>{let v=el.type==="checkbox"?el.checked:el.value;S[k]=v;if(k==="stageMode")S.stageModeSet=true;if(k==="title")S.titleAuto=false;if(HEADING_URL_KEYS.includes(k))writeHeadingURL();if(k==="memoriam"&&S.borderPreset!=="custom")S.borderPreset="auto";if(k==="perspective"&&!S.manualOrder)sortRack();if(k==="deptSeal")applyBuiltinSeal("leftSeal");render();});});}
+function bindInputs(){document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;const ev=el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input";el.addEventListener(ev,()=>{let v=el.type==="checkbox"?el.checked:el.value;S[k]=v;if(k==="stageMode")S.stageModeSet=true;if(k==="title")S.titleAuto=false;if(k==="photoFeather"){S.photoFeather=normPhotoFeather(v);writeHeadingURL();}if(HEADING_URL_KEYS.includes(k))writeHeadingURL();if(k==="memoriam"&&S.borderPreset!=="custom")S.borderPreset="auto";if(k==="perspective"&&!S.manualOrder)sortRack();if(k==="deptSeal")applyBuiltinSeal("leftSeal");render();});});}
 function updateSponsorUI(){const fam=S.sponsorKind==="family";const a=$("initialsRow"),b=$("logoRow");if(a)a.hidden=!fam;if(b)b.hidden=fam;}
 function updateInsigniaUI(){}
 function buildSilPicker(){const host=$("silGrid");if(!host)return;const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
@@ -1902,13 +1995,13 @@ function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox
 function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);S.layoutY=Object.assign(blankLayoutY(),st.layoutY||{});S.layoutLock=Object.assign(blankLayoutLock(),st.layoutLock||{});delete S.qrMark;delete S.stock;["sashOn","sashLabel","sashFontPt","sashLetterSpacing","sashFill","sashLabelFill"].forEach(k=>delete S[k]);Object.keys(HEADING_DEFAULTS).forEach(k=>{if(st[k]===undefined)S[k]=HEADING_DEFAULTS[k];});delete S.pageSize;delete S.plateSize;delete S.plate;delete S.plateFormat;delete S.orientation;S.guides=false;delete S.showRank;if(typeof S.narrText!=="string")S.narrText=null;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
  if(S.branch&&BRANCHES[S.branch]){const bb=BRANCHES[S.branch];if(!(st.branchTitle||"").trim())S.branchTitle=bb.title;if(!(st.perspective||"").trim())S.perspective=bb.persp;}
  if(st.rackScale===undefined||st.rackScale==="fit"||st.rackScale==="true")S.rackScale="actual";
- if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ceremony";if(S.silBright===undefined||S.silBright==="")S.silBright=1;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;S.silFade=silFadeMode();S.silAngle=silFadeAngle();if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
+ if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ceremony";if(S.silBright===undefined||S.silBright==="")S.silBright=1;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;S.photoFeather=normPhotoFeather(st.photoFeather);S.silFade=silFadeMode();S.silAngle=silFadeAngle();if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
  S.slots=Object.assign(blankSlots(),st.slots||{});
  ["leftSeal","rightSeal"].forEach(k=>{const g=S.slots[k];if(g.custom===undefined){const b=builtinSeal(k);g.custom=!!g.src&&!(b&&g.src===b.src)&&!(k==="rightSeal"&&g.src===(ASSETS.images.navySeal||{}).src);}if(k==="rightSeal"&&!g.custom&&g.src===(ASSETS.images.navySeal||{}).src)g.src="";});
- applyBuiltinSeals();S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>r&&typeof r.id==="string").map(r=>{const o={id:r.id,dev:(r.dev&&typeof r.dev==="object"&&!Array.isArray(r.dev))?r.dev:{}};if(r.count!=null&&r.count!==""&&isFinite(+r.count)&&+r.count>=1)o.count=Math.round(+r.count);return o;});noteSig="";selRack=null;syncInputs();buildChart();render();}
+ applyBuiltinSeals();S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>r&&typeof r.id==="string").map(r=>{const o={id:r.id,dev:(r.dev&&typeof r.dev==="object"&&!Array.isArray(r.dev))?r.dev:{}};if(r.count!=null&&r.count!==""&&isFinite(+r.count)&&+r.count>=1)o.count=Math.round(+r.count);return o;});noteSig="";selRack=null;syncInputs();buildChart();render();writeHeadingURL();}
 /* ---------- PNG export ---------- */
 async function fontCSS(){try{const css=await (await fetch($("gfonts").href)).text();const urls=[...new Set(css.match(/url\([^)]+\)/g)||[])];let out=css;for(const u of urls){const href=u.slice(4,-1).replace(/["']/g,"");const b=await (await fetch(new URL(href,new URL($("gfonts").href,location.href)).href)).blob();const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});out=out.split(href).join(d);}return out;}catch(e){return "";}}
-async function pngDataURL(){if(!customRank()&&rankPath()){await loadRank(rankPath());if(RANKCACHE[rankPath()].external)throw new Error("the rank insignia cannot be embedded when the page is opened as a file. Open it from a web address, or use Print / Save PDF");render();}
+async function pngDataURL(){if(photoFeather()>0&&S.slots.photo&&S.slots.photo.src){await photoFeatherSource(S.slots.photo.src).promise;render();}if(!customRank()&&rankPath()){await loadRank(rankPath());if(RANKCACHE[rankPath()].external)throw new Error("the rank insignia cannot be embedded when the page is opened as a file. Open it from a web address, or use Print / Save PDF");render();}
  const PD=plateDims();const svg=$("plate").cloneNode(true);svg.setAttribute("width",String(PD.w));svg.setAttribute("height",String(PD.h));const css=await Promise.race([fontCSS(),new Promise(r=>setTimeout(()=>r(""),6000))]);
  if(css){const st=document.createElementNS("http://www.w3.org/2000/svg","style");st.textContent=css;svg.insertBefore(st,svg.firstChild);}
  const str=new XMLSerializer().serializeToString(svg);const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);
@@ -2018,7 +2111,7 @@ function buildSamplePick(){const sel=$("samplePick");if(!sel)return;const cats=[
 buildSamplePick();
 $("btnPreset").onclick=async()=>{await loadPreset();markSampleBaseline("benavidez");};$("btnSave").onclick=saveJSON;$("btnLoadJson").onclick=()=>$("jsonFile").click();
 $("jsonFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadJSONText(t);}catch(err){alert("Could not read JSON: "+err.message);}});};
-$("btnBlank").onclick=()=>{S=blankState();selRack=null;noteSig="";syncInputs();buildChart();render();markSampleBaseline("");};
+$("btnBlank").onclick=()=>{S=blankState();writeHeadingURL();selRack=null;noteSig="";syncInputs();buildChart();render();markSampleBaseline("");};
 $("btnResort").onclick=()=>{sortRack();buildRack();render();};$("btnClearRack").onclick=()=>{S.rack=[];selRack=null;buildRack();buildChart();render();};
 $("search").oninput=buildChart;document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setView(t.dataset.view));
 $("btnPrint").onclick=()=>window.print();$("btnPng").onclick=exportPNG;
