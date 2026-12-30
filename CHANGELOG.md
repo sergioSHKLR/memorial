@@ -3,6 +3,15 @@
 - Gold, bronze and silver stars: the odd/even shading is replaced by real directional light from the top left, 36° above horizontal. Each of the ten facets gets its own flat color from its Lambertian N·L on a dark-to-light ramp for its metal, so the two sides of every point differ and the upper-left facets are lightest. Kyle's gold keeps base #c9a449 and highlight #e6cf85, with a darker shadow #7d5f1c; bronze stays in the dark oak-leaf family (#8a5225 to #3a2009).
 - “V”, oak leaf clusters and “E” devices: simple flat light/shadow bevel under the same top-left light, same silhouettes and sizes. Outlines on these devices are thin and a darker shade of their own metal.
 - Ribbons: the dark outline is removed; ribbons stay flat. Ribbons with white outer stripes (such as the Bronze Star) get a light-gray hairline (#c4c4c4) so they still read on the white page.
+- Block “E”: the bevel shift was scaled wrongly, which left a stray bright block on the middle arm. The Battle and Expert E now have one clean silver bevel lit from the top left, and the small E inside the wreathed E uses the same bevel.
+- Gold SEAL Trident: the near-black lines of the existing artwork are now dark gold (#5f4a14), shaded by darkness so anti-aliased edges stay smooth. The gold fills and transparency are unchanged.
+- Ribbons with a white or near-white outer stripe now get the light-gray hairline on every white edge, including when only one side is white.
+- Navy Rate drop-down under Pay grade in Rank insignia: None, ET (vector) and SO (raster). It shows for Navy E-4 and up; a pay grade without finished badge art keeps the plain rank and shows a note. The SOC sample uses Rate SO.
+- Portrait feather slider (0–100%, default 0). Above 0 the frame and white backing are removed so no rectangle shows around the softened photograph; 0 is unchanged.
+- Radial silhouette fade now runs from 100% at the center to 0 at the outer left and right, centered on the ground line: the upper half reaches 0 well above the heads, so the heads stay visible, and the lower half reaches 0 at the bottom of the curtain. The thin hairlines at the left and right ends of the curtain are removed.
+- Print tip: removed from the keepsake PDF and shown beside the Print / Save PDF button in the builder.
+- SOC sample: “USN” removed after the name.
+- Page 2: “A note on military decorations” now comes between the map and key and the Narrative, so the note and the Narrative sit together on page 2.
 
 ## v3h 12/26
 

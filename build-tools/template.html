@@ -100,13 +100,13 @@ main{flex:1;display:flex;flex-direction:column;background:#090d16;min-width:0}
 .p2head{text-align:center;border-bottom:2px solid #b8933e;padding-bottom:8px;margin-bottom:12px}
 .p2head h2{font-family:'EB Garamond',Georgia,serif;font-size:18pt;font-weight:600;letter-spacing:.3px;color:#1b2432}
 .p2head div{font-size:12pt;font-style:italic;color:#475569}
-.mapwrap{display:grid;grid-template-columns:3.3in 1fr;gap:.22in;align-items:start;margin-bottom:.18in;break-inside:avoid}
+.mapwrap{display:grid;grid-template-columns:2.75in 1fr;gap:.22in;align-items:start;margin-bottom:.18in;break-inside:avoid}
 .mapbox{border:1px solid #d6c7a1;background:#fbfaf6}.mapbox svg{display:block;width:100%;height:auto}
 .key{font-family:Inter,Arial,sans-serif;font-size:9pt;column-count:2;column-gap:.15in;line-height:1.4}
 .key a{display:flex;gap:4px;color:#1b2432;text-decoration:none;break-inside:avoid;margin-bottom:2px}
 .key b,.num{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;border-radius:8px;background:#1b2432;color:#f3dc8d;font-size:8pt;font-weight:700;padding:0 3px;flex:0 0 auto;font-family:Inter,Arial,sans-serif}
 .keytitle{font-family:Cinzel,Georgia,serif;font-size:11pt;color:#7a5d1f;margin-bottom:4px;column-span:all}
-.summary{margin:.03in 0 .04in;padding:.05in .2in;border-top:1px solid #d8cdb4;border-bottom:1px solid #d8cdb4;font-family:'EB Garamond',Georgia,serif;font-size:12pt;line-height:1.45;color:#1b2432}.summary h3{font-family:Cinzel,Georgia,serif;font-size:13pt;letter-spacing:1.5px;text-align:center;margin:0 0 3px;color:#5c4415}.summary p{margin:0 0 6px;text-align:left}.summary p:last-child{margin:0}
+.summary{break-inside:avoid;page-break-inside:avoid;margin:.03in 0 .04in;padding:.05in .2in;border-top:1px solid #d8cdb4;border-bottom:1px solid #d8cdb4;font-family:'EB Garamond',Georgia,serif;font-size:12pt;line-height:1.45;color:#1b2432}.summary h3{font-family:Cinzel,Georgia,serif;font-size:13pt;letter-spacing:1.5px;text-align:center;margin:0 0 3px;color:#5c4415}.summary p{margin:0 0 6px;text-align:left}.summary p:last-child{margin:0}
 .steward{margin:.02in 0 .16in;padding:.09in .24in;border-top:1px solid #c9a227;border-bottom:1px solid #c9a227;background:#fbf7ee;font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:11pt;line-height:1.42;color:#3d3424;text-align:center;break-inside:avoid;page-break-inside:avoid}.steward b{font-style:italic;font-weight:600;color:#5c4415}
 .exps{display:flex;flex-direction:column;gap:7px}
 .exp{border:1px solid #e3d8bd;border-left:4px solid #b8933e;border-radius:4px;padding:6px 9px;break-inside:avoid;page-break-inside:avoid;background:#fffdf8}
@@ -620,10 +620,12 @@ function bevelDevice(shape,tone,sw,depth){const id='bv'+(++BEVEL_SEQ),dx=(BEVEL_
   +'<mask id="'+id+'S"'+box+'><rect x="-20" y="-20" width="240" height="140" fill="#000"/>'+paint('#fff')+'<g transform="translate('+dx+' '+dy+')">'+paint('#000')+'</g></mask>';
  return paint(tone.base)+'<g mask="url(#'+id+'L)">'+paint(tone.light)+'</g><g mask="url(#'+id+'S)">'+paint(tone.shadow)+'</g>'+(sw?'<g fill="none" stroke="'+tone.edge+'" stroke-width="'+sw+'" stroke-linejoin="round">'+shape(null,'')+'</g>':'');}
 /* Military block E with flat bevel facets. */
-function blockE(cx,cy,h){const [lt,dk,edge]=METAL.silver;const w=h*0.68,t=h*0.21,x=cx-w/2,y=cy-h/2,m=cy-t/2,mw=w*0.82;
+function blockE(cx,cy,h){const w=h*0.68,t=h*0.21,x=cx-w/2,y=cy-h/2,m=cy-t/2,mw=w*0.82;
  const v=[[x,y],[x+w,y],[x+w,y+t],[x+t*1.15,y+t],[x+t*1.15,m],[x+mw,m],[x+mw,m+t],[x+t*1.15,m+t],[x+t*1.15,y+h-t],[x+w,y+h-t],[x+w,y+h],[x,y+h]];
- const b=h*0.055,bar=(x1,y1,x2)=>poly([[x1,y1],[x2,y1],[x2-b,y1-b],[x1+b,y1-b]],dk);
- return poly(v,"#d5dae1",' stroke="'+edge+'" stroke-width="1.5" stroke-linejoin="miter"')+poly([[x,y],[x+w,y],[x+w-b,y+b],[x+b,y+b],[x+b,y+h-b],[x,y+h]],lt)+bar(x,y+h,x+w)+bar(x+t*1.15,y+t,x+w)+bar(x+t*1.15,m+t,x+mw);}
+ const d="M"+pts(v)+"Z";
+ /* Same flat top-left bevel as the Battle/Expert E, scaled with the letter (depth 1.6 at the Expert E height). */
+ const shape=(fill)=>'<path d="'+d+'"'+(fill?' fill="'+fill+'"':' fill="none"')+'/>';
+ return bevelDevice(shape,LETTER_TONE.silver,(0.8*h/EXPERT_E_H).toFixed(2),1.6*h/EXPERT_E_H);}
 /* Battle E and Expert E from sergioSHKLR/awards@11589-manifests (01-raw-svgs/battle_e.svg, expert-E.svg).
    Only the letter outline is kept: the source gradients/defs are dropped and the letter is drawn as flat silver with a dark edge,
    so repeated devices on one plate cannot collide on gradient ids. Sizes are true proportions of the 3/8 in ribbon height:
@@ -635,7 +637,8 @@ function awardsE(kind,cx,cy,h){const E=kind==="expert"?E_EXPERT:E_BATTLE;const k
  const tx=cx-(E.x+E.w/2)*k,ty=cy-(E.y+E.h/2)*k;
  const tr=' transform="translate('+tx.toFixed(3)+' '+ty.toFixed(3)+') scale('+k.toFixed(5)+')"';
  const shape=(fill)=>'<path d="'+E.d+'"'+tr+(fill?' fill="'+fill+'"':' fill="none"')+'/>';
- return bevelDevice(shape,LETTER_TONE.silver,(0.8/k).toFixed(2),1.6/k);}
+ /* depth is in ribbon units: the shift is applied outside the path's own scale(k) transform. */
+ return bevelDevice(shape,LETTER_TONE.silver,(0.8/k).toFixed(2),1.6);}
 /* Silver wreathed E (fourth and later Battle "E" awards): two laurel branches tied at the foot, the E over them. */
 function wreathE(cx,cy){const [lt,dk,edge]=METAL.silver;const R=13.6;let o='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+edge+'" stroke-width="3.6" />';
  o+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+dk+'" stroke-width="2.2"/>';
@@ -676,10 +679,23 @@ function ribbonStarsSVG(col){const ux=RW/1.375,uy=RH/0.375,r=(7/64)/2;const pos=
  return pos.map(([dx,dy])=>{const cx=RW/2+dx*ux,cy=RH/2+dy*uy;let d="";for(let i=0;i<10;i++){const rr=i%2?r*0.382:r,ang=-Math.PI/2+i*Math.PI/5;d+=(i?"L":"M")+(cx+rr*Math.cos(ang)*ux).toFixed(2)+" "+(cy+rr*Math.sin(ang)*uy).toFixed(2);}return '<path d="'+d+'Z" fill="'+col+'"/>';}).join("");}
 /* Ribbon edges: no dark outline (Sergio). A ribbon whose outer stripes are white or near-white would disappear on the white page,
    so only those get a hairline in light gray. Ribbons stay flat. */
-function ribbonEdgeSVG(a){const {mode,arr}=parseStripes(a.st);if(mode==="H"||!arr.length)return "";
+function ribbonEdgeSVG(a){const {mode,arr}=parseStripes(a.st);if(!arr.length)return "";
  const lum=h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;};
- const pale=lum(arr[0][0])>0.86&&lum(arr[arr.length-1][0])>0.86;
- return pale?'<rect x="0.2" y="0.2" width="'+(RW-0.4)+'" height="'+(RH-0.4)+'" fill="none" stroke="#c4c4c4" stroke-width="0.4"/>':"";}
+ const pale=c=>lum(c)>0.86,tot=arr.reduce((t,x)=>t+x[1],0)||1;
+ const st=' fill="none" stroke="#c4c4c4" stroke-width="0.4"',i=0.2;
+ let d="";
+ if(mode==="H"){
+  /* Horizontal stripes: a white top or bottom stripe makes the top/bottom edge and the ends of that stripe white. */
+  const h0=arr[0][1]/tot*RH,h1=arr[arr.length-1][1]/tot*RH;
+  if(pale(arr[0][0]))d+='M'+i+' '+i+'H'+(RW-i)+'M'+i+' '+i+'V'+h0.toFixed(2)+'M'+(RW-i)+' '+i+'V'+h0.toFixed(2);
+  if(pale(arr[arr.length-1][0]))d+='M'+i+' '+(RH-i)+'H'+(RW-i)+'M'+i+' '+(RH-h1).toFixed(2)+'V'+(RH-i)+'M'+(RW-i)+' '+(RH-h1).toFixed(2)+'V'+(RH-i);
+ }else{
+  /* Vertical stripes: each white outer stripe gets the hairline on its outer side and on its share of the top and bottom edges. */
+  const w0=arr[0][1]/tot*RW,w1=arr[arr.length-1][1]/tot*RW;
+  if(pale(arr[0][0]))d+='M'+i+' '+i+'V'+(RH-i)+'M'+i+' '+i+'H'+w0.toFixed(2)+'M'+i+' '+(RH-i)+'H'+w0.toFixed(2);
+  if(arr.length>1&&pale(arr[arr.length-1][0]))d+='M'+(RW-i)+' '+i+'V'+(RH-i)+'M'+(RW-w1).toFixed(2)+' '+i+'H'+(RW-i)+'M'+(RW-w1).toFixed(2)+' '+(RH-i)+'H'+(RW-i);
+ }
+ return d?'<path d="'+d+'"'+st+'/>':"";}
 function ribbonInner(a,dev){let s;
  if(a.pending){s='<rect width="'+RW+'" height="'+RH+'" fill="#d9dde3"/><path d="M0 '+RH+'L'+RW+' 0" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="8 6"/><rect x="0.25" y="0.25" width="'+(RW-0.5)+'" height="'+(RH-0.5)+'" fill="none" stroke="#7b8794" stroke-width="0.5"/>'; }
  else s=a.repo&&ASSETS.ribbons[a.id]?ASSETS.ribbons[a.id]:stripesSVG(a)+ribbonEdgeSVG(a);
@@ -1046,14 +1062,25 @@ function silFadeDefs(sil,x,y,w,h,yTop,yBot,mb){
  const mode=silFadeMode();
  if(mode==="none")return d;
  if(mode==="radial"){
-  /* One ellipse over the visible silhouette band and the curtain below it, between the side rails.
-     Both layers share this mask. Full strength at the center, smoothly reaching zero at the outer ellipse. */
+  /* Centered on the ground line. Upper half: vertical radius twice the distance from the ground line to the top of the band,
+     so the heads keep most of their strength and the fade reaches 0 well above them. Lower half: reaches 0 at the bottom of the curtain.
+     Both halves use the same horizontal radius (0 at the outer left and right) and the same stops, so they meet at the ground line. */
   const left=mb?Math.max(x,mb[0]):x,right=mb?Math.min(x+w,mb[0]+mb[2]):x+w;
   const top=Math.max(yTop,mb?mb[1]:yTop),bottom=Math.max(yBot,top+1);
-  const cx=(left+right)/2,cy=(top+bottom)/2,rx=Math.max(1,(right-left)/2),ry=Math.max(1,(bottom-top)/2);
+  const cx=(left+right)/2,rx=Math.max(1,(right-left)/2);
+  const gy=Math.min(bottom-1,Math.max(top+1,silGroundY(sil,x,y,w,h)));
+  const ryUp=Math.max(1,2*(gy-y)),ryDn=Math.max(1,bottom-gy);
   let stops="";
-  for(let i=0;i<=20;i++){const t=i/20,a=(1+Math.cos(Math.PI*t))/2;stops+='<stop offset="'+t.toFixed(2)+'" stop-color="#ffffff" stop-opacity="'+a.toFixed(4)+'"/>';}
-  d+='<radialGradient id="silFadeGrad'+SIL_SFX+'" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" color-interpolation="sRGB" gradientTransform="translate('+cx.toFixed(1)+' '+cy.toFixed(1)+') scale('+rx.toFixed(1)+' '+ry.toFixed(1)+')">'+stops+'</radialGradient>';
+  for(let i=0;i<=20;i++){const t=i/20,al=(1+Math.cos(Math.PI*t))/2;stops+='<stop offset="'+t.toFixed(2)+'" stop-color="#ffffff" stop-opacity="'+al.toFixed(4)+'"/>';}
+  const grad=(id,ry)=>'<radialGradient id="'+id+'" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" color-interpolation="sRGB" gradientTransform="translate('+cx.toFixed(1)+' '+gy.toFixed(1)+') scale('+rx.toFixed(1)+' '+ry.toFixed(1)+')">'+stops+'</radialGradient>';
+  d+=grad("silFadeGradU"+SIL_SFX,ryUp)+grad("silFadeGradD"+SIL_SFX,ryDn);
+  const MR=mb||[x,y,w,h];
+  /* The mask is inset by 1.5 units at the left and right so the curtain's straight side edges never show as hairlines in the PDF. */
+  const ix=1.5,mx0=MR[0]+ix,mw0=Math.max(1,MR[2]-2*ix),mTopR=MR[1],mBotR=MR[1]+MR[3];
+  d+='<mask id="silFade'+SIL_SFX+'" maskUnits="userSpaceOnUse" x="'+MR[0].toFixed(1)+'" y="'+MR[1].toFixed(1)+'" width="'+MR[2].toFixed(1)+'" height="'+MR[3].toFixed(1)+'" mask-type="luminance">'
+   +'<rect x="'+mx0.toFixed(1)+'" y="'+mTopR.toFixed(1)+'" width="'+mw0.toFixed(1)+'" height="'+(gy+0.5-mTopR).toFixed(1)+'" fill="url(#silFadeGradU'+SIL_SFX+')"/>'
+   +'<rect x="'+mx0.toFixed(1)+'" y="'+(gy-0.5).toFixed(1)+'" width="'+mw0.toFixed(1)+'" height="'+(mBotR-gy+0.5).toFixed(1)+'" fill="url(#silFadeGradD'+SIL_SFX+')"/></mask>';
+  return d;
  }else{
   /* Linear fade at S.silAngle (CSS angle convention): 180° top→bottom (the original vertical fade from yTop to yBot),
      0° bottom→top, 90° left→right, 270° right→left. The gradient line runs through the center of the fade box
@@ -1064,7 +1091,8 @@ function silFadeDefs(sil,x,y,w,h,yTop,yBot,mb){
   d+='<linearGradient id="silFadeGrad'+SIL_SFX+'" gradientUnits="userSpaceOnUse" x1="0" y1="'+yTop.toFixed(1)+'" x2="0" y2="'+yB.toFixed(1)+'"><stop offset="0" stop-color="'+(up?'#000000':'#ffffff')+'" stop-opacity="'+(up?'0':'1')+'"/><stop offset="1" stop-color="'+(up?'#ffffff':'#000000')+'" stop-opacity="'+(up?'1':'0')+'"/></linearGradient>';
  }
  const MR=mb||[x,y,w,h];
- d+='<mask id="silFade'+SIL_SFX+'" maskUnits="userSpaceOnUse" x="'+MR[0].toFixed(1)+'" y="'+MR[1].toFixed(1)+'" width="'+MR[2].toFixed(1)+'" height="'+MR[3].toFixed(1)+'" mask-type="luminance"><rect x="'+MR[0].toFixed(1)+'" y="'+MR[1].toFixed(1)+'" width="'+MR[2].toFixed(1)+'" height="'+MR[3].toFixed(1)+'" fill="url(#silFadeGrad'+SIL_SFX+')"/></mask>';
+ /* Inset 1.5 units at the left and right: the curtain rectangle's side edges coincide with the clip edge and showed as thin hairlines in the PDF. */
+ d+='<mask id="silFade'+SIL_SFX+'" maskUnits="userSpaceOnUse" x="'+MR[0].toFixed(1)+'" y="'+MR[1].toFixed(1)+'" width="'+MR[2].toFixed(1)+'" height="'+MR[3].toFixed(1)+'" mask-type="luminance"><rect x="'+(MR[0]+1.5).toFixed(1)+'" y="'+MR[1].toFixed(1)+'" width="'+Math.max(1,MR[2]-3).toFixed(1)+'" height="'+MR[3].toFixed(1)+'" fill="url(#silFadeGrad'+SIL_SFX+')"/></mask>';
  return d;}
 /* Curtain (restored from v3d, shortened per Sergio 28 Dec 2026): a panel in the silhouette's charcoal running from the silhouette
    ground line down to the bottom edge of the portrait (curtainBot), never below it. It shares the silhouette's fade mask, so every
@@ -1278,7 +1306,7 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
  clips+='<clipPath id="cPhoto"><rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'"/></clipPath>';
  const feather=hasP&&photoFeather()>0;
  if(!feather)s+='<rect x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'" fill="#ffffff"/>';
- else if(photoFrameAlpha()>0)s+='<rect class="photoBacking" x="'+px0.toFixed(1)+'" y="'+py0.toFixed(1)+'" width="'+pw.toFixed(1)+'" height="'+ph.toFixed(1)+'" fill="#ffffff" opacity="'+photoFrameAlpha().toFixed(3)+'"/>';
+ /* Feather above 0: no white backing and no frame, so no fading rectangle shows around the softened photograph. */
  if(hasP){const L=photoLayout(pw,ph,par);
   const FB={x:px0,y:py0,w:pw,h:ph};
   if(feather)PHOTOFRAME.featherBase=FB;
@@ -1288,7 +1316,6 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
  else if(S.guides)s+=T(px0+pw/2,py0+ph*0.52,"Photograph (optional)",{size:k(11)*TS,fam:F_SANS,w:500,fill:"#9a9a9a"})+T(px0+pw/2,py0+ph*0.52+k(15)*TS,"2 × 3 in",{size:k(9)*TS,fam:F_SANS,w:500,fill:"#9a9a9a"});
  const pf=rectO(px0,py0,pw,ph,"none","photoFrame");
  if(!feather)s+=pf;
- else if(photoFrameAlpha()>0)s+=pf.replace("/>",' opacity="'+photoFrameAlpha().toFixed(3)+'"/>');
  reg("photo","Portrait",px0,py0,pw,ph,"center");
  bandEnd("portrait",mPort,-150,150);
  /* ---- name and dates ---- */
@@ -1846,8 +1873,8 @@ function syncPrintFoot(){let el=document.getElementById("printFootStyle");if(!el
 function renderPage2(){const p2=$("page-2");
  let h='<div id="page-2-top" class="p2head"><h2>'+esc(S.p2title||"Understanding This Shadowbox")+'</h2><div>'+esc(p2Sub())+'</div></div>';
  h+='<div class="mapwrap"><a class="mapbox p1back" id="mapbox" href="#page-1-plate"></a><div class="key"><div class="keytitle">Key to the plate</div>'+REGIONS.map(r=>'<a href="#exp-'+r.num+'"><b>'+r.num+'</b><span>'+esc(r.title)+'</span></a>').join("")+'</div></div>';
-  {const np=narrativeParas();if(np.length)h+='<div class="summary" id="p2-narrative"><h3>Narrative</h3>'+np.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';}
   h+='<div class="steward"><b>A note on military decorations:</b> Service members do not “win” military awards. They are recipients of them—and stewards of the duty, sacrifice, value, and meaning each decoration represents. Awards may be domestic, from the United States, or foreign, conferred by an allied nation. They fall into distinct kinds: personal (individual) decorations for valor or bravery, wounds in action, meritorious service, or sustained good conduct and competence; unit (group) awards earned collectively by a command; and campaign or service medals recognizing honorable service in a specific conflict, expedition, or theater—alongside qualification badges, which recognize mastered combat or technical skill. Small metal devices pinned to a ribbon—such as stars, oak leaf clusters, numerals, palms, or a “V”—denote further awards of the same decoration or an added distinction, such as combat valor or service in a particular campaign. Badge insignia, worn above or below the ribbons, such as jump wings or the Combat Infantryman Badge, recognize specialized skills earned through training or proven in combat.</div>';
+  {const np=narrativeParas();if(np.length)h+='<div class="summary" id="p2-narrative"><h3>Narrative</h3>'+np.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';}
   h+='<div class="exps">'+REGIONS.map(r=>'<div class="exp" id="exp-'+r.num+'"><h3><a class="p1back" href="#page-1-plate"><span class="num">'+r.num+'</span>'+esc(r.title)+'</a><a class="back" href="#page-1-plate">← Back</a></h3><p>'+esc(noteFor(r))+'</p></div>').join("")+'</div>';
  h+=notesFoot();
  p2.innerHTML=h;$("mapbox").appendChild(cloneForMap());}
