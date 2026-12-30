@@ -200,6 +200,7 @@ details.group[hidden]{display:none!important}
 <details class="group"><summary>Rank insignia</summary><div class="gbody">
 <div class="toolbadge" data-tool="nametag"></div>
 <label>Pay grade (Blocks 4a/4b)<select id="gradeSel"></select></label>
+<label id="rateField" hidden>Rate<select id="rateSel"></select></label>
 <div class="hint" id="rankStatus"></div>
 <label>Your own rank art (optional)<input type="file" id="rankFile" accept="image/*"></label>
 </div></details>
@@ -388,9 +389,9 @@ function updateHeadingUI(){const a=$("remembranceTextIn"),b=$("plateTitleIn");if
    so the in-document anchors (#exp-N, #page-1-plate) keep working. A "#flag=0&..." style hash is also read on load. */
 const HEADING_URL_KEYS=["flagOn","remembranceOn","remembranceText","plateTitle"];
 function headingParamsFrom(str){const q=new URLSearchParams(str),o={};if(q.has("flag"))o.flagOn=q.get("flag")!=="0";if(q.has("remembrance"))o.remembranceOn=q.get("remembrance")!=="0";
- if(q.has("remembranceText"))o.remembranceText=q.get("remembranceText");if(q.has("plateTitle"))o.plateTitle=q.get("plateTitle");return o;}
-function applyHeadingURL(){try{let o=headingParamsFrom(location.search.replace(/^\?/,""));const h=location.hash.replace(/^#/,"");if(h.includes("=")&&!document.getElementById(h))Object.assign(o,headingParamsFrom(h));
-  if(Object.keys(o).length){Object.assign(S,o);syncInputs();render();}}catch(e){}}
+ if(q.has("remembranceText"))o.remembranceText=q.get("remembranceText");if(q.has("plateTitle"))o.plateTitle=q.get("plateTitle");if(q.has("rate")&&validRate(q.get("rate")))o.rate=q.get("rate");return o;}
+function applyHeadingURL(){rateURLReady=true;try{let o=headingParamsFrom(location.search.replace(/^\?/,""));const h=location.hash.replace(/^#/,"");if(h.includes("=")&&!document.getElementById(h))Object.assign(o,headingParamsFrom(h));
+  if(Object.keys(o).length){Object.assign(S,o);syncInputs();render();}writeRateURL();}catch(e){}}
 function writeHeadingURL(){try{if(!/^https?:$/.test(location.protocol))return;const u=new URL(location.href);
   const set=(k,v,d)=>{if(v===d)u.searchParams.delete(k);else u.searchParams.set(k,v);};
   set("flag",S.flagOn===false?"0":"1","1");set("remembrance",S.remembranceOn===false?"0":"1","1");
@@ -1020,9 +1021,28 @@ function rankInkImage(art,cx,cy,maxW,maxH){const b=art.ink,fw=b[2]-b[0],fh=b[3]-
  const Wi=cw/fw,Hh=ch/fh,ix=cx-(b[0]+b[2])/2*Wi,iy=cy-(b[1]+b[3])/2*Hh;
  return {svg:'<image class="rankArt rankOfficer" href="'+art.src+'" x="'+ix.toFixed(2)+'" y="'+iy.toFixed(2)+'" width="'+Wi.toFixed(2)+'" height="'+Hh.toFixed(2)+'" preserveAspectRatio="none"/>',x:cx-cw/2,y:cy-ch/2,w:cw,h:ch};}
 function officerInkArt(art){return !!(art&&art.src&&art.ink&&!art.box&&!art.custom&&officerRank());}
-function chiefETBadge(){const I=(typeof ASSETS!=='undefined'&&ASSETS.insignia)||{};return (S.branch==='NAVY'&&payGradeKey()==='E-7'&&isET()&&I.chiefET)||null;}
+const NAVY_RATES=(typeof ASSETS!=='undefined'&&ASSETS.rates)||[];
+function rateAvailable(){return S.branch==='NAVY'&&['E-4','E-5','E-6','E-7','E-8','E-9'].includes(payGradeKey());}
+function legacyRate(){return S.rate===undefined||S.rate===null;}
+function validRate(v){return v==='none'||NAVY_RATES.some(r=>r.code===v);}
+function activeRate(){
+ if(legacyRate()){if(S.branch!=='NAVY')return null;return NAVY_RATES.find(r=>r.legacyTitle&&new RegExp(r.legacyTitle,'i').test(S.rankTitle||''))||null;}
+ if(!rateAvailable())return null;
+ return NAVY_RATES.find(r=>r.code===S.rate)||null;}
+function rateBadge(){const r=activeRate();return (r&&r.art&&r.art[payGradeKey()])||null;}
+function chiefETBadge(){return rateBadge();}
+function rateName(r){return r.name+' ('+r.code+')';}
+let rateURLReady=false;
+function writeRateURL(){try{if(!rateURLReady||!/^https?:$/.test(location.protocol))return;const u=new URL(location.href);
+ if(!legacyRate()&&validRate(S.rate))u.searchParams.set('rate',S.rate);else u.searchParams.delete('rate');
+ const h=u.hash.replace(/^#/,'');if(h.includes('=')&&!document.getElementById(h)){const q=new URLSearchParams(h);if(q.has('rate')){q.delete('rate');const rest=q.toString();u.hash=rest?'#'+rest:'';}}
+ const next=u.pathname+u.search+u.hash;if(next!==location.pathname+location.search+location.hash)history.replaceState(history.state,'',next);
+ }catch(e){}}
+function updateRateUI(){const el=$('rateSel');$('rateField').hidden=!rateAvailable();
+ if(!el.options.length)el.innerHTML='<option value="none">None (plain rank)</option>'+NAVY_RATES.map(r=>'<option value="'+esc(r.code)+'">'+esc(r.code+' — '+r.name)+'</option>').join('');
+ const r=activeRate();el.value=r?r.code:'none';}
 function dressLayout(){return ["warfare1","warfare2","warfare3"].some(q=>S.slots[q]&&S.slots[q].src);}
-function rankArt(){const CB=chiefETBadge();if(CB&&!customRank())return {src:CB.src,ar:CB.ar,box:CB.box,chiefET:true};if(customRank()){const g=S.slots.collar;return {src:g.src,ar:g.ar||1,custom:true};}
+function rankArt(){if(customRank()){const g=S.slots.collar;return {src:g.src,ar:g.ar||1,custom:true};}const CB=rateBadge();if(CB){const a={src:CB.src,ar:CB.ar,rate:activeRate().code};if(CB.box)a.box=CB.box;return a;}
  const path=rankPath();if(!path)return null;const c=RANKCACHE[path];if(!c){loadRank(path);return {pending:true};}return c.src?c:c.failed?null:{pending:true};}
 function rankLabel(){const b=({ARMY:"Army",NAVY:"Navy",USMC:"Marine Corps",USAF:"Air Force",USSF:"Space Force",USCG:"Coast Guard"})[S.branch]||S.branch;return b+" "+payGradeKey();}
 function campaignMatches(){return VENDOR.streamers.filter(m=>S.rack.some(it=>it.id===m.award));}
@@ -1059,7 +1079,12 @@ let streamerSig="";
 function updateRankUI(){const sel=$("gradeSel"),g=payGradeKey(),have=VENDOR.ranks[VENDOR.branchCodes[S.branch]]||{};
  const opts='<option value="">Choose…</option>'+["E","W","O"].map(c=>'<optgroup label="'+({E:"Enlisted",W:"Warrant",O:"Officer"})[c]+'">'+Object.keys(have).filter(k=>k[0]===c).map(k=>'<option value="'+k+'">'+k+'</option>').join("")+'</optgroup>').join("");
  if(sel.dataset.br!==S.branch){sel.innerHTML=opts;sel.dataset.br=S.branch;}sel.value=have[g]?g:"";
+ updateRateUI();writeRateURL();
  $("rankStatus").textContent=customRank()?"Showing your own rank art.":!g?"No pay grade yet.":!have[g]?"No "+rankLabel()+" insignia on file. Upload your own art.":"Automatic: "+rankLabel()+" insignia.";
+ {const R=activeRate(),RB=rateBadge();if(R&&rateAvailable()){
+  if(customRank())$("rankStatus").textContent="Showing your own rank art. It takes priority over the selected rate, "+rateName(R)+".";
+  else if(RB)$("rankStatus").textContent="Showing "+rankLabel()+" rating badge: "+rateName(R)+".";
+  else if(!legacyRate())$("rankStatus").textContent="The "+rateName(R)+" badge for "+g+" isn't drawn yet. "+(have[g]?"Showing the plain "+rankLabel()+" insignia.":"No "+rankLabel()+" insignia on file. Upload your own art.");}}
  const found=campaignMatches(),sig=JSON.stringify([found.map(m=>[m.award,streamerCount(m.award)]),S.streamerOff,S.streamerText]);if(sig===streamerSig)return;streamerSig=sig;
  const host=$("streamerUI");host.innerHTML=found.length?found.map(m=>{const p=StreamerCore.listPresets().find(x=>x.id===m.preset),n=streamerCount(m.award);
   let h='<label class="chk"><input type="checkbox" data-st="'+m.award+'" '+((S.streamerOff||{})[m.award]?"":"checked")+'> '+esc(m.keyword)+(n>1?" ("+n+" streamers, one per campaign star)":"")+'</label>';
@@ -1068,6 +1093,7 @@ function updateRankUI(){const sel=$("gradeSel"),g=payGradeKey(),have=VENDOR.rank
  host.querySelectorAll("[data-st]").forEach(el=>el.onchange=()=>{S.streamerOff=Object.assign({},S.streamerOff,{[el.dataset.st]:!el.checked});render();});
  host.querySelectorAll("[data-sw]").forEach(el=>el.onchange=()=>{S.streamerText=Object.assign({},S.streamerText,{[el.dataset.sw]:el.value});render();});}
 $("gradeSel").onchange=e=>{S.payGrade=e.target.value;if(!e.target.value)S.corps="enlisted";syncInputs();render();};
+$("rateSel").onchange=e=>{const v=e.target.value;if(validRate(v)){S.rate=v;render();}};
 $("rankFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{loadSlotImage("collar",ev.target.result).then(()=>{buildSlots();render();});};rd.readAsDataURL(f);});
 
 
@@ -1508,9 +1534,18 @@ let COMPACTUSED=false,ROWPLAN=null,ROWFORCE="",STAGE_PREV=0,RIGHTMODE="stack",RI
 
 /* ---------- explanations ---------- */
 function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map(([k,v])=>(k==="battleE"&&v>=4?"1 wreathed":v)+" "+DEVMEAN[k]);return parts.length?"Devices: "+parts.join("; ")+".":"";}
+function rateRankText(own,n){const R=activeRate(),RB=rateBadge(),sl=S.slots;
+ if(own&&n)return n;
+ if(!own&&RB&&sl.collar.rateNote&&sl.collar.rateNote.rate===R.code&&sl.collar.rateNote.grade===payGradeKey()&&sl.collar.note)return sl.collar.note;
+ let t=(!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":"")||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+". "+(own?"The artwork was supplied by the family.":"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade."));
+ if(R){t+=" A rate is an enlisted Sailor's job specialty; the rate for this plate is "+rateName(R)+".";
+  if(!own){if(RB){if(RB.explanation)t+=" "+RB.explanation;}else t+=" The plain rank insignia is shown, without this rating mark.";}}
+ return t;}
 function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.key;const who=S.name.trim()||"the service member";
  if(k==="rightcol")return "The column to the right of the ribbons is reserved for warfare devices, the rating badge and specialty or qualification pins. None has been supplied for this plate.";
- if(k==="rank"){const own=customRank(),n=own&&sl.collar.note;return (!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":n)||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+". "+(own?"The artwork was supplied by the family.":"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade.")+(chiefETBadge()?" The Electronics Technician (ET) rating mark, in the eagle's silver, sits in the rating-mark space between the rocker and the chevrons, under the eagle.":""));}
+ if(k==="rank"){const own=customRank(),n=own&&sl.collar.note;
+  if(legacyRate())return (!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":n)||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+". "+(own?"The artwork was supplied by the family.":"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade.")+(chiefETBadge()?" The Electronics Technician (ET) rating mark, in the eagle's silver, sits in the rating-mark space between the rocker and the chevrons, under the eagle.":""));
+  return rateRankText(own,n);}
  if(k.startsWith("st-")){const m=(S.kyleSample&&r.streamer)||activeStreamers()[+k.slice(3)];if(!m)return "";
   if(S.kyleSample&&m.award==="icm"){const phases={"LIBERATION OF IRAQ":["Liberation of Iraq","19 March to 1 May 2003"],"IRAQI GOVERNANCE":["Iraqi Governance","29 June 2004 to 15 December 2005"],"NATIONAL RESOLUTION":["National Resolution","16 December 2005 to 9 January 2007"],"IRAQI SURGE":["Iraqi Surge","10 January 2007 to 31 December 2008"]};
    const selected=String((S.streamerText||{})[m.key||m.award]||"").trim(),ph=Object.prototype.hasOwnProperty.call(phases,selected)?phases[selected]:null;
@@ -1821,7 +1856,7 @@ function gradeInfo(){const g=(S.payGrade||"").toUpperCase().replace(/[^A-Z0-9]/g
   else if(/sergeant|petty officer|chief|specialist|corporal|private|airman|seaman|fireman|master|lance|gunnery/.test(tt))cls="E";
   else if(/ensign|lieutenant|commander|captain|admiral|major|colonel|general|\blt\b|\bltjg\b|\bcdr\b|\bcapt\b/.test(tt))cls="O";}
  return {cls,n,g};}
-function isET(){return /electronics technician|\bET(?:[123]|C|CS|CM)?\b/i.test(S.rankTitle||"");}
+function isET(){if(!legacyRate())return !!activeRate()&&activeRate().code==="ET";return /electronics technician|\bET(?:[123]|C|CS|CM)?\b/i.test(S.rankTitle||"");}
 function ngcmCount(){const it=S.rack.find(r=>r.id==="ngcm");return it&&AW.ngcm?awardCount(AW.ngcm,it.dev||{}):0;}
 /* rank display: sleeve badge for enlisted by default, collar device for officers/warrants; manual override */
 const SLEEVE_BRANCH={NAVY:"usn",ARMY:"usa",USMC:"usmc",USAF:"usaf",USCG:"uscg",USSF:"ussf"};
@@ -1967,7 +2002,7 @@ const SAMPLE_LOADERS={
  kyle:async()=>{const R=(ASSETS.samples||{}).kyle;if(!R||!R.state)throw new Error("SOC sample data is missing");
   loadJSONText(JSON.stringify({state:R.state}));
   const put=(k,img)=>{const g=S.slots[k];if(!g||!img||!img.src)return;g.src=img.src;if(img.ar)g.ar=img.ar;};
-  put("photo",R.photo);put("collar",R.rank);if(S.slots.collar)S.slots.collar.preset=false;put("warfare1",R.trident);
+  put("photo",R.photo);put("warfare1",R.trident);
   syncInputs();buildChart();render();}
 };
 let sampleBaseline=JSON.stringify(blankState()),currentSampleId="";

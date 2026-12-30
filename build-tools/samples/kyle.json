@@ -121,7 +121,11 @@
     "lock": true,
     "ar": 0.6820186183243508,
     "note": "Chief Petty Officer (E-7) rating badge of a Special Warfare Operator, shown on a black cloth backing. The eagle is silver; the three chevrons and the rocker (arc) above them are scarlet, the standard color, because gold chevrons require 12 years of continuous good conduct, and this record shows ten years, eight months and twenty-five days of service. In the rating-mark space between the rocker and the chevrons is the SO (Special Warfare Operator) rating mark: an anchor crossed by a flintlock pistol and a trident. ",
-    "preset": false
+    "preset": false,
+    "rateNote": {
+     "rate": "SO",
+     "grade": "E-7"
+    }
    },
    "rating": {
     "src": "",
@@ -305,6 +309,7 @@
   "hdrWidthAuto": true,
   "hdrWidth": 7,
   "payGrade": "E-7",
+  "rate": "SO",
   "specCount": "2",
   "schools": "5",
   "qrUrl": "zs",

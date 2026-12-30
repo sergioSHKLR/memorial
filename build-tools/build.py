@@ -161,10 +161,10 @@ for r in catalog['records']:
         cat=r['category'].lower()
         cat=catalog_category_map.get(cat,catalog_category_map.get(cat.replace(' medals',''), 'campaign'))
         award_cats['awards'][r['id']]={'cat':cat,'stars':'repeat' if r['recipe_status']=='available' else 'none'}
-# Decorations-band insignia (assets/insignia): ESWS and EXW pins, and the Navy E-7 Chief badge with the ET rating mark.
+# Decorations-band insignia (assets/insignia): ESWS and EXW pins.
 insignia={}
 _ID=os.path.join(ASSET_DIR,'insignia')
-for _k,_f in {'esws':'esws.svg','exw':'exw.svg','chiefET':'usn-e7-et.svg'}.items():
+for _k,_f in {'esws':'esws.svg','exw':'exw.svg'}.items():
     _fp=os.path.join(_ID,_f)
     if os.path.isfile(_fp):
         try:
@@ -184,6 +184,43 @@ for _k,_f in {'cib':'cib.png','mpb':'mpb.png','vnjw':'vnjw.png','sfCrest':'sf-cr
     if os.path.isfile(_fp):
         _im=_PI.open(_fp)
         badges[_k]={'src':uri(_fp),'ar':_im.width/_im.height}
+# Navy rates. To add a rate, add one entry here with finished art for each pay grade it exists for.
+# File paths are relative to assets/. fit="ink" fits the visible artwork; fit="full" places the whole canvas.
+NAVY_RATES=[
+ {'code':'ET','name':'Electronics Technician',
+  'legacyTitle':r'electronics technician|\bET(?:[123]|C|CS|CM)?\b',
+  'art':{'E-7':{'file':'insignia/usn-e7-et.svg','fit':'ink',
+    'explanation':"The Electronics Technician (ET) rating mark, in the eagle's silver, sits in the rating-mark space between the rocker and the chevrons, under the eagle."}}},
+ {'code':'SO','name':'Special Warfare Operator',
+  'art':{'E-7':{'file':'samples/kyle/cpo-so-rank.webp','fit':'full',
+    'explanation':"The Special Warfare Operator (SO) rating mark, an anchor crossed by a flintlock pistol and a trident, sits in the rating-mark space between the rocker and the chevrons, under the eagle."}}},
+]
+def _load_rate_art(entry):
+ _fp=os.path.join(ASSET_DIR,entry['file'])
+ if not os.path.isfile(_fp):
+  print('rate art missing',entry['file']);return None
+ _ink=entry.get('fit','ink')=='ink'
+ if _fp.lower().endswith('.svg'):
+  if _ink:
+   _im=_PI.open(io.BytesIO(cairosvg.svg2png(url=_fp,output_height=600))).convert('RGBA')
+   _W,_H=_im.size;_ar=_W/_H
+  else:
+   _W,_H=1,1;_ar=ar_svg(_fp);_im=None
+ else:
+  _im=_PI.open(_fp).convert('RGBA');_W,_H=_im.size;_ar=_W/_H
+ _out={'src':uri(_fp),'ar':_ar,'explanation':entry.get('explanation','')}
+ if _ink:
+  _bb=_im.getchannel('A').getbbox()
+  _out['box']=[round(_bb[0]/_W,4),round(_bb[1]/_H,4),round(_bb[2]/_W,4),round(_bb[3]/_H,4)] if _bb else [0,0,1,1]
+ return _out
+rates=[]
+for _r in NAVY_RATES:
+ _entry={k:v for k,v in _r.items() if k!='art'}
+ _entry['art']={}
+ for _g,_a in _r.get('art',{}).items():
+  _loaded=_load_rate_art(_a)
+  if _loaded:_entry['art'][_g]=_loaded
+ rates.append(_entry)
 # Sample records for the "Sample record" picker. SOC Christopher S. Kyle (U.S. Navy): saved builder
 # state (images stripped) plus his supplied raster art, embedded so the sample works offline.
 _kyle_dir=os.path.join(ASSET_DIR,'samples','kyle')
@@ -194,9 +231,8 @@ def _sample_img(p):
     return {'src':uri(p),'ar':_im.width/_im.height}
 samples={'kyle':{'state':_kyle_state,
     'photo':_sample_img(os.path.join(_kyle_dir,'portrait.jpg')),
-    'rank':_sample_img(os.path.join(_kyle_dir,'cpo-so-rank.webp')),
     'trident':_sample_img(os.path.join(_kyle_dir,'seal-trident-gold.webp'))}}
-assets={'samples':samples,'insignia':insignia,'sleeve':sleeve,'awardCats':award_cats,'ribbonCatalog':catalog,'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
+assets={'rates':rates,'samples':samples,'insignia':insignia,'sleeve':sleeve,'awardCats':award_cats,'ribbonCatalog':catalog,'addressForms':json.load(open(os.path.join(HERE,'address-forms.json'))),'collarSizes':json.load(open(os.path.join(HERE,'collar-sizes.json'))),'images':imgs,'seals':seals,'sealTone':sealTone,'sealLine':sealLine,'preset':{'awards':pres},'silhouettes':silhouettes,'flag':flag}
 # Ribbon faux-fabric weave: horizontal grosgrain stripes from assets/ribbons/weave-mask.svg, inlined into every ribbon.
 _wv=open(os.path.join(ASSET_DIR,'ribbons','weave-mask.svg'),encoding='utf-8').read()
 _wvb=[float(v) for v in re.search(r'viewBox="([^"]+)"',_wv).group(1).split()]
