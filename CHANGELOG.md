@@ -1,3 +1,9 @@
+## v3i 12/26
+
+- Gold, bronze and silver stars: the odd/even shading is replaced by real directional light from the top left, 36° above horizontal. Each of the ten facets gets its own flat color from its Lambertian N·L on a dark-to-light ramp for its metal, so the two sides of every point differ and the upper-left facets are lightest. Kyle's gold keeps base #c9a449 and highlight #e6cf85, with a darker shadow #7d5f1c; bronze stays in the dark oak-leaf family (#8a5225 to #3a2009).
+- “V”, oak leaf clusters and “E” devices: simple flat light/shadow bevel under the same top-left light, same silhouettes and sizes. Outlines on these devices are thin and a darker shade of their own metal.
+- Ribbons: the dark outline is removed; ribbons stay flat. Ribbons with white outer stripes (such as the Bronze Star) get a light-gray hairline (#c4c4c4) so they still read on the white page.
+
 ## v3h 12/26
 
 - New “Sample record” drop-down under the sidebar buttons: MSG Roy P. Benavidez · U.S. Army, or SOC Christopher S. Kyle · U.S. Navy. The list is data-driven so later samples (Police, Fire, EMS) can be added.
