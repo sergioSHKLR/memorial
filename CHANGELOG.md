@@ -1,3 +1,8 @@
+## v3j 12/26
+
+- Keepsake footer: the version now shows without its date (“ver. 3j”). The builder header and this changelog keep the month and year.
+- Ribbons: every ribbon now has the same thin medium-gray outline on all sides, so white stripes no longer blend into the page.
+
 ## v3i 12/26
 
 - Gold, bronze and silver stars: the odd/even shading is replaced by real directional light from the top left, 36° above horizontal. Each of the ten facets gets its own flat color from its Lambertian N·L on a dark-to-light ramp for its metal, so the two sides of every point differ and the upper-left facets are lightest. Kyle's gold keeps base #c9a449 and highlight #e6cf85, with a darker shadow #7d5f1c; bronze stays in the dark oak-leaf family (#8a5225 to #3a2009).

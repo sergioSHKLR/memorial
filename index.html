@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Memorial Shadowbox Builder</title>
-<meta name="generator" content="Memorial Shadowbox Builder v3i 12/26"><meta name="application-name" content="Memorial Shadowbox Builder">
+<meta name="generator" content="Memorial Shadowbox Builder v3j 12/26"><meta name="application-name" content="Memorial Shadowbox Builder">
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
@@ -172,7 +172,7 @@ details.group[hidden]{display:none!important}
 </style></head><body class="view-both exp-both">
 <svg id="measure"><text id="mtext">x</text></svg>
 <aside class="sidebar">
-<h1>Memorial Shadowbox Builder <span style="font-size:.7rem;color:#94a3b8" id="appVer">v3i 12/26</span></h1>
+<h1>Memorial Shadowbox Builder <span style="font-size:.7rem;color:#94a3b8" id="appVer">v3j 12/26</span></h1>
 <div class="btnrow"><button id="btnSave">Save JSON</button><button id="btnLoadJson">Load JSON</button><button id="btnBlank">Blank</button><button id="btnPreset">Load sample rack</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div>
 <label class="samplePick" for="samplePick">Sample record<select id="samplePick" aria-label="Sample record"></select></label>
 
@@ -575,7 +575,7 @@ function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("righ
 /* Opening dedication line above the branch name. Change the wording here; it is also editable per plate in the builder. */
 const DEFAULT_TITLE="Proudly Served in the",TITLE_OLD="In Honor of Faithful Service in the",TITLE_MEM="In Memoriam";
 const TRIBUTE_OLD="On behalf of a grateful community, we honor your selfless service to our nation.",TRIBUTE_DEF="On behalf of a grateful community, we honor his/her selfless service to our country.";
-const APP_VERSION="3i 12/26";
+const APP_VERSION="3j 12/26";
 const HEADING_DEFAULTS={flagOn:true,remembranceOn:true,remembranceText:"",plateTitle:""};const REMEMBRANCE_DEF="IN REMEMBRANCE OF";
 const LAYOUT_BANDS=[["flag","Flag"],["header","Header"],["portrait","Portrait"],["silhouette","Silhouette"],["name","Name"],["narrative","Narrative"],["decorations","Decorations"],["footer","Footer"]];
 function blankLayoutY(){const o={};LAYOUT_BANDS.forEach(([id])=>{o[id]=0;});return o;}
@@ -660,7 +660,7 @@ function sponsorFooterBit(){const {name,url}=sponsorFooterParts();
  if(url)return "Sponsored by "+url;
  return S.guides?"Sponsored by **SPONSOR_NAME**":"";}
 /* Footer text without the page count. */
-function unifiedFooterLead(){const ver=String(APP_VERSION).trim().replace(/^v\.?/i,"");return FOOT_DISCLAIMER+". Made with Two Fourteen, ver. "+ver+". Full disclaimers at vet2vet.shklr.org";}
+function unifiedFooterLead(){const ver=String(APP_VERSION).trim().replace(/^v\.?/i,"").split(/\s+/)[0];/* letter version only; the date stays in the builder header and changelog */return FOOT_DISCLAIMER+". Made with Two Fourteen, ver. "+ver+". Full disclaimers at vet2vet.shklr.org";}
 /* Full footer text for a known page number (Page 1 plate and the on-screen notes footer). */
 function unifiedFooterText(pageNo,total){return unifiedFooterLead()+FOOT_SEP+"Page "+pageNo+" of "+total;}
 /* Page 1 plate: full footer (version stamp, sponsor/disclaimer line, page 1 of N, QR) in soft light gray.
@@ -888,28 +888,12 @@ function goldFrameSVG(){const k='gf'+(++GOLD_FRAME_SEQ);const art=GOLD_FRAME.rep
    upper pair 1/32 in above the centre line, lower trio 1/32 in below it (1/16 in between the rows). Flat fill, no stroke. */
 function ribbonStarsSVG(col){const ux=RW/1.375,uy=RH/0.375,r=(7/64)/2;const pos=[[-5/8,1/32],[-5/16,-1/32],[0,1/32],[5/16,-1/32],[5/8,1/32]];
  return pos.map(([dx,dy])=>{const cx=RW/2+dx*ux,cy=RH/2+dy*uy;let d="";for(let i=0;i<10;i++){const rr=i%2?r*0.382:r,ang=-Math.PI/2+i*Math.PI/5;d+=(i?"L":"M")+(cx+rr*Math.cos(ang)*ux).toFixed(2)+" "+(cy+rr*Math.sin(ang)*uy).toFixed(2);}return '<path d="'+d+'Z" fill="'+col+'"/>';}).join("");}
-/* Ribbon edges: no dark outline (Sergio). A ribbon whose outer stripes are white or near-white would disappear on the white page,
-   so only those get a hairline in light gray. Ribbons stay flat. */
-function ribbonEdgeSVG(a){const {mode,arr}=parseStripes(a.st);if(!arr.length)return "";
- const lum=h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;};
- const pale=c=>lum(c)>0.86,tot=arr.reduce((t,x)=>t+x[1],0)||1;
- const st=' fill="none" stroke="#c4c4c4" stroke-width="0.4"',i=0.2;
- let d="";
- if(mode==="H"){
-  /* Horizontal stripes: a white top or bottom stripe makes the top/bottom edge and the ends of that stripe white. */
-  const h0=arr[0][1]/tot*RH,h1=arr[arr.length-1][1]/tot*RH;
-  if(pale(arr[0][0]))d+='M'+i+' '+i+'H'+(RW-i)+'M'+i+' '+i+'V'+h0.toFixed(2)+'M'+(RW-i)+' '+i+'V'+h0.toFixed(2);
-  if(pale(arr[arr.length-1][0]))d+='M'+i+' '+(RH-i)+'H'+(RW-i)+'M'+i+' '+(RH-h1).toFixed(2)+'V'+(RH-i)+'M'+(RW-i)+' '+(RH-h1).toFixed(2)+'V'+(RH-i);
- }else{
-  /* Vertical stripes: each white outer stripe gets the hairline on its outer side and on its share of the top and bottom edges. */
-  const w0=arr[0][1]/tot*RW,w1=arr[arr.length-1][1]/tot*RW;
-  if(pale(arr[0][0]))d+='M'+i+' '+i+'V'+(RH-i)+'M'+i+' '+i+'H'+w0.toFixed(2)+'M'+i+' '+(RH-i)+'H'+w0.toFixed(2);
-  if(arr.length>1&&pale(arr[arr.length-1][0]))d+='M'+(RW-i)+' '+i+'V'+(RH-i)+'M'+(RW-w1).toFixed(2)+' '+i+'H'+(RW-i)+'M'+(RW-w1).toFixed(2)+' '+(RH-i)+'H'+(RW-i);
- }
- return d?'<path d="'+d+'"'+st+'/>':"";}
+/* Ribbon edges (Sergio, 30 Dec 2026): white stripes blend with the white page, so every ribbon gets the same thin medium-gray
+   outline on all four sides. 0.7 units is about 0.5 pt at full size. It lies under the devices; ribbons stay flat. */
+const RIBBON_EDGE='<rect x="0.35" y="0.35" width="'+(RW-0.7)+'" height="'+(RH-0.7)+'" fill="none" stroke="#7b828c" stroke-width="0.7"/>';
 function ribbonInner(a,dev){let s;
  if(a.pending){s='<rect width="'+RW+'" height="'+RH+'" fill="#d9dde3"/><path d="M0 '+RH+'L'+RW+' 0" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="8 6"/><rect x="0.25" y="0.25" width="'+(RW-0.5)+'" height="'+(RH-0.5)+'" fill="none" stroke="#7b8794" stroke-width="0.5"/>'; }
- else s=a.repo&&ASSETS.ribbons[a.id]?ASSETS.ribbons[a.id]:stripesSVG(a)+ribbonEdgeSVG(a);
+ else s=(a.repo&&ASSETS.ribbons[a.id]?ASSETS.ribbons[a.id]:stripesSVG(a))+RIBBON_EDGE;
  if(a.stars)s+=ribbonStarsSVG(a.stars);
  /* Faux-fabric weave overlay disabled for print (stored in assets/ribbons/weave-mask.svg for later use): ribbons render as flat-fill vector art. */
  if(a.framed)s+=goldFrameSVG();
@@ -1935,7 +1919,7 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
    if(ph)return "A battle streamer is the long ribbon a military unit flies from its flag to mark a campaign. This one, “"+streamerTitleCase(streamerTitle(m))+"”"+(m.of>1?" ("+m.n+" of "+m.of+", one for each campaign star)":"")+", marks the "+ph[0]+" phase of the Iraq Campaign ("+ph[1]+") and corresponds to the "+((AW[m.award]&&AW[m.award].name)||m.keyword+" Medal")+" in that award's colors. The phases were matched from his publicly documented deployment dates; the DD-214 lists four campaign stars, not phase names. It is a commemorative illustration, not an additional award.";}
   return "A battle streamer is the long ribbon a military unit flies from its flag to mark a campaign. This one, “"+streamerTitleCase(streamerTitle(m))+"”"+(m.of>1?" ("+m.n+" of "+m.of+", one for each campaign star)":"")+", corresponds to the "+((AW[m.award]&&AW[m.award].name)||m.keyword+" Medal")+" in that award's colors. It is a commemorative illustration, not an additional award.";}
  if(k==="flag")return "A United States flag folded thirteen times into a crisp triangle—recalling the tricorne hats worn by the soldiers and sailors of the American Revolution—leaving only the blue field of stars visible, with no red or white stripes showing. Presented to the next of kin at military funeral honors—often with three spent rifle-volley casings tucked into its folds when a three-volley salute is fired—the folded flag stands in silent tribute to the veteran's faithful service to the nation.";
- if(k==="version")return "The version stamp records which edition of the keepsake layout produced this plate: 214 V, version "+APP_VERSION+".";
+ if(k==="version")return "The version stamp records which edition of the keepsake layout produced this plate: 214 V, version "+String(APP_VERSION).split(/\s+/)[0]+".";
  
  if(k==="heading")return (S.remembranceOn!==false?"“"+remembranceLine().toUpperCase()+"” opens the plate as a memorial tribute. ":"")+"The main title reads “"+plateTitleLine().toUpperCase()+"”.";
  if(k==="silhouette"){const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];const hit=list.find(x=>x.id===S.silhouette);return "A quiet silhouette band of service members flanks the portrait"+(hit&&hit.id!=="ceremony"?" ("+hit.label+")":"")+". It is left clear of other graphics.";}
