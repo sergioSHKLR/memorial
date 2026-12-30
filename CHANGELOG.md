@@ -2,6 +2,10 @@
 
 - Living/Deceased switch under Service member, saved with the plate. Deceased stays the default. Living opens with “IN HONOR OF”, shows service dates only, explains the folded flag as an honour for service, and uses a title and file name for a living veteran. Switching keeps all typed entries.
 - New sample record: “ETC Sergio Schickler · U.S. Navy”, loaded as Living, with his awards, ESWS and EXW insignia, four campaign streamers and the Navy chief collar rank pin.
+- Optional third heading line, “NOW IN HEAVENLY RANKS”, under Plate heading. It is off by default, can be reworded, and is saved with the plate and in the page link. It is never shown for a living veteran.
+- Battle streamers: when two campaigns have two streamers each, each campaign’s pair stays on one side. The higher-precedence campaign is on the viewer’s left, and phases run in chronological order.
+- New optional upload, “Unit insignia (below rank)”, empty by default. The ETC Sergio Schickler sample shows the metal JCSE shield there.
+- ETC Sergio Schickler sample: new portrait from 26 May 2025, replacing the 2019 profile photograph.
 
 ## v3j 12/26
 

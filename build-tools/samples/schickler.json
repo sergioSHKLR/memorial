@@ -109,7 +109,7 @@
     "dx": 0,
     "dy": 0,
     "lock": true,
-    "ar": 1.4981273408239701,
+    "ar": 0.6666666666666666,
     "note": ""
    },
    "collar": {
@@ -195,6 +195,18 @@
     "lock": true,
     "ar": 1,
     "note": ""
+   },
+   "unit": {
+    "src": "",
+    "w": 400.3011055188026,
+    "h": 450,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 0.8895580122640058,
+    "note": "The badge of the Joint Communications Support Element, the joint communications unit where he served from 2009 to 2014.",
+    "builtin": true,
+    "preset": true
    }
   },
   "rack": [
@@ -377,7 +389,7 @@
    "R": ""
   },
   "photoZoom": 1.0,
-  "photoOx": -0.0112,
+  "photoOx": 0,
   "photoOy": 0,
   "photoFeather": 0,
   "ovalRule": 1.25,

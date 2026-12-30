@@ -194,8 +194,11 @@ details.group[hidden]{display:none!important}
 <label class="chk"><input type="checkbox" data-k="remembranceOn" checked> Show "In Remembrance Of" line</label>
 <label>Top memorial line<input type="text" id="remembranceTextIn" data-k="remembranceText" placeholder="IN REMEMBRANCE OF"></label>
 <label>Main plate title<input type="text" id="plateTitleIn" data-k="plateTitle" placeholder="A VETERAN OF THE UNITED STATES ARMY"></label>
+<label class="chk"><input type="checkbox" id="heavenlyOnIn" data-k="heavenlyOn"> Show "Now in Heavenly Ranks" line</label>
+<label>Line under the main title<input type="text" id="heavenlyTextIn" data-k="heavenlyText" placeholder="NOW IN HEAVENLY RANKS"></label>
+<div class="hint" id="heavenlyLivingNote" hidden>This line is not shown for a living veteran. Your choice is kept if you switch back to Deceased.</div>
 <div class="btnrow"><button type="button" id="btnHeadingReset">Restore default heading</button></div>
-<div class="hint" id="headingHint">Leave the top line blank for “IN REMEMBRANCE OF”, or type another wording such as “IN MEMORIAM” or “IN HONOR OF”. Leave the main title blank for “A VETERAN OF THE UNITED STATES” plus the branch. Turning a line or the folded flag off closes the gap cleanly. These choices are saved in the plate JSON and in the page link.</div>
+<div class="hint" id="headingHint">Leave the top line blank for “IN REMEMBRANCE OF”, or type another wording such as “IN MEMORIAM” or “IN HONOR OF”. Leave the main title blank for “A VETERAN OF THE UNITED STATES” plus the branch. The optional line under the main title reads “NOW IN HEAVENLY RANKS” when its field is left blank. Turning a line or the folded flag off closes the gap cleanly. These choices are saved in the plate JSON and in the page link.</div>
 </div></details>
 
 <details class="group"><summary>Rank insignia</summary><div class="gbody">
@@ -204,6 +207,10 @@ details.group[hidden]{display:none!important}
 <label id="rateField" hidden>Rate<select id="rateSel"></select></label>
 <div class="hint" id="rankStatus"></div>
 <label>Your own rank art (optional)<input type="file" id="rankFile" accept="image/*"></label>
+<label>Unit insignia (below rank)<input type="file" id="insUnit" accept="image/*"></label>
+<label>Explanation for the unit insignia<input type="text" id="insUnitNote" placeholder="Auto text if blank"></label>
+<div class="btnrow"><button type="button" id="btnUnitClear">Clear unit insignia</button></div>
+<div class="hint">Optional. The badge is drawn centred below the rank insignia. Leave empty to show the rank alone.</div>
 </div></details>
 
 <details class="group"><summary>Portrait and silhouette</summary><div class="gbody">
@@ -345,6 +352,7 @@ const SLOTDEF={
  photo:{label:"Veteran photo",w:600,h:600},
  collar:{label:"Collar / rank device (Block 4a/4b)",w:825,h:450},
  rating:{label:"Rating / specialty mark (Block 4a / 11)",w:825,h:450},
+ unit:{label:"Unit insignia (below rank)",w:450,h:450},
  warfare1:{label:"Warfare / insignia pin 1 (insignia box, top pin)",w:750,h:270},
  warfare2:{label:"Warfare / insignia pin 2 (insignia box)",w:750,h:270},
  warfare3:{label:"Warfare / insignia pin 3 (optional, insignia box)",w:750,h:270},
@@ -378,7 +386,7 @@ function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("righ
 const DEFAULT_TITLE="Proudly Served in the",TITLE_OLD="In Honor of Faithful Service in the",TITLE_MEM="In Memoriam";
 const TRIBUTE_OLD="On behalf of a grateful community, we honor your selfless service to our nation.",TRIBUTE_DEF="On behalf of a grateful community, we honor his/her selfless service to our country.";
 const APP_VERSION="/*__APP_VERSION__*/";
-const HEADING_DEFAULTS={flagOn:true,remembranceOn:true,remembranceText:"",plateTitle:""};const REMEMBRANCE_DEF="IN REMEMBRANCE OF",HONOR_DEF="IN HONOR OF";
+const HEADING_DEFAULTS={flagOn:true,remembranceOn:true,remembranceText:"",plateTitle:"",heavenlyOn:false,heavenlyText:""};const REMEMBRANCE_DEF="IN REMEMBRANCE OF",HONOR_DEF="IN HONOR OF",HEAVENLY_DEF="NOW IN HEAVENLY RANKS";
 function isLiving(){return typeof S!=="undefined"&&!!S&&S.lifeStatus==="living";}
 const LAYOUT_BANDS=[["flag","Flag"],["header","Header"],["portrait","Portrait"],["silhouette","Silhouette"],["name","Name"],["narrative","Narrative"],["decorations","Decorations"],["footer","Footer"]];
 function blankLayoutY(){const o={};LAYOUT_BANDS.forEach(([id])=>{o[id]=0;});return o;}
@@ -398,7 +406,9 @@ function syncLifeStatusUI(){const live=isLiving();document.querySelectorAll('inp
  const rt=document.getElementById("remembranceTextIn");
  if(rt&&rt.parentNode.firstChild&&rt.parentNode.firstChild.nodeType===3)rt.parentNode.firstChild.textContent=live?"Top honor line":"Top memorial line";
  const hh=document.getElementById("headingHint");
- if(hh){const d=live?HONOR_DEF:REMEMBRANCE_DEF;hh.textContent="Leave the top line blank for “"+d+"”, or type another wording such as "+(live?"“A TRIBUTE”":"“IN MEMORIAM” or “IN HONOR OF”")+". Leave the main title blank for “A VETERAN OF THE UNITED STATES” plus the branch. Turning a line or the folded flag off closes the gap cleanly. These choices are saved in the plate JSON and in the page link.";}
+ if(hh){const d=live?HONOR_DEF:REMEMBRANCE_DEF;hh.textContent="Leave the top line blank for “"+d+"”, or type another wording such as "+(live?"“A TRIBUTE”":"“IN MEMORIAM” or “IN HONOR OF”")+". Leave the main title blank for “A VETERAN OF THE UNITED STATES” plus the branch. The optional line under the main title reads “NOW IN HEAVENLY RANKS” when its field is left blank. Turning a line or the folded flag off closes the gap cleanly. These choices are saved in the plate JSON and in the page link.";}
+ ["heavenlyOnIn","heavenlyTextIn"].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=live;});
+ const hn=document.getElementById("heavenlyLivingNote");if(hn)hn.hidden=!live;
  syncLifeTitle();}
 let LIFE_ORIGINAL_TITLE=null;
 function syncLifeTitle(){if(typeof printing!=="undefined"&&printing)return;
@@ -406,19 +416,21 @@ function syncLifeTitle(){if(typeof printing!=="undefined"&&printing)return;
  const want=isLiving()?livingDocTitle():LIFE_ORIGINAL_TITLE;
  if(document.title!==want)document.title=want;}
 function livingDocTitle(){return ((S.name||"").trim()||"Veteran")+" — Veteran Keepsake v"+APP_VERSION;}
+function heavenlyLine(){return String(S.heavenlyText||"").trim()||HEAVENLY_DEF;}
+function heavenlyShown(){return !!S.heavenlyOn&&!isLiving();}
 function plateTitleLine(){return String(S.plateTitle||"").trim()||defaultPlateTitle();}
-function updateHeadingUI(){const a=$("remembranceTextIn"),b=$("plateTitleIn");if(a)a.placeholder=isLiving()?HONOR_DEF:REMEMBRANCE_DEF;if(b)b.placeholder=defaultPlateTitle();}
+function updateHeadingUI(){const a=$("remembranceTextIn"),b=$("plateTitleIn"),c=$("heavenlyTextIn");if(c)c.placeholder=HEAVENLY_DEF;if(a)a.placeholder=isLiving()?HONOR_DEF:REMEMBRANCE_DEF;if(b)b.placeholder=defaultPlateTitle();}
 /* Page link: heading choices travel in the query string (?flag=0&remembrance=0&remembranceText=...&plateTitle=...),
    so the in-document anchors (#exp-N, #page-1-plate) keep working. A "#flag=0&..." style hash is also read on load. */
-const HEADING_URL_KEYS=["flagOn","remembranceOn","remembranceText","plateTitle"];
+const HEADING_URL_KEYS=["flagOn","remembranceOn","remembranceText","plateTitle","heavenlyOn","heavenlyText"];
 function headingParamsFrom(str){const q=new URLSearchParams(str),o={};if(q.has("flag"))o.flagOn=q.get("flag")!=="0";if(q.has("remembrance"))o.remembranceOn=q.get("remembrance")!=="0";
- if(q.has("remembranceText"))o.remembranceText=q.get("remembranceText");if(q.has("plateTitle"))o.plateTitle=q.get("plateTitle");if(q.has("rate")&&validRate(q.get("rate")))o.rate=q.get("rate");if(q.has("photoFeather"))o.photoFeather=normPhotoFeather(q.get("photoFeather"));return o;}
+ if(q.has("remembranceText"))o.remembranceText=q.get("remembranceText");if(q.has("plateTitle"))o.plateTitle=q.get("plateTitle");if(q.has("heavenly"))o.heavenlyOn=q.get("heavenly")==="1";if(q.has("heavenlyText"))o.heavenlyText=q.get("heavenlyText");if(q.has("rate")&&validRate(q.get("rate")))o.rate=q.get("rate");if(q.has("photoFeather"))o.photoFeather=normPhotoFeather(q.get("photoFeather"));return o;}
 function applyHeadingURL(){rateURLReady=true;try{let o=headingParamsFrom(location.search.replace(/^\?/,""));const h=location.hash.replace(/^#/,"");if(h.includes("=")&&!document.getElementById(h))Object.assign(o,headingParamsFrom(h));
   if(Object.keys(o).length){Object.assign(S,o);syncInputs();render();}writeRateURL();}catch(e){}}
 function writeHeadingURL(){try{if(!/^https?:$/.test(location.protocol))return;const u=new URL(location.href);
   const set=(k,v,d)=>{if(v===d)u.searchParams.delete(k);else u.searchParams.set(k,v);};
   set("flag",S.flagOn===false?"0":"1","1");set("remembrance",S.remembranceOn===false?"0":"1","1");
-  set("remembranceText",String(S.remembranceText||"").trim(),"");set("plateTitle",String(S.plateTitle||"").trim(),"");set("photoFeather",String(photoFeather()),"0");
+  set("remembranceText",String(S.remembranceText||"").trim(),"");set("plateTitle",String(S.plateTitle||"").trim(),"");set("heavenly",S.heavenlyOn?"1":"0","0");set("heavenlyText",String(S.heavenlyText||"").trim(),"");set("photoFeather",String(photoFeather()),"0");
   history.replaceState(history.state,"",u.pathname+u.search+u.hash);}catch(e){}}
 function buildLayoutYUI(){ensureLayout();const host=$("layoutYUI");if(!host)return;
  host.innerHTML=LAYOUT_BANDS.map(([id,lab])=>{const v=+(S.layoutY[id]||0),locked=!!S.layoutLock[id];
@@ -1277,17 +1289,37 @@ function streamerLayout(){const src=activeStreamers(),n=src.length;if(!n)return 
 /* 11 x 14 portrait (p14) streamer plan: symmetric flanking rails plus centered horizontal streamers for odd counts / extras.
    0: none. 1: one horizontal streamer centered below the insignia block. 2: one full-height vertical rail each side.
    3: one rail each side + one horizontal below. 4: two rails each side. 5+: two rails each side, the rest horizontal below.
-   Rails are filled left, right, left, right in campaign order; whatever is left over goes to the horizontal row(s). */
+   Rails are filled left, right, left, right in campaign order; whatever is left over goes to the horizontal row(s).
+   Exception: two campaigns with two streamers each use one side per campaign. */
 function p14StreamerPlan(){const base=streamerLayout(),n=base.n;
  if(!n)return {n:0,per:0,vert:[],horiz:[],railW:0,railGap:0.06,sideW:0};
  const list=base.list.slice().sort((a,b)=>(a.left===b.left?a.col-b.col:(a.left?-1:1)));
  let nVert=n<=1?0:(n<=3?2:4);
  const vert=list.slice(0,nVert).map((m,i)=>Object.assign({},m,{left:i%2===0,col:Math.floor(i/2)}));
  const horiz=list.slice(nVert);
+ let grouped=false;
+ /* Two campaigns with two streamers each: keep each pair together, higher precedence on the viewer's left. */
+ if(n===4&&nVert===4){
+  const src=activeStreamers(),ids=[...new Set(src.map(m=>m.award))];
+  if(ids.length===2&&ids.every(id=>src.filter(m=>m.award===id).length===2)){
+   const pr=id=>AW[id]?sortKey(AW[id]):Infinity;
+   ids.sort((a,b)=>{const x=pr(a),y=pr(b);return x===y?0:x<y?-1:1;});
+   const out=[];
+   ids.forEach((id,side)=>{
+    const pair=src.filter(m=>m.award===id);
+    const info=StreamerCore.listPresets().find(x=>x.id===pair[0].preset),phases=(info&&info.phases)||[];
+    const idx=m=>phases.indexOf(String((S.streamerText||{})[m.key||m.award]||"").trim());
+    if(pair.every(m=>idx(m)>=0))pair.sort((a,b)=>idx(a)-idx(b)||a.n-b.n);
+    /* Both pairs read left to right: outer-to-inner on the left, inner-to-outer on the right. */
+    pair.forEach((m,j)=>out.push(Object.assign({},m,{left:side===0,col:side===0?j:1-j,order:side*2+j})));
+   });
+   vert.splice(0,vert.length,...out);grouped=true;
+  }
+ }
  const per=nVert?Math.ceil(nVert/2):0;
  const railW=per>1?0.38:0.53, railGap=0.06;
  const sideW=per?per*railW+(per-1)*railGap:0;
- return {n,per,vert,horiz,railW,railGap,sideW,outer:0.42};}
+ return Object.assign({n,per,vert,horiz,railW,railGap,sideW,outer:0.42},grouped?{grouped:true}:{});}
 let streamerSig="";
 function updateRankUI(){const sel=$("gradeSel"),g=payGradeKey(),have=VENDOR.ranks[VENDOR.branchCodes[S.branch]]||{};
  const opts='<option value="">Choose…</option>'+["E","W","O"].map(c=>'<optgroup label="'+({E:"Enlisted",W:"Warrant",O:"Officer"})[c]+'">'+Object.keys(have).filter(k=>k[0]===c).map(k=>'<option value="'+k+'">'+k+'</option>').join("")+'</optgroup>').join("");
@@ -1324,7 +1356,7 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
  const reg=(key,title,x,y,w,h,badge)=>{if(!P2_SKIP.has(key))REGIONS.push({key,title,x,y,w,h,badge});};const sl=S.slots;const notes=[];
  const LINE="#b7b7b7",PT=300/72;
  const TS=1.22; /* type scale versus Letter */
- const LIGHT=(()=>{const rb=S.rack.filter(it=>AW[it.id]).length;const war=["warfare1","warfare2","warfare3"].some(q=>S.slots[q]&&S.slots[q].src);return rb>0&&rb<=6&&!war&&!streamerLayout().n;})();
+ const LIGHT=(()=>{if(S.slots.unit&&S.slots.unit.src)return false;const rb=S.rack.filter(it=>AW[it.id]).length;const war=["warfare1","warfare2","warfare3"].some(q=>S.slots[q]&&S.slots[q].src);return rb>0&&rb<=6&&!war&&!streamerLayout().n;})();
  let s=defs();
  s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
  const rectO=(x,y,w,h,fill,cls)=>'<rect'+(cls?' class="'+cls+'"':'')+' x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(fill||"none")+'" stroke="'+LINE+'" stroke-width="'+k(1).toFixed(3)+'"/>';
@@ -1351,6 +1383,15 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
    deco:{top:10.46,bot:12.92}});
  }
  const I=v=>v*U;
+ /* Optional third heading line: move the portrait and everything below it only as far as needed.
+    The footer and the bottom of the decorations band stay fixed, so the decorations shrink to fit. */
+ if(heavenlyShown()){
+  const hRem=S.remembranceOn!==false,hFlag=S.flagOn!==false&&typeof ASSETS!=="undefined"&&ASSETS.flag&&!!ASSETS.flag.src;
+  const hMain=hRem?G.h2-(hFlag?0:0.60):(hFlag?(G.h1+G.h2)/2+0.01:0.80);
+  const need=hMain+0.32+0.14-G.photo.y;
+  if(need>0){G.photo.y+=need;G.sil.y+=need;G.panelTop+=need;G.nameY+=need;G.narr.y+=need;G.deco.top+=need;
+   if(G.tributeY!==undefined)G.tributeY+=need;}
+ }
  /* ---- silhouette band and gray panel ---- */
  const silList=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
  const sil=silList.find(x=>x.id===S.silhouette);
@@ -1394,7 +1435,10 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
  if(!remOn)yMain=(flagShown?(G.h1+G.h2)/2+0.01:0.80);
  if(remOn)s+=T(W/2,I(yRem),remTxt,{size:remSize,fam:F_SERIF,w:600,fill:"#3a332c",ls:remLs.toFixed(2),max:W-I(2.2)});
  s+=T(W/2,I(yMain),mainTxt,{size:mainSize,fam:F_SERIF,w:600,fill:"#000000",max:W-I(2)});
- reg("heading","Heading",W/2-I(3.2),I(remOn?yRem:yMain)-mainSize,I(6.4),I(yMain)-I(remOn?yRem:yMain)+mainSize+k(8));
+ const h3On=heavenlyShown(),yH3=yMain+0.32;
+ if(h3On){s+='<g class="heavenlyLine">'+T(W/2,I(yH3),heavenlyLine().toUpperCase(),{size:remSize,fam:F_SERIF,w:600,fill:"#3a332c",ls:remLs.toFixed(2),max:W-I(2.2)})+'</g>';
+  REGIONS.push({key:"heading",title:"Heading",x:W/2-I(3.2),y:I(remOn?yRem:yMain)-mainSize,w:I(6.4),h:I(yH3)-I(remOn?yRem:yMain)+mainSize+k(8)});}
+ else reg("heading","Heading",W/2-I(3.2),I(remOn?yRem:yMain)-mainSize,I(6.4),I(yMain)-I(remOn?yRem:yMain)+mainSize+k(8));
  bandEnd("header",mHead,-150,150);
  /* ---- portrait ---- */
  const mPort=bandStart(),portDy=Math.max(-150,Math.min(150,layoutDy("portrait")));
@@ -1561,7 +1605,7 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
   s=s.replace("</defs>",clips+"</defs>");
   {const a=s.indexOf("<!--foot-->"),b=s.indexOf("<!--/foot-->");if(a>=0&&b>a){const f=s.slice(a,b+12);s=s.slice(0,a)+s.slice(b+12)+f;}}
   $("plate").innerHTML=s;photoOverlay();
-  const ord={flag:1,heading:2,silhouette:3,photo:4,memoriam:4.2,rank:8,name:5,dates:6,narrative:7,tribute:7.5,sponsor:61,version:62.5,qr:63};
+  const ord={flag:1,heading:2,silhouette:3,photo:4,memoriam:4.2,rank:8,unit:8.02,name:5,dates:6,narrative:7,tribute:7.5,sponsor:61,version:62.5,qr:63};
   REGIONS.forEach((r,i)=>r._i=i);REGIONS.sort((a,b)=>{const p=r=>r.key.startsWith("aw-")?20:(ord[r.key]??40);return p(a)-p(b)||a._i-b._i;});
   REGIONS.forEach((r,i)=>{r.num=i+1;delete r._i;});
   $("plateLinks").innerHTML=REGIONS.map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
@@ -1619,7 +1663,8 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
   notes.push("Decorations: ribbons only, "+Math.round(kkUsed*100)+"% of full size.");}
  if(!DRESS){ /* non-dress: warfare pins join the right column under the rating, as on Letter */ }
  let rankBotY=null;
-  if(hasBadge&&enlistedPatch){ /* true-size enlisted shoulder patch, centred on the rack and kept inside the decorations band */
+    const unitMark={s:s.length,r:REGIONS.length};
+   if(hasBadge&&enlistedPatch){ /* true-size enlisted shoulder patch, centred on the rack and kept inside the decorations band */
    const BX=DRESS?RCX:LCX,PD=patchDims(KK1);let cw=PD.w,ch=PD.h;const patchH0=ch;
    const stackSide=DRESS&&SIDE.length>0&&!crestLeft;
    /* Keep the shoulder-patch size the dress layout used when the crest sat under the rank (reserve 1.15 in beneath it). */
@@ -1650,7 +1695,41 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
    reg("rank","Rank insignia",RI.x,RI.y,RI.w,RI.h,"center");
   }else{const rw2=Math.min(I(1.9),COLW);s+='<image class="rankArt" href="'+art.src+'" x="'+(BX-rw2/2)+'" y="'+(dMid-rh2/2)+'" width="'+rw2+'" height="'+rh2+'" preserveAspectRatio="xMidYMid meet"/>';
    reg("rank","Rank insignia",BX-rw2/2,dMid-rh2/2,rw2,rh2,"center");}}
-  if(crestLeft&&crestCX!==null){const b=crestDims(),y=bandMid-b.h/2;
+     if(hasBadge&&sl.unit&&sl.unit.src){
+    const g=sl.unit,rr=REGIONS.slice(unitMark.r).find(r=>r.key==="rank");
+    if(rr){
+     const cx=rr.x+rr.w/2,ar=(g.ar>0?g.ar:1),lim=I(1.5);
+     /* Keep clear of the neighbouring column and the outer edge without moving anything else. */
+     const stackL=DCX-Math.max(rackW,...SM.pins.map(b=>b.w))/2,stackR=DCX+Math.max(rackW,...SM.pins.map(b=>b.w))/2;
+     const edgeL=P14S.per?I(P14S.outer)+stmSide:SAFE,edgeR=W-edgeL;
+     let room=Math.min(cx-edgeL,edgeR-cx);
+     if(DRESS)room=Math.min(room,cx-stackR);else room=Math.min(room,stackL-cx);
+     const maxW=Math.max(I(0.4),Math.min(lim,2*(room-I(0.10))));
+     /* Height close to the rank's; a wide, short rank still leaves the unit badge a readable size. */
+     let uh=Math.min(lim,Math.max(rr.h,I(1.0))),uw=uh*ar;
+     if(uw>maxW){uw=maxW;uh=uw/ar;}
+     let rhU=rr.h,gap=I(0.36),sc=1;
+     const avail=Math.max(I(1),dH-I(0.06));
+     if(rhU+gap+uh>avail){gap=Math.min(gap,I(0.16));sc=Math.max(0.2,(avail-gap)/(rhU+uh));}
+     const pairMid=ribs.length?dMid:bandMid;
+     let top=pairMid-(rhU*sc+gap+uh*sc)/2;
+     top=Math.max(dTop+I(0.03),Math.min(top,dBot-I(0.03)-(rhU*sc+gap+uh*sc)));
+     const drawn=s.slice(unitMark.s);
+     if(sc===1){
+      const dy=top-rr.y;
+      s=s.slice(0,unitMark.s)+'<g class="rankWithUnit" transform="translate(0 '+dy.toFixed(2)+')">'+drawn+'</g>';
+     }else{
+      s=s.slice(0,unitMark.s)+'<g class="rankWithUnit" transform="translate('+cx.toFixed(2)+' '+top.toFixed(2)+') scale('+sc.toFixed(4)+') translate('+(-cx).toFixed(2)+' '+(-rr.y).toFixed(2)+')">'+drawn+'</g>';
+      rr.x=cx-rr.w*sc/2;rr.w*=sc;rr.h*=sc;
+     }
+     rr.y=top;uh*=sc;uw*=sc;
+     const uy=top+rr.h+gap;
+     const ux=cx-uw/2+(+g.dx||0),uy2=uy+(+g.dy||0);
+     s+='<g class="unitIns">'+imgEl(g.src,ux,uy2,uw,uh,"xMidYMid meet")+'</g>';
+     reg("unit","Unit insignia",ux,uy2,uw,uh,"center");
+    }
+   }
+   if(crestLeft&&crestCX!==null){const b=crestDims(),y=bandMid-b.h/2;
    s+='<g class="rightIns leftIns">'+imgEl(sl.rating.src,crestCX-b.w/2,y,b.w,b.h,"xMidYMid meet")+'</g>';reg("rating","Rating / specialty insignia",crestCX-b.w/2,y,b.w,b.h,"center");}
  else if(SIDE.length){const gap=k(12);const below=hasBadge;const box=SIDE.map(key=>{const g=sl[key],ar=g.ar||2,maxH=key==="rating"?(rankBotY!==null?I(1.10):I(1.3)):I(0.8);const w=Math.min(badgeW,maxH*ar);return {key,w,h:w/ar};});
   const need=box.reduce((q,b)=>q+b.h,0);let y=rankBotY!==null?(rankBotY+gap):(below?dMid+I(1.25):dMid-(need+gap*(box.length-1))/2);
@@ -1679,12 +1758,13 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
     m._box=[x,y,len,th];});}
   /* Number streamers in plate order: left rails, right rails, then horizontal. */
   const ordered=P14S.vert.filter(m=>m.left).concat(P14S.vert.filter(m=>!m.left),P14S.horiz);
-  ordered.forEach((m,i)=>{const b=m._box;reg("st-"+i,"Battle streamer · "+streamerTitleCase(streamerTitle(m))+(m.of>1?" ("+m.n+" of "+m.of+")":""),b[0],b[1],b[2],b[3],"center");if(S.kyleSample){const sr=REGIONS.find(r=>r.key==="st-"+i);if(sr)sr.streamer=Object.assign({},m);}});
+     if(P14S.grouped)ordered.sort((a,b)=>a.order-b.order);
+   ordered.forEach((m,i)=>{const b=m._box;reg("st-"+i,"Battle streamer · "+streamerTitleCase(streamerTitle(m))+(m.of>1?" ("+m.n+" of "+m.of+")":""),b[0],b[1],b[2],b[3],"center");if(S.kyleSample||P14S.grouped){const sr=REGIONS.find(r=>r.key==="st-"+i);if(sr)sr.streamer=Object.assign({},m);}});
  }
  bandEnd("decorations",mDeco,-150,k(33));
  {const a=s.indexOf("<!--foot-->"),b=s.indexOf("<!--/foot-->");if(a>=0&&b>a){const f=s.slice(a,b+12);s=s.slice(0,a)+s.slice(b+12)+f;}}
  s=s.replace("</defs>",clips+"</defs>");$("plate").innerHTML=s;photoOverlay();
- const ord={flag:1,heading:2,silhouette:3,photo:4,memoriam:4.2,rank:8,rating:8.05,warfare3:8.3,rightcol:8.4,streamers:45,name:5,dates:6,narrative:7,collar:8,warfare1:8.1,warfare2:8.2,tribute:60,sponsor:61,sponsorMark:61.5,disclaimer:62,version:62.5,qr:63};
+ const ord={flag:1,heading:2,silhouette:3,photo:4,memoriam:4.2,rank:8,unit:8.02,rating:8.05,warfare3:8.3,rightcol:8.4,streamers:45,name:5,dates:6,narrative:7,collar:8,warfare1:8.1,warfare2:8.2,tribute:60,sponsor:61,sponsorMark:61.5,disclaimer:62,version:62.5,qr:63};
  REGIONS.forEach((r,i)=>r._i=i);REGIONS.sort((a,b)=>{const p=r=>r.key.startsWith("aw-")?20:r.key.startsWith("st-")?45:(ord[r.key]??40);return p(a)-p(b)||a._i-b._i;});
  REGIONS.forEach((r,i)=>{r.num=i+1;delete r._i;});
  $("plateLinks").innerHTML=REGIONS.map(r=>'<a href="#exp-'+r.num+'" title="'+esc(r.num+". "+r.title)+'" style="left:'+(r.x/W*100).toFixed(3)+'%;top:'+(r.y/H*100).toFixed(3)+'%;width:'+(r.w/W*100).toFixed(3)+'%;height:'+(r.h/H*100).toFixed(3)+'%"></a>').join("");
@@ -1784,7 +1864,7 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
   if(!own&&collarPin())return collarPinText();
   if(legacyRate())return (!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":n)||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+". "+(own?(isLiving()?"The artwork was supplied for this plate.":"The artwork was supplied by the family."):"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade.")+(chiefETBadge()?" The Electronics Technician (ET) rating mark, in the eagle's silver, sits in the rating-mark space between the rocker and the chevrons, under the eagle.":""));
   return rateRankText(own,n);}
- if(k.startsWith("st-")){const m=(S.kyleSample&&r.streamer)||activeStreamers()[+k.slice(3)];if(!m)return "";
+ if(k.startsWith("st-")){const m=((S.kyleSample||p14StreamerPlan().grouped)&&r.streamer)||activeStreamers()[+k.slice(3)];if(!m)return "";
   if(S.kyleSample&&m.award==="icm"){const phases={"LIBERATION OF IRAQ":["Liberation of Iraq","19 March to 1 May 2003"],"IRAQI GOVERNANCE":["Iraqi Governance","29 June 2004 to 15 December 2005"],"NATIONAL RESOLUTION":["National Resolution","16 December 2005 to 9 January 2007"],"IRAQI SURGE":["Iraqi Surge","10 January 2007 to 31 December 2008"]};
    const selected=String((S.streamerText||{})[m.key||m.award]||"").trim(),ph=Object.prototype.hasOwnProperty.call(phases,selected)?phases[selected]:null;
    if(ph)return "A battle streamer is the long ribbon a military unit flies from its flag to mark a campaign. This one, “"+streamerTitleCase(streamerTitle(m))+"”"+(m.of>1?" ("+m.n+" of "+m.of+", one for each campaign star)":"")+", marks the "+ph[0]+" phase of the Iraq Campaign ("+ph[1]+") and corresponds to the "+((AW[m.award]&&AW[m.award].name)||m.keyword+" Medal")+" in that award's colors. The phases were matched from his publicly documented deployment dates; the DD-214 lists four campaign stars, not phase names. It is a commemorative illustration, not an additional award.";}
@@ -1792,7 +1872,7 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="flag")return isLiving()?"A United States flag folded thirteen times into a crisp triangle—recalling the tricorne hats worn by the soldiers and sailors of the American Revolution—leaving only the blue field of stars visible, with no red or white stripes showing. The folded flag honors the veteran’s faithful service to the nation.":"A United States flag folded thirteen times into a crisp triangle—recalling the tricorne hats worn by the soldiers and sailors of the American Revolution—leaving only the blue field of stars visible, with no red or white stripes showing. Presented to the next of kin at military funeral honors—often with three spent rifle-volley casings tucked into its folds when a three-volley salute is fired—the folded flag stands in silent tribute to the veteran's faithful service to the nation.";
  if(k==="version")return "The version stamp records which edition of the keepsake layout produced this plate: 214 V, version "+String(APP_VERSION).split(/\s+/)[0]+".";
  
- if(k==="heading")return (S.remembranceOn!==false?"“"+remembranceLine().toUpperCase()+(isLiving()?"” opens the plate to honor the veteran's service. ":"” opens the plate as a memorial tribute. "):"")+"The main title reads “"+plateTitleLine().toUpperCase()+"”.";
+ if(k==="heading")return (S.remembranceOn!==false?"“"+remembranceLine().toUpperCase()+(isLiving()?"” opens the plate to honor the veteran's service. ":"” opens the plate as a memorial tribute. "):"")+"The main title reads “"+plateTitleLine().toUpperCase()+"”."+(heavenlyShown()?" The line beneath it reads “"+heavenlyLine().toUpperCase()+"”.":"");
  if(k==="silhouette"){const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];const hit=list.find(x=>x.id===S.silhouette);return "A quiet silhouette band of service members flanks the portrait"+(hit&&hit.id!=="ceremony"?" ("+hit.label+")":"")+". It is left clear of other graphics.";}
  if(k==="narrative")return narrParas().join(" ")||"Narrative extracted from the DD-214: service time, awards, schools, and specialty count.";
  if(k==="dates"){const life=isLiving()?"":[(S.born||"").trim(),(S.died||"").trim()].filter(Boolean).join(" – ");const svc=[(S.joined||"").trim(),(S.retired||"").trim()].filter(Boolean).join(" – ");return [life&&"Born and died: "+life+".",svc&&"Entered service and separated: "+svc+"."].filter(Boolean).join(" ");}
@@ -1815,6 +1895,7 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="collar"&&sleeveMode()){if(sl.collar.note&&!sl.collar.autoNote)return sl.collar.note;const A=sleeveArt();if(A&&A.none)return A.label+" wears no sleeve insignia (the lowest enlisted grade has none), so the left box shows a note instead of a badge.";
  if(!A)return "Sleeve / rating badge for the enlisted grade in DD-214 Block 4b. Artwork for this branch and grade is not on file, so a placeholder is shown.";if(A.navy){const t=autoText({key:"badge"});if(t)return t+" Shown in the left box in place of the collar device.";}return A.label+", the enlisted rank insignia worn on the sleeve, for the grade in DD-214 Block 4b. The chevrons (and any rockers or arcs) show the pay grade. Shown in the left box in place of the collar device; the specialty mark is not repeated here.";}
  if(k==="collar")return sl.collar.note||voc().rankNote;
+ if(k==="unit")return sl.unit.note||"Unit insignia, shown below the rank insignia.";
  if(k==="rating")return sl.rating.note||(isLiving()?"Rating or specialty insignia.":"Rating or specialty insignia supplied by the family.");
  if(k==="cord")return sl.cord.note||"Shoulder cord, aiguillette or fourragère, shown in the insignia box. Fourragères can come from unit awards; aiguillettes and the infantry cord are assignment items, not awards.";
  if(k==="warfare1"||k==="warfare2"||k==="warfare3"){const W2=["warfare1","warfare2","warfare3"].filter(q=>sl[q]&&sl[q].src);const i=W2.indexOf(k);return sl[k].note||(isLiving()?"Warfare or qualification insignia.":"Warfare or qualification insignia supplied by the family.");}
@@ -2035,7 +2116,7 @@ function updateStripeUI(){const sp=bevSpec(),pt=v=>(v*72/300).toFixed(2)+" pt";c
 /* ---------- sidebar UI ---------- */
 function bindInputs(){document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;const ev=el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input";el.addEventListener(ev,()=>{let v=el.type==="checkbox"?el.checked:el.value;S[k]=v;if(k==="stageMode")S.stageModeSet=true;if(k==="title")S.titleAuto=false;if(k==="photoFeather"){S.photoFeather=normPhotoFeather(v);writeHeadingURL();}if(HEADING_URL_KEYS.includes(k))writeHeadingURL();if(k==="memoriam"&&S.borderPreset!=="custom")S.borderPreset="auto";if(k==="perspective"&&!S.manualOrder)sortRack();if(k==="deptSeal")applyBuiltinSeal("leftSeal");render();});});}
 function updateSponsorUI(){const fam=S.sponsorKind==="family";const a=$("initialsRow"),b=$("logoRow");if(a)a.hidden=!fam;if(b)b.hidden=fam;}
-function updateInsigniaUI(){}
+function updateInsigniaUI(){const u=$("insUnitNote");if(u)u.value=(S.slots&&S.slots.unit&&S.slots.unit.note)||"";}
 function buildSilPicker(){const host=$("silGrid");if(!host)return;const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];
  host.innerHTML=list.map(s=>'<button type="button" data-sil="'+s.id+'" class="'+(S.silhouette===s.id?"on":"")+'">'+(s.src?'<span class="silswatch"><img alt="" src="'+s.src+'"></span>':'')+'<span>'+esc(s.label)+'</span></button>').join("")+'<button type="button" data-sil="" class="'+(S.silhouette?"":"on")+'"><span>None</span></button>';
  host.querySelectorAll("[data-sil]").forEach(b=>b.onclick=()=>{S.silhouette=b.dataset.sil;buildSilPicker();render();});}
@@ -2221,6 +2302,9 @@ $("decoScale").oninput=e=>{S.decoAuto=false;S.decoScale=parseFloat(e.target.valu
 $("splitSlider").oninput=e=>{S.splitAuto=false;S.splitIn=parseFloat(e.target.value);render();};$("btnSplitAuto").onclick=()=>{S.splitAuto=true;render();};$("narrText").oninput=e=>{S.narrText=e.target.value;render();};$("btnNarrAuto").onclick=()=>{S.narrText=null;render();};
 $("btnPhotoReset").onclick=()=>{S.photoZoom=1;S.photoOx=0;S.photoOy=0;syncInputs();render();};
 function readSlotFile(id,slot){const el=$(id);if(!el)return;el.addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{loadSlotImage(slot,ev.target.result).then(()=>render());};rd.readAsDataURL(f);});}
+$("insUnit").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{loadSlotImage("unit",ev.target.result).then(()=>{S.slots.unit.note="";S.slots.unit.builtin=false;S.slots.unit.autoNote=false;S.slots.unit.custom=true;syncInputs();render();});};rd.readAsDataURL(f);e.target.value="";});
+$("insUnitNote").addEventListener("input",e=>{S.slots.unit.note=e.target.value;S.slots.unit.autoNote=false;render(true);});
+$("btnUnitClear").onclick=()=>{S.slots.unit=blankSlots().unit;$("insUnit").value="";syncInputs();buildSlots();render();};
 readSlotFile("photoFile","photo");readSlotFile("insRating","rating");readSlotFile("insWar1","warfare1");readSlotFile("insWar2","warfare2");readSlotFile("insWar3","warfare3");
 $("btnInsClear").onclick=()=>{["rating","warfare1","warfare2","warfare3"].forEach(k=>{S.slots[k].src="";});["insRating","insWar1","insWar2","insWar3"].forEach(i=>{$(i).value="";});render();};
 $("btnPhotoClear").onclick=()=>{S.slots.photo.src="";S.photoZoom=1;S.photoOx=0;S.photoOy=0;render();};
@@ -2250,7 +2334,7 @@ const SAMPLE_LOADERS={
   loadJSONText(JSON.stringify({state:R.state}));
   const put=(k,img)=>{const g=S.slots[k];if(!g||!img||!img.src)return;g.src=img.src;if(img.ar)g.ar=img.ar;};
   put("photo",R.photo);
-  const I=ASSETS.insignia||{};put("warfare1",I.esws);put("warfare2",I.exw);
+  put("unit",R.unit);const I=ASSETS.insignia||{};put("warfare1",I.esws);put("warfare2",I.exw);
   sortRack();syncInputs();buildChart();render();}
 };
 let sampleBaseline=JSON.stringify(blankState()),currentSampleId="";

@@ -234,7 +234,10 @@ samples={'kyle':{'state':_kyle_state,
     'trident':_sample_img(os.path.join(_kyle_dir,'seal-trident-gold.webp'))}}
 # ETC Sergio Schickler (U.S. Navy), restored from the former sample preset.
 samples['schickler']={'state':json.load(open(os.path.join(HERE,'samples','schickler.json'),encoding='utf-8'))['state'],
-    'photo':_sample_img(os.path.join(ASSET_DIR,'samples','schickler','portrait.webp'))}
+    'photo':_sample_img(os.path.join(ASSET_DIR,'samples','schickler','portrait-2025.webp')),
+    # Sergio's JCSE shield (shadowbox insignia/jcse-device.svg), given the silver rim and cell walls of the metal badge.
+    'unit':{'src':uri(os.path.join(ASSET_DIR,'samples','schickler','jcse-metal.svg')),
+            'ar':(lambda v:v[2]/v[3])([float(x) for x in re.search(r'viewBox="([^"]+)"',open(os.path.join(ASSET_DIR,'samples','schickler','jcse-metal.svg'),encoding='utf-8').read()).group(1).split()])}}
 # Final metal collar rank pins (assets/collar-pins, nametag collar/ at f21e59c). Embedded so the plate stays self-contained.
 # Each entry: src, ar (embedded viewBox aspect), ink (visible-art box as fractions of the embedded viewBox).
 # Navy chief pins carry transparent margins: their embedded copy gets a viewBox cropped to the visible art (files unchanged).
