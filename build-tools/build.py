@@ -232,6 +232,9 @@ def _sample_img(p):
 samples={'kyle':{'state':_kyle_state,
     'photo':_sample_img(os.path.join(_kyle_dir,'portrait.jpg')),
     'trident':_sample_img(os.path.join(_kyle_dir,'seal-trident-gold.webp'))}}
+# ETC Sergio Schickler (U.S. Navy), restored from the former sample preset.
+samples['schickler']={'state':json.load(open(os.path.join(HERE,'samples','schickler.json'),encoding='utf-8'))['state'],
+    'photo':_sample_img(os.path.join(ASSET_DIR,'samples','schickler','portrait.webp'))}
 # Final metal collar rank pins (assets/collar-pins, nametag collar/ at f21e59c). Embedded so the plate stays self-contained.
 # Each entry: src, ar (embedded viewBox aspect), ink (visible-art box as fractions of the embedded viewBox).
 # Navy chief pins carry transparent margins: their embedded copy gets a viewBox cropped to the visible art (files unchanged).

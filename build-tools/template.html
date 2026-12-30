@@ -181,10 +181,11 @@ details.group[hidden]{display:none!important}
 </div></details>
 
 <details class="group"><summary>Service member</summary><div class="gbody">
+<fieldset id="lifeStatusField" style="border:0;padding:0;margin:0 0 8px"><legend style="font-size:.78rem;margin-bottom:4px">This keepsake is for</legend><div class="row2"><label class="chk"><input type="radio" name="lifeStatus" value="deceased" checked> Deceased</label><label class="chk"><input type="radio" name="lifeStatus" value="living"> Living</label></div></fieldset>
 <label>Rank<input type="text" data-k="rankTitle" placeholder="Chief Electronics Technician"></label>
 <div class="row2"><label>Full name<input type="text" data-k="name"></label><label>Post-nominal<input type="text" data-k="suffix" placeholder="USN"></label></div>
 <label>Nickname or callsign (optional)<input type="text" data-k="callsign"></label>
-<div class="row2"><label>Born<input type="text" data-k="born" placeholder="DD MMM YYYY"></label><label>Died<input type="text" data-k="died" placeholder="DD MMM YYYY"></label></div>
+<div class="row2" id="lifeDates"><label>Born<input type="text" data-k="born" placeholder="DD MMM YYYY"></label><label>Died<input type="text" data-k="died" placeholder="DD MMM YYYY"></label></div><div class="hint" id="lifeDatesHint" hidden>Birth and death dates are not used for a Living keepsake. Entries here are kept if you switch back to Deceased.</div>
 <div class="row2"><label>Entered service<input type="text" data-k="joined" placeholder="DD MMM YYYY"></label><label>Separated<input type="text" data-k="retired" placeholder="DD MMM YYYY"></label></div>
 </div></details>
 
@@ -194,7 +195,7 @@ details.group[hidden]{display:none!important}
 <label>Top memorial line<input type="text" id="remembranceTextIn" data-k="remembranceText" placeholder="IN REMEMBRANCE OF"></label>
 <label>Main plate title<input type="text" id="plateTitleIn" data-k="plateTitle" placeholder="A VETERAN OF THE UNITED STATES ARMY"></label>
 <div class="btnrow"><button type="button" id="btnHeadingReset">Restore default heading</button></div>
-<div class="hint">Leave the top line blank for “IN REMEMBRANCE OF”, or type another wording such as “IN MEMORIAM” or “IN HONOR OF”. Leave the main title blank for “A VETERAN OF THE UNITED STATES” plus the branch. Turning a line or the folded flag off closes the gap cleanly. These choices are saved in the plate JSON and in the page link.</div>
+<div class="hint" id="headingHint">Leave the top line blank for “IN REMEMBRANCE OF”, or type another wording such as “IN MEMORIAM” or “IN HONOR OF”. Leave the main title blank for “A VETERAN OF THE UNITED STATES” plus the branch. Turning a line or the folded flag off closes the gap cleanly. These choices are saved in the plate JSON and in the page link.</div>
 </div></details>
 
 <details class="group"><summary>Rank insignia</summary><div class="gbody">
@@ -377,7 +378,8 @@ function applyBuiltinSeals(){applyBuiltinSeal("leftSeal");applyBuiltinSeal("righ
 const DEFAULT_TITLE="Proudly Served in the",TITLE_OLD="In Honor of Faithful Service in the",TITLE_MEM="In Memoriam";
 const TRIBUTE_OLD="On behalf of a grateful community, we honor your selfless service to our nation.",TRIBUTE_DEF="On behalf of a grateful community, we honor his/her selfless service to our country.";
 const APP_VERSION="/*__APP_VERSION__*/";
-const HEADING_DEFAULTS={flagOn:true,remembranceOn:true,remembranceText:"",plateTitle:""};const REMEMBRANCE_DEF="IN REMEMBRANCE OF";
+const HEADING_DEFAULTS={flagOn:true,remembranceOn:true,remembranceText:"",plateTitle:""};const REMEMBRANCE_DEF="IN REMEMBRANCE OF",HONOR_DEF="IN HONOR OF";
+function isLiving(){return typeof S!=="undefined"&&!!S&&S.lifeStatus==="living";}
 const LAYOUT_BANDS=[["flag","Flag"],["header","Header"],["portrait","Portrait"],["silhouette","Silhouette"],["name","Name"],["narrative","Narrative"],["decorations","Decorations"],["footer","Footer"]];
 function blankLayoutY(){const o={};LAYOUT_BANDS.forEach(([id])=>{o[id]=0;});return o;}
 function blankLayoutLock(){const o={};LAYOUT_BANDS.forEach(([id])=>{o[id]=false;});return o;}
@@ -387,9 +389,25 @@ function layoutDy(id){ensureLayout();const v=parseFloat(S.layoutY[id]);return (i
 function fmtLayoutIn(v){const n=parseFloat(v);if(!isFinite(n)||Math.abs(n)<0.0005)return "0.00 in";return (n>0?"+":"")+n.toFixed(2)+" in";}
 function grayHex(t){const n=Math.max(0,Math.min(255,Math.round((+t||0)*255)));const h=n.toString(16).padStart(2,"0");return "#"+h+h+h;}
 function defaultPlateTitle(){return "A VETERAN OF THE UNITED STATES "+(((BRANCHES[S.branch]||BRANCHES.NAVY).title||"").replace(/^UNITED STATES\s+/,""));}
-function remembranceLine(){return String(S.remembranceText||"").trim()||REMEMBRANCE_DEF;}
+function remembranceLine(){const t=String(S.remembranceText||"").trim();if(isLiving()&&(!t||t.toUpperCase()===REMEMBRANCE_DEF))return HONOR_DEF;return t||REMEMBRANCE_DEF;}
+function syncLifeStatusUI(){const live=isLiving();document.querySelectorAll('input[name="lifeStatus"]').forEach(el=>{el.checked=el.value===(live?"living":"deceased");});
+ document.querySelectorAll('#lifeDates input').forEach(el=>{el.disabled=live;});
+ const h=document.getElementById("lifeDatesHint");if(h)h.hidden=!live;
+ const fl=document.querySelector('label.chk > input[data-k="remembranceOn"]');
+ if(fl&&fl.parentNode.lastChild&&fl.parentNode.lastChild.nodeType===3)fl.parentNode.lastChild.textContent=live?' Show "In Honor Of" line':' Show "In Remembrance Of" line';
+ const rt=document.getElementById("remembranceTextIn");
+ if(rt&&rt.parentNode.firstChild&&rt.parentNode.firstChild.nodeType===3)rt.parentNode.firstChild.textContent=live?"Top honor line":"Top memorial line";
+ const hh=document.getElementById("headingHint");
+ if(hh){const d=live?HONOR_DEF:REMEMBRANCE_DEF;hh.textContent="Leave the top line blank for “"+d+"”, or type another wording such as "+(live?"“A TRIBUTE”":"“IN MEMORIAM” or “IN HONOR OF”")+". Leave the main title blank for “A VETERAN OF THE UNITED STATES” plus the branch. Turning a line or the folded flag off closes the gap cleanly. These choices are saved in the plate JSON and in the page link.";}
+ syncLifeTitle();}
+let LIFE_ORIGINAL_TITLE=null;
+function syncLifeTitle(){if(typeof printing!=="undefined"&&printing)return;
+ if(LIFE_ORIGINAL_TITLE===null)LIFE_ORIGINAL_TITLE=document.title;
+ const want=isLiving()?livingDocTitle():LIFE_ORIGINAL_TITLE;
+ if(document.title!==want)document.title=want;}
+function livingDocTitle(){return ((S.name||"").trim()||"Veteran")+" — Veteran Keepsake v"+APP_VERSION;}
 function plateTitleLine(){return String(S.plateTitle||"").trim()||defaultPlateTitle();}
-function updateHeadingUI(){const a=$("remembranceTextIn"),b=$("plateTitleIn");if(a)a.placeholder=REMEMBRANCE_DEF;if(b)b.placeholder=defaultPlateTitle();}
+function updateHeadingUI(){const a=$("remembranceTextIn"),b=$("plateTitleIn");if(a)a.placeholder=isLiving()?HONOR_DEF:REMEMBRANCE_DEF;if(b)b.placeholder=defaultPlateTitle();}
 /* Page link: heading choices travel in the query string (?flag=0&remembrance=0&remembranceText=...&plateTitle=...),
    so the in-document anchors (#exp-N, #page-1-plate) keep working. A "#flag=0&..." style hash is also read on load. */
 const HEADING_URL_KEYS=["flagOn","remembranceOn","remembranceText","plateTitle"];
@@ -415,7 +433,7 @@ function buildLayoutYUI(){ensureLayout();const host=$("layoutYUI");if(!host)retu
 function blankState(){return {narrText:null,...HEADING_DEFAULTS,layoutY:blankLayoutY(),layoutLock:blankLayoutLock(),branch:"NAVY",branchTitle:"UNITED STATES NAVY",motto:"",felt:"#121824",matchSuede:true,doubleMat:false,secondary:"#c9a23f",backingStyle:"dress",dressCoat:"",perspective:"don",rankTitle:"",name:"",suffix:"",callsign:"",born:"",died:"",joined:"",retired:"",memoriam:true,silhouette:"ceremony",silBright:1,silAlpha:1,silFade:"lin90_0",silAngle:180,sponsorKind:"honor",sponsorInitials:"",insigniaOn:false,
  counters:{active:{y:"",m:"",d:""},prior:{y:"",m:"",d:""},foreign:{y:"",m:"",d:""},sea:{y:"",m:"",d:""}},addPrior:true,spell:true,
  slots:blankSlots(),rack:[],manualOrder:false,perRow:"3",rackScale:"actual",stageMode:"rack",stageModeSet:false,photoSizeMode:"auto",photoSizeIn:3,rightCut:"badge",title:DEFAULT_TITLE,titleOn:true,sigOn:false,insigniaFinish:"real",pinLayout:"ab",stageHMode:"auto",stageHIn:0,
- tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:false,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,photoFeather:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true,showRank:true,streamersOn:true,streamerOff:{},fauxFabric:false,ribbonGaps:true,streamerText:{}};}
+ tribute:TRIBUTE_DEF,pronoun:"his",tributeOn:true,sponsorPrefix:"",sponsorName:"",sponsorCity:"",sponsorState:"",footLine:"",p2title:"Understanding This Keepsake",notes:{},summaryOn:true,summaryText:"",summaryP1:false,summaryP1Place:"below",hdrSizeAuto:true,hdrSize:10,hdrWidthAuto:true,hdrWidth:7,payGrade:"",specCount:"",schools:"",qrUrl:"",qrCaption:"",frame:false,pageOutline:false,safe:true,guides:false,corps:"enlisted",specCutout:"auto",matStyle:"solid",matColor:"#faf8f5",stripeW:0.025,stripe1:"",stripe2:"",bevelStyle:"two",bevStripes:"2",bevMain:5.5,bevThin:3,borderPreset:"black",bOutW:12.5,bInW:12.5,bOutC:"#000000",bInC:"#000000",decoMode:"both",titleAuto:false,hdrLayout:"veteran",deptSeal:"auto",cordOn:false,rankDisplay:"collar",specWithSleeve:false,crestStyle:"color",crestLine:{L:"",R:""},photoZoom:1,photoOx:0,photoOy:0,photoFeather:0,ovalRule:1.25,decoAuto:true,decoScale:1,splitAuto:true,splitIn:0,narrOn:true,showRank:true,streamersOn:true,streamerOff:{},fauxFabric:false,ribbonGaps:true,streamerText:{},lifeStatus:"deceased"};}
 let S=blankState(),selRack=null,filt="all",view="both";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -874,13 +892,13 @@ function headBlock(colW){const dn=displayName(),items=[];const out={items,h:0,na
    nl=wrapTo(dn,nsz,colW);if(nl.length<=2)break;}
   if(nl.length===2&&!(rk&&nm&&nl[0]===rk)){const w=dn.split(/\s+/);let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(" "),b=w.slice(i).join(" ");const m=Math.max(tw(a,nsz,F_SERIF,700,""),tw(b,nsz,F_SERIF,700,""));if(!best||m<best.m)best={m,l:[a,b]};}if(best&&best.m<=colW)nl=best.l;}
  }else if(S.guides){nsz=44;nl=["Rank and Full Name"];}
- if(!nl.length&&!(S.callsign||"").trim()&&!(S.born||"").trim()&&!(S.died||"").trim()&&!(S.joined||"").trim()&&!(S.retired||"").trim())return out;
+ if(!nl.length&&!(S.callsign||"").trim()&&(isLiving()||(!(S.born||"").trim()&&!(S.died||"").trim()))&&!(S.joined||"").trim()&&!(S.retired||"").trim())return out;
  const k=nsz/62;let base=0;out.namePt=nsz;
  nl.forEach((l,i)=>{base+=(i===0?0.86:1.2)*nsz;items.push({t:l,size:nsz,fam:F_SERIF,w:dn?700:600,fill:dn?"#1b2432":"#94a3b8",base});});
  const last=()=>items.length?items[items.length-1]:{size:nsz};
  let first=true;const small=(txt,sz,o)=>{base+=first&&nl.length?(0.30*nsz+1.25*sz):1.75*sz;first=false;items.push(Object.assign({t:txt,size:sz,base},o));};
  if((S.callsign||"").trim())small(S.callsign.trim(),Math.max(26,40*k),{fam:F_SERIF,st:"italic",w:400,fill:"#475569"});
- const d=[(S.born||"").trim(),(S.died||"").trim()];
+ const d=isLiving()?["",""]:[(S.born||"").trim(),(S.died||"").trim()];
  if(d[0]||d[1])small(d[0]&&d[1]?d[0]+"  –  "+d[1]:d[0]?"Born "+d[0]:"Died "+d[1],Math.max(24,31*k),{fam:F_SANS,w:600,fill:"#334155",ls:1});
  out.nameH=base+0.25*last().size;
  const svc=[(S.joined||"").trim(),(S.retired||"").trim()];
@@ -926,7 +944,7 @@ function narrParas(){return S.narrOn===false?[]:narrativeParas();}
 function isMedalId(id){return MEDAL_IDS.includes(id)||(!!AW[id]&&!/ribbon|unit (award|citation|commendation)|unit award|excellence award|citation/i.test(AW[id].name));}
 function dashBox(x,y,w,h,l1,l2){return '<rect x="'+(x+3).toFixed(1)+'" y="'+(y+3).toFixed(1)+'" width="'+(w-6).toFixed(1)+'" height="'+(h-6).toFixed(1)+'" rx="12" fill="none" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="14 10"/>'+T(x+w/2,y+h/2-(l2?8:-8),l1,{size:26,fam:F_SANS,w:600,fill:"#7b8794",max:w-24})+(l2?T(x+w/2,y+h/2+28,l2,{size:21,fam:F_SANS,w:500,fill:"#8b95a1",max:w-24}):"");}
 function vetBranchText(){const br=(S.branchTitle||"").trim().toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\bOf\b/g,"of").replace(/\bThe\b/g,"the");return "Veteran of the "+br.replace(/^The /,"the ");}
-function autoTitle(){return S.memoriam?TITLE_MEM:DEFAULT_TITLE;}
+function autoTitle(){return isLiving()?DEFAULT_TITLE:S.memoriam?TITLE_MEM:DEFAULT_TITLE;}
 function hdrBig(){const l=S.hdrLayout||"auto";return l==="big"||(l==="auto"&&!!S.memoriam);}
 /* crest treatments: tone variants are built into the page by build.py from the real seal art; line art can be dropped into assets/crest-line/<KEY>.svg|png or uploaded per side */
 /* mono line art (currentColor) is tinted with the outer border colour: black for the All-black border, the branch colour otherwise */
@@ -1411,14 +1429,16 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
  if(nameText){s+=T(NX,ny,nameText,{size:k(19.19)*TS,fam:F_SERIF,w:400,fill:"#000000",max:NB});reg("name",rn||"Name",NX-NB/2,nameTop,NB,k(24)*TS);}
  if(csText){ny+=I(0.27)*TS;s+=T(NX,ny,csText,{size:k(13.87)*TS,fam:F_SERIF,w:400,st:"italic",fill:"#000000",max:NB});}
  const dTop0=ny;let dcount=0;
- [["Lived",rng(S.born,S.died)],["Served",rng(S.joined,S.retired)]].forEach(([lab,v])=>{const t=v||(S.guides?"DD MMM YYYY - DD MMM YYYY":"");if(!t)return;dcount++;ny+=I(0.30)*TS;
+ (isLiving()?[["Served",rng(S.joined,S.retired)]]:[["Lived",rng(S.born,S.died)],["Served",rng(S.joined,S.retired)]]).forEach(([lab,v])=>{const t=v||(S.guides?"DD MMM YYYY - DD MMM YYYY":"");if(!t)return;dcount++;ny+=I(0.30)*TS;
   s+='<text class="dateLine" x="'+NX+'" y="'+ny.toFixed(1)+'" text-anchor="middle" fill="#000000" font-family="'+esc(F_SERIF)+'" font-size="'+(k(16.47)*TS)+'">'+lab+' <tspan font-family="'+esc(F_DATE)+'" font-size="'+(k(13.87)*TS)+'">'+esc(t)+'</tspan></text>';});
- if(dcount)reg("dates","Dates",NX-I(1.8),dTop0+I(0.08),I(3.6),ny-dTop0);
+ if(dcount)reg("dates",isLiving()?"Service dates":"Dates",NX-I(1.8),dTop0+I(0.08),I(3.6),ny-dTop0);
  bandEnd("name",mName,-150,150);
  /* ---- narrative ---- */
  const mNarr=bandStart();
  const paras=narrParas();
  const NBX=G.narr;let nbx=I(NBX.x),nby=I(NBX.y),nbw=I(NBX.w),nbh=I(NBX.h);
+ const livingLift=isLiving()&&((S.born||"").trim()||(S.died||"").trim()||S.guides);
+ if(livingLift){nby-=I(0.30)*TS;nbh+=I(0.30)*TS;}
  if(P14S&&P14S.per){const nl=railInL+I(0.12);nbw=W-2*nl;nbx=nl;}
  /* Keep the narrative clear of the name / callsign / Lived / Served block: its bottom is the last baseline plus the descent.
     The narrative never starts higher than its designed position; when pushed down it may grow into free space below, but not into the decorations. */
@@ -1746,7 +1766,7 @@ function devText(d){const parts=Object.entries(d||{}).filter(([k,v])=>v>0).map((
 function rateRankText(own,n){const R=activeRate(),RB=rateBadge(),sl=S.slots;
  if(own&&n)return n;
  if(!own&&RB&&sl.collar.rateNote&&sl.collar.rateNote.rate===R.code&&sl.collar.rateNote.grade===payGradeKey()&&sl.collar.note)return sl.collar.note;
- let t=(!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":"")||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+". "+(own?"The artwork was supplied by the family.":"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade."));
+ let t=(!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":"")||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+". "+(own?(isLiving()?"The artwork was supplied for this plate.":"The artwork was supplied by the family."):"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade."));
  if(R){t+=" A rate is an enlisted Sailor's job specialty; the rate for this plate is "+rateName(R)+".";
   if(!own){if(RB){if(RB.explanation)t+=" "+RB.explanation;}else t+=" The plain rank insignia is shown, without this rating mark.";}}
  return t;}
@@ -1762,25 +1782,25 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="rightcol")return "The column to the right of the ribbons is reserved for warfare devices, the rating badge and specialty or qualification pins. None has been supplied for this plate.";
  if(k==="rank"){const own=customRank(),n=own&&sl.collar.note;
   if(!own&&collarPin())return collarPinText();
-  if(legacyRate())return (!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":n)||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+". "+(own?"The artwork was supplied by the family.":"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade.")+(chiefETBadge()?" The Electronics Technician (ET) rating mark, in the eagle's silver, sits in the rating-mark space between the rocker and the chevrons, under the eagle.":""));
+  if(legacyRate())return (!rankArt()?"Rank insignia, shown to the left of the ribbons. No pay grade or rank art has been supplied yet.":n)||("Rank insignia for pay grade "+(payGradeKey()||"not yet entered")+((S.rankTitle||"").trim()?", "+S.rankTitle.trim():"")+". "+(own?(isLiving()?"The artwork was supplied for this plate.":"The artwork was supplied by the family."):"The design shown is the current "+rankLabel().replace(/ [EWO]-\d+$/,"")+" insignia for that grade.")+(chiefETBadge()?" The Electronics Technician (ET) rating mark, in the eagle's silver, sits in the rating-mark space between the rocker and the chevrons, under the eagle.":""));
   return rateRankText(own,n);}
  if(k.startsWith("st-")){const m=(S.kyleSample&&r.streamer)||activeStreamers()[+k.slice(3)];if(!m)return "";
   if(S.kyleSample&&m.award==="icm"){const phases={"LIBERATION OF IRAQ":["Liberation of Iraq","19 March to 1 May 2003"],"IRAQI GOVERNANCE":["Iraqi Governance","29 June 2004 to 15 December 2005"],"NATIONAL RESOLUTION":["National Resolution","16 December 2005 to 9 January 2007"],"IRAQI SURGE":["Iraqi Surge","10 January 2007 to 31 December 2008"]};
    const selected=String((S.streamerText||{})[m.key||m.award]||"").trim(),ph=Object.prototype.hasOwnProperty.call(phases,selected)?phases[selected]:null;
    if(ph)return "A battle streamer is the long ribbon a military unit flies from its flag to mark a campaign. This one, “"+streamerTitleCase(streamerTitle(m))+"”"+(m.of>1?" ("+m.n+" of "+m.of+", one for each campaign star)":"")+", marks the "+ph[0]+" phase of the Iraq Campaign ("+ph[1]+") and corresponds to the "+((AW[m.award]&&AW[m.award].name)||m.keyword+" Medal")+" in that award's colors. The phases were matched from his publicly documented deployment dates; the DD-214 lists four campaign stars, not phase names. It is a commemorative illustration, not an additional award.";}
   return "A battle streamer is the long ribbon a military unit flies from its flag to mark a campaign. This one, “"+streamerTitleCase(streamerTitle(m))+"”"+(m.of>1?" ("+m.n+" of "+m.of+", one for each campaign star)":"")+", corresponds to the "+((AW[m.award]&&AW[m.award].name)||m.keyword+" Medal")+" in that award's colors. It is a commemorative illustration, not an additional award.";}
- if(k==="flag")return "A United States flag folded thirteen times into a crisp triangle—recalling the tricorne hats worn by the soldiers and sailors of the American Revolution—leaving only the blue field of stars visible, with no red or white stripes showing. Presented to the next of kin at military funeral honors—often with three spent rifle-volley casings tucked into its folds when a three-volley salute is fired—the folded flag stands in silent tribute to the veteran's faithful service to the nation.";
+ if(k==="flag")return isLiving()?"A United States flag folded thirteen times into a crisp triangle—recalling the tricorne hats worn by the soldiers and sailors of the American Revolution—leaving only the blue field of stars visible, with no red or white stripes showing. The folded flag honors the veteran’s faithful service to the nation.":"A United States flag folded thirteen times into a crisp triangle—recalling the tricorne hats worn by the soldiers and sailors of the American Revolution—leaving only the blue field of stars visible, with no red or white stripes showing. Presented to the next of kin at military funeral honors—often with three spent rifle-volley casings tucked into its folds when a three-volley salute is fired—the folded flag stands in silent tribute to the veteran's faithful service to the nation.";
  if(k==="version")return "The version stamp records which edition of the keepsake layout produced this plate: 214 V, version "+String(APP_VERSION).split(/\s+/)[0]+".";
  
- if(k==="heading")return (S.remembranceOn!==false?"“"+remembranceLine().toUpperCase()+"” opens the plate as a memorial tribute. ":"")+"The main title reads “"+plateTitleLine().toUpperCase()+"”.";
+ if(k==="heading")return (S.remembranceOn!==false?"“"+remembranceLine().toUpperCase()+(isLiving()?"” opens the plate to honor the veteran's service. ":"” opens the plate as a memorial tribute. "):"")+"The main title reads “"+plateTitleLine().toUpperCase()+"”.";
  if(k==="silhouette"){const list=(typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[];const hit=list.find(x=>x.id===S.silhouette);return "A quiet silhouette band of service members flanks the portrait"+(hit&&hit.id!=="ceremony"?" ("+hit.label+")":"")+". It is left clear of other graphics.";}
  if(k==="narrative")return narrParas().join(" ")||"Narrative extracted from the DD-214: service time, awards, schools, and specialty count.";
- if(k==="dates"){const life=[(S.born||"").trim(),(S.died||"").trim()].filter(Boolean).join(" – ");const svc=[(S.joined||"").trim(),(S.retired||"").trim()].filter(Boolean).join(" – ");return [life&&"Born and died: "+life+".",svc&&"Entered service and separated: "+svc+"."].filter(Boolean).join(" ");}
+ if(k==="dates"){const life=isLiving()?"":[(S.born||"").trim(),(S.died||"").trim()].filter(Boolean).join(" – ");const svc=[(S.joined||"").trim(),(S.retired||"").trim()].filter(Boolean).join(" – ");return [life&&"Born and died: "+life+".",svc&&"Entered service and separated: "+svc+"."].filter(Boolean).join(" ");}
  if(k==="disclaimer"||k==="sponsor"||k==="sponsorMark"){return "Page 1 footer line: "+unifiedFooterText(1,PAGE_TOTAL||estimateTotalPages())+". The QR sits at the right. No sponsor logo is drawn on the plate.";}
  if(k==="qr"){const u=(S.qrUrl||"").trim();return u?"Short link, encoded at the lowest QR error correction: "+u+".":"Space for a short link, encoded as a QR code.";}
  if(k==="photo")return (sl.photo&&sl.photo.note)||(sl.photo&&sl.photo.src?"Portrait of "+(displayName()||who)+", 2 by 3 inches.":"Space for a 2 by 3 inch portrait. The photograph pans and zooms inside it.");
  if(k==="name"){let t="Rank and name: "+(displayName()||"not yet entered")+".";if((S.callsign||"").trim())t+=" Nickname or callsign: "+S.callsign.trim()+".";return t;}
- if(k==="collar")return (sl[k]&&sl[k].note)||"Insignia placed with the decorations at the family's request.";
+ if(k==="collar")return (sl[k]&&sl[k].note)||(isLiving()?"Insignia placed with the decorations.":"Insignia placed with the decorations at the family's request.");
  if(k==="svcdates"){const j=(S.joined||"").trim(),r=(S.retired||"").trim();let t="Service dates from the DD-214 Record of Service. ";if(j)t+="Joined: "+who+" entered active duty on "+j+" (Block 12a, Date Entered AD This Period). ";if(r)t+="Retired: "+who+" retired or separated from active duty on "+r+" (Block 12b, Separation Date This Period). ";return t.trim();}
  if(k==="title")return "Opening dedication line: “"+S.title.trim()+"”. It leads into the branch name directly beneath it, so the two read as one phrase: “"+S.title.trim()+" "+S.branchTitle+"”.";
  if(k==="leftSeal"&&!sl.leftSeal.note&&!sl.leftSeal.custom&&deptKey()==="DHS")return (sl.leftSeal.src||BUILTIN_SEALS.DHS)?"Seal of the Department of Homeland Security, the department the U.S. Coast Guard has served under since 2003 (in wartime, or when the President directs, the Coast Guard serves under the Navy).":"Department of Homeland Security seal — art required.";
@@ -1789,15 +1809,15 @@ function autoText(r){const sl=S.slots,b=BRANCHES[S.branch]||BRANCHES.NAVY,k=r.ke
  if(k==="heading")return (S.titleOn!==false&&(S.title||"").trim()?"Opening line: “"+S.title.trim()+"”. ":"")+"The branch "+who+" served in: "+S.branchTitle+(S.motto.trim()?", with its motto “"+S.motto.trim()+"”"+(b.meaning&&S.motto===b.motto?" — "+b.meaning:""):"")+". From DD-214 Block 2.";
  if(k==="photo")return sl.photo.note||(sl.photo.src?"Portrait of "+(displayName()||who)+", 2 by 3 inches.":"Space for a 2 by 3 inch portrait. Photo not yet supplied.");
  
- if(k==="name"){let t="Name and grade as recorded on the DD-214 (Block 1, Blocks 4a/4b): "+(displayName()||"not yet entered")+".";if(S.callsign.trim())t+=" Known to "+({ARMY:"fellow soldiers",USMC:"fellow Marines",USAF:"fellow Airmen",USSF:"fellow Guardians"}[S.branch]||"shipmates")+" and friends as "+S.callsign.trim()+".";if(S.born.trim()||S.died.trim())t+=" "+[S.born.trim()&&"Born "+S.born.trim(),S.died.trim()&&"died "+S.died.trim()].filter(Boolean).join(", ")+".";return t;}
+ if(k==="name"){let t="Name and grade as recorded on the DD-214 (Block 1, Blocks 4a/4b): "+(displayName()||"not yet entered")+".";if(S.callsign.trim())t+=" Known to "+({ARMY:"fellow soldiers",USMC:"fellow Marines",USAF:"fellow Airmen",USSF:"fellow Guardians"}[S.branch]||"shipmates")+" and friends as "+S.callsign.trim()+".";if(!isLiving()&&(S.born.trim()||S.died.trim()))t+=" "+[S.born.trim()&&"Born "+S.born.trim(),S.died.trim()&&"died "+S.died.trim()].filter(Boolean).join(", ")+".";return t;}
  if(k==="counters")return counterLines().map(c=>c.lab+" (Block "+c.blk+"): "+fmtDur(c.v)+" — "+(c.lab.startsWith("Active")?"total time on active duty.":c.lab.startsWith("Foreign")?"time served outside the United States.":"time assigned to ships and units at sea.")).join(" ");
  if(k==="badge"){const B=badgeInfo();if(!B.ok)return "";return "Navy rating badge (the sleeve “patch”) for "+who+", pay grade E-"+B.grade+". Eagle: the spread-wing eagle across the top is the Navy's rating-badge eagle, worn by petty officers. Chevrons: "+B.chevrons+" chevron"+(B.chevrons>1?"s":"")+" show the pay grade (one for E-4, two for E-5, three for E-6 and E-7). Rocker: "+(B.arch?"the arch above the chevrons is the chief petty officer's rocker, added at E-7.":"none; the rocker arch appears only from chief petty officer (E-7) up.")+" Rating mark: the symbol between the eagle and the chevrons is the Electronics Technician (ET) mark, the specialty in DD-214 Block 4a. Color: "+(B.color==="gold"?"gold, worn by chief petty officers and by sailors with 12 or more years of good conduct; this record shows "+B.gc+" Navy Good Conduct award"+(B.gc===1?"":"s")+" (3 years each).":"red, the standard color; gold is earned with 12 years of good conduct, and this record shows "+B.gc+" Navy Good Conduct award"+(B.gc===1?"":"s")+" (3 years each).");}
  if(k==="collar"&&sleeveMode()){if(sl.collar.note&&!sl.collar.autoNote)return sl.collar.note;const A=sleeveArt();if(A&&A.none)return A.label+" wears no sleeve insignia (the lowest enlisted grade has none), so the left box shows a note instead of a badge.";
  if(!A)return "Sleeve / rating badge for the enlisted grade in DD-214 Block 4b. Artwork for this branch and grade is not on file, so a placeholder is shown.";if(A.navy){const t=autoText({key:"badge"});if(t)return t+" Shown in the left box in place of the collar device.";}return A.label+", the enlisted rank insignia worn on the sleeve, for the grade in DD-214 Block 4b. The chevrons (and any rockers or arcs) show the pay grade. Shown in the left box in place of the collar device; the specialty mark is not repeated here.";}
  if(k==="collar")return sl.collar.note||voc().rankNote;
- if(k==="rating")return sl.rating.note||"Rating or specialty insignia supplied by the family.";
+ if(k==="rating")return sl.rating.note||(isLiving()?"Rating or specialty insignia.":"Rating or specialty insignia supplied by the family.");
  if(k==="cord")return sl.cord.note||"Shoulder cord, aiguillette or fourragère, shown in the insignia box. Fourragères can come from unit awards; aiguillettes and the infantry cord are assignment items, not awards.";
- if(k==="warfare1"||k==="warfare2"||k==="warfare3"){const W2=["warfare1","warfare2","warfare3"].filter(q=>sl[q]&&sl[q].src);const i=W2.indexOf(k);return sl[k].note||"Warfare or qualification insignia supplied by the family.";}
+ if(k==="warfare1"||k==="warfare2"||k==="warfare3"){const W2=["warfare1","warfare2","warfare3"].filter(q=>sl[q]&&sl[q].src);const i=W2.indexOf(k);return sl[k].note||(isLiving()?"Warfare or qualification insignia.":"Warfare or qualification insignia supplied by the family.");}
  if(k==="custom")return sl.custom.note||"Custom medals / composite graphic supplied by the preparer.";
  if(k==="tribute")return "Closing tribute at the foot of the plate, above the sponsor line: “"+tributeText()+"” It thanks the member on behalf of a grateful community.";
  if(k==="sponsor"&&S.sigOn)return "Signature block: a line for the presenter's signature, with the printed name and title ("+((S.sigName||"").trim()||"[Name]")+", "+((S.sigTitle||"").trim()||"[Title]")+") beneath it, and the sponsor line: this plate was "+(S.sponsorPrefix.trim()||"prepared by").toLowerCase()+" "+S.sponsorName.trim()+". On the right, a date line"+(fmtSigDate(S.sigDate)?", dated "+fmtSigDate(S.sigDate)+".":", left blank for the date to be written by hand.");
@@ -2060,7 +2080,11 @@ function updateSummaryUI(){const a=$("narrText");if(!a)return;const custom=typeo
 let PINOVR="",RACKSCALED=false,GAPMIN=54;
 // Above & below needs ~0.9 in more stage height than a single row. If the page cannot carry it (ribbons would have to shrink, or the
 // page is still short at the minimum cutout size), fall back to Side by side above automatically, and keep it only if that fits.
-function render(notesOnly){renderCore(!!notesOnly);}
+function render(notesOnly){syncLifeStatusUI();renderCore(!!notesOnly);}
+document.querySelectorAll('input[name="lifeStatus"]').forEach(el=>el.addEventListener("change",()=>{
+ if(!el.checked)return;
+ S.lifeStatus=el.value==="living"?"living":"deceased";
+ noteSig="";syncInputs();render();}));
 function renderCore(notesOnly){if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";updateStripeUI();{const g=payGradeKey();if(g)S.corps=g[0]==="W"?"warrant":g[0]==="O"?"officer":"enlisted";}if(!notesOnly){PINOVR="";renderPlate();}updateRankUI();renderPage2();buildNotes();updateSummaryUI();updateLayoutNote();updateCertUI();updateSponsorUI();updateInsigniaUI();syncPrintFoot();{const t=estimateTotalPages();if(t!==PAGE_TOTAL){PAGE_TOTAL=t;if(!notesOnly)renderPlate();renderPage2();}}}
 function PHONOTE_RESET(){PHOTONOTE="";}
 function updateLayoutNote(){const n=$("layoutNote");if(n)n.textContent=[PHOTONOTE,LAYNOTE,RIGHTNOTE,MODENOTE,PINOVR?"Pin layout: Above & below does not fit this page (ribbons would shrink or the page would run short), so the pins were placed side by side above the ribbons.":"",RIGHTMODE==="stack"?collarSizeNote():""].filter(Boolean).join(" ");const v=$("photoSizeV");if(v)v.textContent=((+S.photoSizeIn||3)).toFixed(3).replace(/0$/,"")+" in tall";const sl=document.querySelector('[data-k="photoSizeIn"]');if(sl)sl.disabled=S.photoSizeMode!=="manual";
@@ -2116,7 +2140,7 @@ async function loadPreset(){const P=ASSETS.preset;S=blankState();Object.assign(S
  {const SP=(ASSETS.images||{}).samplePhoto;if(SP&&SP.src&&S.slots.photo){S.slots.photo.src=SP.src;S.slots.photo.ar=SP.ar||0.75;S.photoZoom=1.0;S.photoOx=0;S.photoOy=0;}}
  sortRack();selRack=null;noteSig="";syncInputs();buildChart();render();window.__presetLoaded=true;}
 function saveJSON(){const blob=new Blob([JSON.stringify({app:"memorial-shadowbox-builder",v:2,state:S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((S.name||"shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_shadowbox.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);S.layoutY=Object.assign(blankLayoutY(),st.layoutY||{});S.layoutLock=Object.assign(blankLayoutLock(),st.layoutLock||{});delete S.qrMark;delete S.stock;["sashOn","sashLabel","sashFontPt","sashLetterSpacing","sashFill","sashLabelFill"].forEach(k=>delete S[k]);Object.keys(HEADING_DEFAULTS).forEach(k=>{if(st[k]===undefined)S[k]=HEADING_DEFAULTS[k];});delete S.pageSize;delete S.plateSize;delete S.plate;delete S.plateFormat;delete S.orientation;S.guides=false;delete S.showRank;if(typeof S.narrText!=="string")S.narrText=null;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
+function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const base=blankState();S=Object.assign(base,st);S.lifeStatus=st.lifeStatus==="living"?"living":"deceased";S.layoutY=Object.assign(blankLayoutY(),st.layoutY||{});S.layoutLock=Object.assign(blankLayoutLock(),st.layoutLock||{});delete S.qrMark;delete S.stock;["sashOn","sashLabel","sashFontPt","sashLetterSpacing","sashFill","sashLabelFill"].forEach(k=>delete S[k]);Object.keys(HEADING_DEFAULTS).forEach(k=>{if(st[k]===undefined)S[k]=HEADING_DEFAULTS[k];});delete S.pageSize;delete S.plateSize;delete S.plate;delete S.plateFormat;delete S.orientation;S.guides=false;delete S.showRank;if(typeof S.narrText!=="string")S.narrText=null;delete S.qrStyle;delete S.qrFrame;if(S.qrCaption==="Digital Archive & Interactive Copy")S.qrCaption="Scan with Smartphone for Digital Copy";if(S.tribute===TRIBUTE_OLD)S.tribute=TRIBUTE_DEF;if(st.titleAuto===undefined)S.titleAuto=(st.title===undefined||st.title===TITLE_OLD||st.title===DEFAULT_TITLE);S.crestLine=Object.assign({L:"",R:""},st.crestLine||{});if(st.sigOn===undefined)S.sigOn=true;if(S.slots&&!S.slots.warfare3)S.slots.warfare3=blankSlots().warfare3;if(st.matchSuede===undefined){S.matchSuede=true;S.doubleMat=true;S.secondary=(BRANCHES[S.branch]||BRANCHES.NAVY).secondary;const om={"#0a192f":"#16263b","#1e3524":"#243b2c","#6e0d12":"#6e1f26","#111827":"#1e2430","#16325c":"#1d3557"};if(om[S.felt])S.felt=om[S.felt];}if(st.backingStyle===undefined)S.backingStyle="heritage";S.dressCoat=st.dressCoat||"";
  if(S.branch&&BRANCHES[S.branch]){const bb=BRANCHES[S.branch];if(!(st.branchTitle||"").trim())S.branchTitle=bb.title;if(!(st.perspective||"").trim())S.perspective=bb.persp;}
  if(st.rackScale===undefined||st.rackScale==="fit"||st.rackScale==="true")S.rackScale="actual";
  if(S.decoMode==="mini")S.decoMode="both";if(S.decoMode==="rack")S.decoMode="ribbons";S.memoriam=true;if(!S.silhouette)S.silhouette="ceremony";if(S.silBright===undefined||S.silBright==="")S.silBright=1;if(S.silAlpha===undefined||S.silAlpha==="")S.silAlpha=1;S.photoFeather=normPhotoFeather(st.photoFeather);S.silFade=silFadeMode();S.silAngle=silFadeAngle();if(!S.sponsorKind)S.sponsorKind="honor";if(S.insigniaOn===undefined)S.insigniaOn=false;
@@ -2131,7 +2155,7 @@ async function pngDataURL(){const sil0=((typeof ASSETS!=="undefined"&&ASSETS.sil
  const str=new XMLSerializer().serializeToString(svg);const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);
  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("SVG rasterize failed"));img.src=url;});
  const cv=document.createElement("canvas");cv.width=PD.w;cv.height=PD.h;const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,PD.w,PD.h);ctx.drawImage(img,0,0,PD.w,PD.h);return {data:cv.toDataURL("image/png"),fonts:!!css};}
-async function exportPNG(){$("status").textContent="Rendering 300 DPI PNG…";try{const r=await pngDataURL();const a=document.createElement("a");a.download=((S.name||"Memorial_Shadowbox").replace(/[^a-z0-9]+/gi,"_"))+"_Page1_300DPI_11x14.png";a.href=r.data;a.click();$("status").textContent="PNG saved"+(r.fonts?" (webfonts embedded)":" (offline: system serif fallback — use Vector PDF for exact fonts)");}catch(e){$("status").textContent="PNG export failed: "+e.message;}}
+async function exportPNG(){$("status").textContent="Rendering 300 DPI PNG…";try{const r=await pngDataURL();const a=document.createElement("a");a.download=((S.name||(isLiving()?"Veteran_Keepsake":"Memorial_Shadowbox")).replace(/[^a-z0-9]+/gi,"_"))+"_Page1_300DPI_11x14.png";a.href=r.data;a.click();$("status").textContent="PNG saved"+(r.fonts?" (webfonts embedded)":" (offline: system serif fallback — use Vector PDF for exact fonts)");}catch(e){$("status").textContent="PNG export failed: "+e.message;}}
 window.__pngTest=async()=>{const r=await pngDataURL();return {len:r.data.length,fonts:r.fonts};};
 /* ---------- view / scaling ---------- */
 function setView(v){view=v;document.body.classList.remove("view-p1","view-p2","view-both");document.body.classList.add("view-"+v);document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.view===v));scalePreview();}
@@ -2188,7 +2212,7 @@ function pvPan(dx,dy){const a=$("previewArea");a.scrollLeft+=dx;a.scrollTop+=dy;
  a.addEventListener("dragstart",e=>e.preventDefault());
 })();
 window.addEventListener("resize",()=>{if(!printing)scalePreview();});
-let TITLE0="";window.addEventListener("beforeprint",()=>{printing=true;TITLE0=document.title;document.title=((S.name||"").trim()||"Memorial Shadowbox")+" — Memorial Shadowbox Builder v"+APP_VERSION;const pg=$("pages");if(pg){pg.style.zoom="1";pg.style.marginLeft="0";pg.style.marginRight="0";}document.body.classList.remove("view-p1","view-p2");});
+let TITLE0="";window.addEventListener("beforeprint",()=>{printing=true;TITLE0=document.title;document.title=isLiving()?livingDocTitle():((S.name||"").trim()||"Memorial Shadowbox")+" — Memorial Shadowbox Builder v"+APP_VERSION;const pg=$("pages");if(pg){pg.style.zoom="1";pg.style.marginLeft="0";pg.style.marginRight="0";}document.body.classList.remove("view-p1","view-p2");});
 window.addEventListener("afterprint",()=>{printing=false;if(TITLE0)document.title=TITLE0;setView(view);});
 /* ---------- init ---------- */
 function setBranch(code){const b=BRANCHES[code];if(!b)return;S.branch=code;S.branchTitle=b.title;S.perspective=b.persp;if(!S.manualOrder)sortRack();syncInputs();buildChart();render();}
@@ -2212,7 +2236,8 @@ const _btnLogo=$("btnLogoClear");if(_btnLogo)_btnLogo.onclick=()=>{if(S.slots.sp
 /* Sample-record picker. Data-driven list: add later samples (Police, Fire, EMS) to SAMPLES and give them a loader in SAMPLE_LOADERS. */
 const SAMPLES=[
  {id:"benavidez",label:"MSG Roy P. Benavidez · U.S. Army",category:"Military"},
- {id:"kyle",label:"SOC Christopher S. Kyle · U.S. Navy",category:"Military"}
+ {id:"kyle",label:"SOC Christopher S. Kyle · U.S. Navy",category:"Military"},
+ {id:"schickler",label:"ETC Sergio Schickler · U.S. Navy",category:"Military"}
 ];
 const SAMPLE_LOADERS={
  benavidez:async()=>{await loadPreset();},
@@ -2220,7 +2245,13 @@ const SAMPLE_LOADERS={
   loadJSONText(JSON.stringify({state:R.state}));
   const put=(k,img)=>{const g=S.slots[k];if(!g||!img||!img.src)return;g.src=img.src;if(img.ar)g.ar=img.ar;};
   put("photo",R.photo);put("warfare1",R.trident);
-  syncInputs();buildChart();render();}
+  syncInputs();buildChart();render();},
+ schickler:async()=>{const R=(ASSETS.samples||{}).schickler;if(!R||!R.state)throw new Error("ETC sample data is missing");
+  loadJSONText(JSON.stringify({state:R.state}));
+  const put=(k,img)=>{const g=S.slots[k];if(!g||!img||!img.src)return;g.src=img.src;if(img.ar)g.ar=img.ar;};
+  put("photo",R.photo);
+  const I=ASSETS.insignia||{};put("warfare1",I.esws);put("warfare2",I.exw);
+  sortRack();syncInputs();buildChart();render();}
 };
 let sampleBaseline=JSON.stringify(blankState()),currentSampleId="";
 function markSampleBaseline(id){sampleBaseline=JSON.stringify(S);currentSampleId=id||"";const sel=$("samplePick");if(sel)sel.value=currentSampleId;}

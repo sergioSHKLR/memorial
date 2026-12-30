@@ -1,0 +1,402 @@
+{
+ "app": "memorial-shadowbox-builder",
+ "v": 2,
+ "state": {
+  "narrText": null,
+  "flagOn": true,
+  "remembranceOn": true,
+  "remembranceText": "",
+  "plateTitle": "",
+  "layoutY": {
+   "flag": 0,
+   "header": 0,
+   "portrait": 0,
+   "silhouette": 0,
+   "name": 0,
+   "narrative": 0,
+   "decorations": 0,
+   "footer": 0
+  },
+  "layoutLock": {
+   "flag": false,
+   "header": false,
+   "portrait": false,
+   "silhouette": false,
+   "name": false,
+   "narrative": false,
+   "decorations": false,
+   "footer": false
+  },
+  "branch": "NAVY",
+  "branchTitle": "UNITED STATES NAVY",
+  "motto": "",
+  "felt": "#121824",
+  "matchSuede": true,
+  "doubleMat": false,
+  "secondary": "#c9a23f",
+  "backingStyle": "dress",
+  "dressCoat": "",
+  "perspective": "don",
+  "rankTitle": "Chief Electronics Technician",
+  "name": "Sergio Schickler",
+  "suffix": "USN",
+  "callsign": "",
+  "born": "",
+  "died": "",
+  "joined": "30 JUN 1997",
+  "retired": "28 FEB 2018",
+  "memoriam": true,
+  "silhouette": "ceremony",
+  "silBright": 1,
+  "silAlpha": 1,
+  "silFade": "lin90_0",
+  "silAngle": 180,
+  "sponsorKind": "honor",
+  "sponsorInitials": "",
+  "insigniaOn": false,
+  "counters": {
+   "active": {
+    "y": "20",
+    "m": "08",
+    "d": "01"
+   },
+   "prior": {
+    "y": "00",
+    "m": "00",
+    "d": "00"
+   },
+   "foreign": {
+    "y": "06",
+    "m": "04",
+    "d": "24"
+   },
+   "sea": {
+    "y": "03",
+    "m": "01",
+    "d": "18"
+   }
+  },
+  "addPrior": true,
+  "spell": true,
+  "slots": {
+   "leftSeal": {
+    "src": "",
+    "w": 350,
+    "h": 350,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1,
+    "note": "",
+    "builtin": true
+   },
+   "rightSeal": {
+    "src": "",
+    "w": 343.5833333333333,
+    "h": 350,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 0.9816666666666667,
+    "note": "Seal of the Department of the Navy — the department under which the U.S. Navy serves (DD-214 Block 2: NAVY-USN).",
+    "builtin": true,
+    "autoNote": true
+   },
+   "photo": {
+    "src": "",
+    "w": 600,
+    "h": 600,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1.4981273408239701,
+    "note": ""
+   },
+   "collar": {
+    "src": "",
+    "w": 825,
+    "h": 450,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1.8333333333333333,
+    "note": ""
+   },
+   "rating": {
+    "src": "",
+    "w": 825,
+    "h": 450,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1.8333333333333333,
+    "note": ""
+   },
+   "warfare1": {
+    "src": "",
+    "w": 750,
+    "h": 270,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 2.9166666666666665,
+    "note": "Enlisted Surface Warfare Specialist (ESWS) insignia — the primary warfare device, earned by qualifying in a ship's systems, damage control and warfighting.",
+    "preset": true,
+    "autoNote": true
+   },
+   "warfare2": {
+    "src": "",
+    "w": 750,
+    "h": 270,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 2.9166666666666665,
+    "note": "Enlisted Expeditionary Warfare Specialist (EXW) insignia — a secondary warfare device, earned by qualifying in expeditionary (shore-based combat support) operations.",
+    "preset": true,
+    "autoNote": true
+   },
+   "warfare3": {
+    "src": "",
+    "w": 750,
+    "h": 270,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 2.7777777777777777,
+    "note": ""
+   },
+   "cord": {
+    "src": "",
+    "w": 300,
+    "h": 600,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 0.5,
+    "note": ""
+   },
+   "custom": {
+    "src": "",
+    "w": 1500,
+    "h": 900,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1.6666666666666667,
+    "note": ""
+   },
+   "sponsorLogo": {
+    "src": "",
+    "w": 150,
+    "h": 150,
+    "dx": 0,
+    "dy": 0,
+    "lock": true,
+    "ar": 1,
+    "note": ""
+   }
+  },
+  "rack": [
+   {
+    "id": "jscm",
+    "dev": {
+     "oakB": 1
+    }
+   },
+   {
+    "id": "ncm",
+    "dev": {}
+   },
+   {
+    "id": "arcom",
+    "dev": {
+     "oakB": 1
+    }
+   },
+   {
+    "id": "jsam",
+    "dev": {}
+   },
+   {
+    "id": "nam",
+    "dev": {
+     "starG": 4
+    }
+   },
+   {
+    "id": "aam",
+    "dev": {}
+   },
+   {
+    "id": "jmua",
+    "dev": {
+     "oakB": 2
+    }
+   },
+   {
+    "id": "nmuc",
+    "dev": {
+     "starB": 4
+    }
+   },
+   {
+    "id": "navy-e",
+    "dev": {
+     "battleE": 3
+    }
+   },
+   {
+    "id": "ngcm",
+    "dev": {
+     "starS": 1
+    }
+   },
+   {
+    "id": "ndsm-def",
+    "dev": {}
+   },
+   {
+    "id": "acm",
+    "dev": {
+     "starB": 2
+    }
+   },
+   {
+    "id": "icm",
+    "dev": {
+     "starB": 2
+    }
+   },
+   {
+    "id": "gwotsm",
+    "dev": {}
+   },
+   {
+    "id": "hsm",
+    "dev": {}
+   },
+   {
+    "id": "ssdr",
+    "dev": {
+     "starS": 1,
+     "starB": 1
+    }
+   },
+   {
+    "id": "osr",
+    "dev": {
+     "starS": 1
+    }
+   },
+   {
+    "id": "nato",
+    "dev": {}
+   },
+   {
+    "id": "rifle",
+    "dev": {
+     "expertE": 1
+    }
+   },
+   {
+    "id": "pistol",
+    "dev": {
+     "expertE": 1
+    }
+   }
+  ],
+  "manualOrder": false,
+  "perRow": "3",
+  "rackScale": "actual",
+  "stageMode": "rack",
+  "stageModeSet": false,
+  "photoSizeMode": "auto",
+  "photoSizeIn": 3,
+  "rightCut": "badge",
+  "title": "Proudly Served in the",
+  "titleOn": true,
+  "sigOn": false,
+  "insigniaFinish": "real",
+  "pinLayout": "ab",
+  "stageHMode": "auto",
+  "stageHIn": 0,
+  "tribute": "On behalf of a grateful community, we honor his/her selfless service to our country.",
+  "pronoun": "his",
+  "tributeOn": true,
+  "sponsorPrefix": "",
+  "sponsorName": "Vet 2 Vet · vet2vet.shklr.org",
+  "sponsorCity": "Rosenberg",
+  "sponsorState": "TX",
+  "footLine": "Compiled by a volunteer to honor a veteran and survivors · Not an official document · vet2vet.shklr.org",
+  "p2title": "Understanding This Keepsake",
+  "notes": {},
+  "summaryOn": true,
+  "summaryText": "",
+  "summaryP1": false,
+  "summaryP1Place": "below",
+  "hdrSizeAuto": true,
+  "hdrSize": 10,
+  "hdrWidthAuto": true,
+  "hdrWidth": 7,
+  "payGrade": "E7",
+  "specCount": "6",
+  "schools": "7",
+  "qrUrl": "zs",
+  "qrCaption": "",
+  "frame": false,
+  "pageOutline": false,
+  "safe": true,
+  "guides": false,
+  "corps": "enlisted",
+  "specCutout": "auto",
+  "matStyle": "solid",
+  "matColor": "#faf8f5",
+  "stripeW": 0.025,
+  "stripe1": "",
+  "stripe2": "",
+  "bevelStyle": "two",
+  "bevStripes": "2",
+  "bevMain": 5.5,
+  "bevThin": 3,
+  "borderPreset": "black",
+  "bOutW": 12.5,
+  "bInW": 12.5,
+  "bOutC": "#000000",
+  "bInC": "#000000",
+  "decoMode": "both",
+  "titleAuto": false,
+  "hdrLayout": "veteran",
+  "deptSeal": "auto",
+  "cordOn": false,
+  "rankDisplay": "collar",
+  "specWithSleeve": false,
+  "crestStyle": "color",
+  "crestLine": {
+   "L": "",
+   "R": ""
+  },
+  "photoZoom": 1.0,
+  "photoOx": -0.0112,
+  "photoOy": 0,
+  "photoFeather": 0,
+  "ovalRule": 1.25,
+  "decoAuto": true,
+  "decoScale": 1,
+  "splitAuto": true,
+  "splitIn": 0,
+  "narrOn": true,
+  "showRank": true,
+  "streamersOn": true,
+  "streamerOff": {},
+  "fauxFabric": false,
+  "ribbonGaps": true,
+  "streamerText": {
+   "acm": "CONSOLIDATION III",
+   "acm#1": "TRANSITION I",
+   "icm": "NATIONAL RESOLUTION",
+   "icm#1": "IRAQI SOVEREIGNTY"
+  },
+  "lifeStatus": "living"
+ }
+}

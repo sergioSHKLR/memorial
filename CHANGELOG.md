@@ -1,3 +1,8 @@
+## v3k 12/26
+
+- Living/Deceased switch under Service member, saved with the plate. Deceased stays the default. Living opens with “IN HONOR OF”, shows service dates only, explains the folded flag as an honour for service, and uses a title and file name for a living veteran. Switching keeps all typed entries.
+- New sample record: “ETC Sergio Schickler · U.S. Navy”, loaded as Living, with his awards, ESWS and EXW insignia, four campaign streamers and the Navy chief collar rank pin.
+
 ## v3j 12/26
 
 - Keepsake footer: the version now shows without its date (“ver. 3j”). The builder header and this changelog keep the month and year.
