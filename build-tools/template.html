@@ -507,6 +507,11 @@ function p1QrBrackets(x0,y0,size,U){
 const FOOT_W=500,FOOT_PT_P1=7.5,FOOT_PT_NOTES=6.5,FOOT_QR_GAP=0.18,NOTES_FOOT_W=7.05;
 /* Draws the Page 1 footer in plate units (300 per inch). pw/ph: plate size in inches. */
 const P14_MAT_SAFE=0.40; /* 11x14 portrait: minimum clearance from every sheet edge (mat window overlap is 0.25 in) */
+/* Keepsake code: only vet2vet.shklr.org followed by a four-character code. */
+function keepsakeCode(url){
+ const m=/^https?:\/\/vet2vet\.shklr\.org\/([a-z0-9]{4})$/i.exec(String(url||"").trim());
+ return m?m[1].toUpperCase():"";
+}
 function plateFullFooter(pw,ph,qrUrl){
  const U=300,total=PAGE_TOTAL||estimateTotalPages(),gray=P1_FOOT_TEXT;
  const pt=U/72;
@@ -535,6 +540,11 @@ function plateFullFooter(pw,ph,qrUrl){
    const lab=(t)=>t.replace('<text ','<text dominant-baseline="text-after-edge" ').replace('fill="'+gray+'"','fill="'+P1_QR_LABEL+'"');
    o+=lab(L(cx,(ph-(symB+size2+QR_LAB.gap))*U,"SCAN IT",{size:QR_LAB.labelPt*pt,w:600,ls:ls,anc:"middle"}));
    o+=lab(L(cx,(ph-(QR_LAB.repBottom+LIFT-P1_QR_REP_DROP))*U,"REPRINT",{size:QR_LAB.labelPt*pt,w:600,ls:ls,anc:"middle"}));
+   const code=keepsakeCode(qrUrl);
+   if(code){
+    const codeY=ph-(QR_LAB.repBottom+LIFT-P1_QR_REP_DROP)+0.075;
+    o+=L(cx,codeY*U,code,{size:5*pt,w:600,ls:0.5*pt,anc:"middle",fill:P1_QR_INK}).replace('<text ','<text class="p1qrcode" ');
+   }
   }catch(e){}
  } else if(S.guides){o+=L((pw-0.4475-IN)*U,(ph-0.49-LIFT)*U,"QR",{size:8*pt,w:600,anc:"middle"});}
  return o+'</g>';}
@@ -1053,53 +1063,106 @@ function silFadeMode(){
  if(S.silFade==="lin90_0")return "lin90_0";
  const a=parseFloat(S.silAngle);return (isFinite(a)&&Math.round(a)===0&&S.silFade!=="none")?"lin0_90":"lin90_0";}
 function silFadeAngle(){return silFadeMode()==="lin0_90"?0:180;}
-function silFadeDefs(sil,x,y,w,h,yTop,yBot,mb){
- const cer=sil.id==="ceremony";
- /* ceremony art is drawn at ~8% alpha; boost its alpha so the heads reach full charcoal. Every band is tinted dark charcoal. */
- const tone=SIL_DARK;
- let d='<filter id="silTint'+SIL_SFX+'" color-interpolation-filters="sRGB">'+(cer?'<feComponentTransfer in="SourceAlpha" result="silA"><feFuncA type="linear" slope="12.75"/></feComponentTransfer>':'')+'<feFlood flood-color="'+tone+'" result="flood"/><feComposite in="flood" in2="'+(cer?'silA':'SourceAlpha')+'" operator="in"/></filter>';
- SIL_FADE={sil,x,y,w,h,yTop,yBot};
- const mode=silFadeMode();
- if(mode==="none")return d;
- if(mode==="radial"){
-  /* Centered on the ground line. Upper half: vertical radius twice the distance from the ground line to the top of the band,
-     so the heads keep most of their strength and the fade reaches 0 well above them. Lower half: reaches 0 at the bottom of the curtain.
-     Both halves use the same horizontal radius (0 at the outer left and right) and the same stops, so they meet at the ground line. */
-  const left=mb?Math.max(x,mb[0]):x,right=mb?Math.min(x+w,mb[0]+mb[2]):x+w;
-  const top=Math.max(yTop,mb?mb[1]:yTop),bottom=Math.max(yBot,top+1);
-  const cx=(left+right)/2,rx=Math.max(1,(right-left)/2);
-  const gy=Math.min(bottom-1,Math.max(top+1,silGroundY(sil,x,y,w,h)));
-  const ryUp=Math.max(1,2*(gy-y)),ryDn=Math.max(1,bottom-gy);
-  let stops="";
-  for(let i=0;i<=20;i++){const t=i/20,al=(1+Math.cos(Math.PI*t))/2;stops+='<stop offset="'+t.toFixed(2)+'" stop-color="#ffffff" stop-opacity="'+al.toFixed(4)+'"/>';}
-  const grad=(id,ry)=>'<radialGradient id="'+id+'" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" color-interpolation="sRGB" gradientTransform="translate('+cx.toFixed(1)+' '+gy.toFixed(1)+') scale('+rx.toFixed(1)+' '+ry.toFixed(1)+')">'+stops+'</radialGradient>';
-  d+=grad("silFadeGradU"+SIL_SFX,ryUp)+grad("silFadeGradD"+SIL_SFX,ryDn);
-  const MR=mb||[x,y,w,h];
-  /* The mask is inset by 1.5 units at the left and right so the curtain's straight side edges never show as hairlines in the PDF. */
-  const ix=1.5,mx0=MR[0]+ix,mw0=Math.max(1,MR[2]-2*ix),mTopR=MR[1],mBotR=MR[1]+MR[3];
-  d+='<mask id="silFade'+SIL_SFX+'" maskUnits="userSpaceOnUse" x="'+MR[0].toFixed(1)+'" y="'+MR[1].toFixed(1)+'" width="'+MR[2].toFixed(1)+'" height="'+MR[3].toFixed(1)+'" mask-type="luminance">'
-   +'<rect x="'+mx0.toFixed(1)+'" y="'+mTopR.toFixed(1)+'" width="'+mw0.toFixed(1)+'" height="'+(gy+0.5-mTopR).toFixed(1)+'" fill="url(#silFadeGradU'+SIL_SFX+')"/>'
-   +'<rect x="'+mx0.toFixed(1)+'" y="'+(gy-0.5).toFixed(1)+'" width="'+mw0.toFixed(1)+'" height="'+(mBotR-gy+0.5).toFixed(1)+'" fill="url(#silFadeGradD'+SIL_SFX+')"/></mask>';
-  return d;
- }else{
-  /* Linear fade at S.silAngle (CSS angle convention): 180° top→bottom (the original vertical fade from yTop to yBot),
-     0° bottom→top, 90° left→right, 270° right→left. The gradient line runs through the center of the fade box
-     (x, yTop)-(x+w, yBot); its length |w·sin a| + |h·cos a| makes the 100→0 fade span the whole box at every angle. */
-  /* Linear 90–0: full strength at yTop (top of the silhouette band), nothing at yBot (bottom edge of the portrait).
-     Linear 0–90: the reverse, nothing at yTop and full strength at yBot. */
-  const yB=Math.max(yBot,yTop+1),up=mode==="lin0_90";
-  d+='<linearGradient id="silFadeGrad'+SIL_SFX+'" gradientUnits="userSpaceOnUse" x1="0" y1="'+yTop.toFixed(1)+'" x2="0" y2="'+yB.toFixed(1)+'"><stop offset="0" stop-color="'+(up?'#000000':'#ffffff')+'" stop-opacity="'+(up?'0':'1')+'"/><stop offset="1" stop-color="'+(up?'#ffffff':'#000000')+'" stop-opacity="'+(up?'1':'0')+'"/></linearGradient>';
+/* Bake the curtain, the tinted silhouette and the fade into one transparent PNG at 300 dpi.
+   This avoids PDF renderers that ignore SVG masks or gradients. The same fade curves are preserved. */
+const SIL_BAKE_SOURCES=new Map(),SIL_BAKE_CACHE=new Map();
+function silBakeSource(src){
+ let e=SIL_BAKE_SOURCES.get(src);if(e)return e;
+ const img=new Image();e={img,ready:false,failed:false};
+ e.promise=new Promise(resolve=>{
+  img.onload=()=>{e.ready=true;resolve();
+   const cur=((typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[]).find(x=>x.id===S.silhouette);
+   if(cur&&cur.src===src&&typeof render==="function")render();};
+  img.onerror=()=>{e.failed=true;resolve();};
+ });
+ SIL_BAKE_SOURCES.set(src,e);img.src=src;return e;
+}
+function silBaked(sil,x,y,w,h,portBot,railInL,railInR,mTop){
+ const mode=silFadeMode(),cer=sil.id==="ceremony",alpha=silAlpha();
+ const key=JSON.stringify([sil.id,x,y,w,h,portBot,railInL,railInR,mTop,mode,alpha]);
+ const hit=SIL_BAKE_CACHE.get(key);
+ const out=B=>'<image class="silBand silBaked" href="'+B.url+'" x="'+B.x+'" y="'+B.y+'" width="'+B.w+'" height="'+B.h+'" preserveAspectRatio="none"/>';
+ if(hit&&hit.src===sil.src)return out(hit);
+ const e=silBakeSource(sil.src);
+ if(e.failed)return "";
+ if(!e.ready)return '<image class="silBand silBaked" data-pending="1" href="'+PHOTO_FEATHER_BLANK+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'"/>';
+
+ const f=v=>+v.toFixed(1);
+ const ix=f(x),iy=f(y),iw=f(w),ih=f(h);
+ const groundY=silGroundY(sil,x,y,w,h);
+ const left=Math.max(x,railInL),right=Math.min(x+w,railInR);
+ const top=Math.max(y,mTop),bottom=Math.max(portBot,top+1);
+ const cx=f((left+right)/2),rx=f(Math.max(1,(right-left)/2));
+ const gy=f(Math.min(bottom-1,Math.max(top+1,groundY)));
+ const ryUp=f(Math.max(1,2*(Math.min(bottom-1,Math.max(top+1,groundY))-y)));
+ const ryDn=f(Math.max(1,bottom-Math.min(bottom-1,Math.max(top+1,groundY))));
+ const maskL=f(railInL)+1.5,maskR=maskL+Math.max(1,f(railInR-railInL)-3);
+ const cTop=f(groundY-2),cBot=cTop+f(portBot-(groundY-2)),cL=f(railInL),cR=cL+f(railInR-railInL);
+ const hasCurtain=portBot-(groundY-2)>0;
+
+ let dx=ix,dy=iy,dw=iw,dh=ih;
+ if(!cer){
+  const nw=e.img.naturalWidth||1,nh=e.img.naturalHeight||1,sc=Math.min(iw/nw,ih/nh);
+  dw=nw*sc;dh=nh*sc;dx=ix+(iw-dw)/2;dy=iy+ih-dh;
  }
- const MR=mb||[x,y,w,h];
- /* Inset 1.5 units at the left and right: the curtain rectangle's side edges coincide with the clip edge and showed as thin hairlines in the PDF. */
- d+='<mask id="silFade'+SIL_SFX+'" maskUnits="userSpaceOnUse" x="'+MR[0].toFixed(1)+'" y="'+MR[1].toFixed(1)+'" width="'+MR[2].toFixed(1)+'" height="'+MR[3].toFixed(1)+'" mask-type="luminance"><rect x="'+(MR[0]+1.5).toFixed(1)+'" y="'+MR[1].toFixed(1)+'" width="'+Math.max(1,MR[2]-3).toFixed(1)+'" height="'+MR[3].toFixed(1)+'" fill="url(#silFadeGrad'+SIL_SFX+')"/></mask>';
- return d;}
-/* Curtain (restored from v3d, shortened per Sergio 28 Dec 2026): a panel in the silhouette's charcoal running from the silhouette
-   ground line down to the bottom edge of the portrait (curtainBot), never below it. It shares the silhouette's fade mask, so every
-   fade mode (Linear 90–0, Linear 0–90, Radial) carries straight on from the figures, and it is clipped to the 0.25 in safe area. */
-function silCurtainRect(sil,groundY,M,W,curtainBot){const top=groundY-2,bot=curtainBot,hc=bot-top;
- if(!(hc>0))return "";
- return '<rect class="silCurtain" x="'+M.toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+(W-2*M).toFixed(1)+'" height="'+hc.toFixed(1)+'" fill="'+SIL_DARK+'" mask="url(#silFade'+SIL_SFX+')" opacity="'+silAlpha().toFixed(3)+'"/>';}
+ const bx=Math.floor(Math.max(0,maskL)),by=Math.floor(Math.max(0,Math.min(dy,hasCurtain?cTop:dy)));
+ const br=Math.ceil(Math.min(PLATE.w,maskR));
+ const bb=Math.ceil(Math.min(PLATE.h,Math.max(dy+dh,hasCurtain?cBot:dy+dh)));
+ const bw=Math.max(1,br-bx),bh=Math.max(1,bb-by);
+ const cv=document.createElement("canvas");cv.width=bw;cv.height=bh;
+ const ctx=cv.getContext("2d",{willReadFrequently:true});
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+ ctx.drawImage(e.img,dx-bx,dy-by,dw,dh);
+ const data=ctx.getImageData(0,0,bw,bh),d=data.data;
+ const curve=new Float32Array(1025);
+ for(let i=0;i<=1024;i++){const t=i/1024,j=Math.min(19,Math.floor(t*20));
+  const a=+( (1+Math.cos(Math.PI*j/20))/2 ).toFixed(4),b=+( (1+Math.cos(Math.PI*(j+1)/20))/2 ).toFixed(4);
+  curve[i]=a+(b-a)*(t*20-j);}
+ const cov=(p,a,b)=>Math.max(0,Math.min(1,Math.min(p+0.5,b)-Math.max(p-0.5,a)));
+ const colMask=new Float32Array(bw),colCurt=new Float32Array(bw),colX=new Float32Array(bw);
+ for(let i=0;i<bw;i++){const px=bx+i+0.5;colMask[i]=cov(px,maskL,maskR);colCurt[i]=cov(px,cL,cR);colX[i]=((px-cx)/rx)**2;}
+ const y0=f(y),y1=f(Math.max(portBot,y+1));
+ let minX=bw,minY=bh,maxX=-1,maxY=-1;
+ const words=new Uint32Array(d.buffer);
+ for(let j=0;j<bh;j++){
+  const py=by+j+0.5;
+  const ry=py<gy?ryUp:ryDn,yn=((py-gy)/ry)**2;
+  const t=Math.max(0,Math.min(1,(py-y0)/(y1-y0)));
+  const lin=mode==="lin0_90"?t*t:(1-t)*(1-t);
+  const curtainRow=hasCurtain?cov(py,cTop,cBot):0;
+  for(let i=0;i<bw;i++){
+   const n=j*bw+i,o=n*4;
+   const cm=curtainRow?curtainRow*colCurt[i]:0;
+   const sa=d[o+3];
+   if(!cm&&!sa){words[n]=0;continue;}
+   let fade;
+   if(mode==="radial"){const q=Math.sqrt(colX[i]+yn);fade=q>=1?0:curve[Math.round(q*1024)];}
+   else fade=lin;
+   fade*=colMask[i];
+   const lower=cm*fade*alpha;
+   const upper=(cer?Math.min(1,sa/255*12.75):sa/255)*fade*alpha;
+   const a=Math.round((upper+lower*(1-upper))*255);
+   if(!a){words[n]=0;continue;}
+   words[n]=(a<<24)|0x0037291f;
+   if(i<minX)minX=i;if(i>maxX)maxX=i;if(j<minY)minY=j;if(j>maxY)maxY=j;
+  }
+ }
+ ctx.putImageData(data,0,0);
+ let B;
+ if(maxX<0){B={url:PHOTO_FEATHER_BLANK,x:bx,y:by,w:bw,h:bh,src:sil.src};}
+ else{
+  const twid=maxX-minX+1,thgt=maxY-minY+1;
+  let final=cv;
+  if(twid!==bw||thgt!==bh){
+   final=document.createElement("canvas");final.width=twid;final.height=thgt;
+   final.getContext("2d").putImageData(ctx.getImageData(minX,minY,twid,thgt),0,0);
+  }
+  B={url:final.toDataURL("image/png"),x:bx+minX,y:by+minY,w:twid,h:thgt,src:sil.src};
+ }
+ SIL_BAKE_CACHE.set(key,B);
+ while(SIL_BAKE_CACHE.size>4)SIL_BAKE_CACHE.delete(SIL_BAKE_CACHE.keys().next().value);
+ return out(B);
+}
 /* Warfare / qualification pins: wide wings and badges (aspect >= 2) keep the regulation 2.75 in width (2 ribbon widths).
    Square or tall badges (Command Ashore, shooting badges, Ranger tabs) are capped at 1.25 ribbon heights (~1.72 in at full size) and scaled proportionally. */
 function pinDims(rw,ar,maxW){ar=ar||2.9;let w=rw*2.0;if(maxW)w=Math.min(maxW,w);let h=w/ar;const maxH=1.25*rw;if(h>maxH){h=maxH;w=h*ar;}return {w,h};}
@@ -1269,10 +1332,8 @@ function renderPlateLarge(){const F=PLATE,W=F.w,H=F.h,U=300,k=v=>v*KK;MATDARK=fa
   /* Fade and curtain end at the bottom edge of the portrait, including the portrait's vertical-placement offset. */
   const portBot=I(G.photo.y+G.photo.h)+Math.max(-150,Math.min(150,layoutDy("portrait")));
   const groundY=silGroundY(sil,sx,sy,sw,sh),mTop=Math.min(sy,SAFE);
-  clips+=silFadeDefs(sil,sx,sy,sw,sh,sy,portBot,[railInL,mTop,railInR-railInL,Math.max(H-SAFE,portBot)-mTop]);
   s+='<g class="silGroup">';
-  s+=silCurtainRect(sil,groundY,railInL,railInR+railInL,portBot);
-  s+='<image class="silBand" href="'+sil.src+'" x="'+sx.toFixed(1)+'" y="'+sy.toFixed(1)+'" width="'+sw.toFixed(1)+'" height="'+sh.toFixed(1)+'" preserveAspectRatio="'+(sil.id==="ceremony"?"none":"xMidYMax meet")+'" filter="url(#silTint'+SIL_SFX+')" mask="url(#silFade'+SIL_SFX+')" opacity="'+silAlpha().toFixed(3)+'"/>';
+  s+=silBaked(sil,sx,sy,sw,sh,portBot,railInL,railInR,mTop);
   s+='</g>';
   reg("silhouette",sil.label||"Silhouette",SAFE,sy,W-2*SAFE,sh);}
  s+='</g>';
@@ -2028,7 +2089,7 @@ function loadJSONText(txt){const o=JSON.parse(txt);const st=o.state||o;const bas
  applyBuiltinSeals();S.counters=Object.assign(base.counters,st.counters||{});S.rack=(st.rack||[]).filter(r=>r&&typeof r.id==="string").map(r=>{const o={id:r.id,dev:(r.dev&&typeof r.dev==="object"&&!Array.isArray(r.dev))?r.dev:{}};if(r.count!=null&&r.count!==""&&isFinite(+r.count)&&+r.count>=1)o.count=Math.round(+r.count);return o;});noteSig="";selRack=null;syncInputs();buildChart();render();writeHeadingURL();}
 /* ---------- PNG export ---------- */
 async function fontCSS(){try{const css=await (await fetch($("gfonts").href)).text();const urls=[...new Set(css.match(/url\([^)]+\)/g)||[])];let out=css;for(const u of urls){const href=u.slice(4,-1).replace(/["']/g,"");const b=await (await fetch(new URL(href,new URL($("gfonts").href,location.href)).href)).blob();const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});out=out.split(href).join(d);}return out;}catch(e){return "";}}
-async function pngDataURL(){if(photoFeather()>0&&S.slots.photo&&S.slots.photo.src){await photoFeatherSource(S.slots.photo.src).promise;render();}if(!customRank()&&rankPath()){await loadRank(rankPath());if(RANKCACHE[rankPath()].external)throw new Error("the rank insignia cannot be embedded when the page is opened as a file. Open it from a web address, or use Print / Save PDF");render();}
+async function pngDataURL(){const sil0=((typeof ASSETS!=="undefined"&&ASSETS.silhouettes)||[]).find(x=>x.id===S.silhouette);if(sil0&&sil0.src){const e=silBakeSource(sil0.src);if(!e.ready&&!e.failed){await e.promise;render();}}if(photoFeather()>0&&S.slots.photo&&S.slots.photo.src){await photoFeatherSource(S.slots.photo.src).promise;render();}if(!customRank()&&rankPath()){await loadRank(rankPath());if(RANKCACHE[rankPath()].external)throw new Error("the rank insignia cannot be embedded when the page is opened as a file. Open it from a web address, or use Print / Save PDF");render();}
  const PD=plateDims();const svg=$("plate").cloneNode(true);svg.setAttribute("width",String(PD.w));svg.setAttribute("height",String(PD.h));const css=await Promise.race([fontCSS(),new Promise(r=>setTimeout(()=>r(""),6000))]);
  if(css){const st=document.createElementNS("http://www.w3.org/2000/svg","style");st.textContent=css;svg.insertBefore(st,svg.firstChild);}
  const str=new XMLSerializer().serializeToString(svg);const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(str);
