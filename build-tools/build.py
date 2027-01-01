@@ -32,6 +32,13 @@ if len(records)!=150 or len({r['id'] for r in records})!=150:
 pending=[r['id'] for r in records if r['recipe_status']=='pending']
 if pending!=['unm']:
     sys.exit('Shared ribbon catalog pending IDs changed unexpectedly: '+','.join(pending))
+for r in records:
+    recipe=r.get('recipe')
+    if r['recipe_status']=='available' and (not recipe or
+            (recipe.get('kind')=='diagonal' and not all(k in recipe for k in ('field','band','bandCount','bandWidth','fieldWidth','angle','fromRight','inset'))) or
+            (recipe.get('kind') in ('vertical','horizontal') and not isinstance(recipe.get('stripes'),list)) or
+            recipe.get('kind') not in ('diagonal','vertical','horizontal')):
+        sys.exit('Unsupported or incomplete ribbon recipe for '+r['id'])
 def inner(p):
     s=open(p).read()
     s=re.sub(r'<\?xml.*?\?>','',s)
@@ -256,9 +263,9 @@ for _sid,_label in SIL_ORDER:
 print('silhouettes',len(silhouettes),'flag',round(flag['ar'],3),flush=True)
 award_cats=json.load(open(os.path.join(HERE,'award-categories.json')))
 catalog_category_map={
- 'personal decorations':'personal','unit awards':'unit','campaign/service':'campaign',
- 'campaign':'campaign','service':'campaign','good conduct':'conduct','marksmanship':'marksman',
- 'foreign':'foreign','foreign/international':'foreign','unknown':'campaign'
+ 'personal decorations':'personal','unit awards':'unit','combat action':'personal',
+ 'service / campaign':'campaign','good conduct & reserve':'conduct','marksmanship':'marksman',
+ 'sea / overseas / training':'campaign','foreign':'foreign'
 }
 for r in catalog['records']:
     local=award_cats['awards'].get(r['id'])

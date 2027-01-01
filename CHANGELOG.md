@@ -267,3 +267,7 @@ Patch: ribbon fabric weave overlay.
 ### Changed
 - Embedded the pinned 150-record shared Awards ribbon catalog, including 149 confirmed recipes.
 - Kept `UNM` explicitly pending and preserved unknown saved rack IDs/devices without silent filtering or cross-ID substitution.
+## v3d 12/26 — 2026-12-21
+
+### Fixed
+- Catalog diagonal-band recipes render in the ribbon chart instead of aborting app initialization, restoring the sample rack and JSON controls.
